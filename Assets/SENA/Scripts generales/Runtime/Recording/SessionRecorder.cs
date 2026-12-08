@@ -36,7 +36,7 @@ namespace Sena.Runtime
         public SessionRecorder(string moduleCode)
         {
             string folder = Path.Combine(Application.persistentDataPath, "Sesiones");
-            _basePath = Path.Combine(folder, $"{DateTime.Now:yyyyMMdd_HHmmss}_{moduleCode}_{_session}");
+            _basePath = Path.Combine(folder, $"{DateTime.Now:yyyyMMdd_HHmmss}_{moduleCode}_{VisitSession.Code}_{_session}");
             Guard(() =>
             {
                 Directory.CreateDirectory(folder);

@@ -8,7 +8,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using static Sena.EditorTools.SerializedFields;
 using static Sena.EditorTools.UiKit;
-using static Sena.Modulo.Sistemas.Editor.SceneKit;
+using static Sena.EditorTools.SceneKit;
+using static Sena.Modulo.Sistemas.Editor.ModelKit;
 using Highlighter = Sena.Interaction.Highlighter;
 
 namespace Sena.Modulo.Sistemas.Editor

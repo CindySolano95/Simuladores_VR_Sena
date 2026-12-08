@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9680b6d1f6b69734494ee35831977422, type: 3}
+  m_Name: Induccion
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.InductionDefinition
+  welcomeTitle: Te damos la bienvenida
+  welcomeText: "En los pr\xF3ximos minutos vas a vivir, en primera persona, una jornada
+    de trabajo real."
+  welcomeVoice: "Hola, soy Sumako. Te damos la bienvenida a la orientaci\xF3n vocacional
+    del SENA. Aqu\xED no hay preguntas de examen: vas a trabajar con tus manos, como
+    lo har\xEDa un t\xE9cnico. Primero practiquemos los movimientos."
+  language: "Espa\xF1ol"
+  languageNote: "Por ahora, solo en espa\xF1ol."
+  practices:
+  - title: "Se\xF1ala el bot\xF3n y conf\xEDrmalo"
+    instruction: "Apunta con el rayo al bot\xF3n \xABPresi\xF3name\xBB y aprieta
+      el gatillo."
+    button: Gatillo
+    buttonUse: confirmar
+    highlight: {x: 100, y: 150}
+  - title: "Agarra el cubo y su\xE9ltalo en el c\xEDrculo"
+    instruction: "Acerca la mano al cubo, mant\xE9n presionado el bot\xF3n lateral
+      y su\xE9ltalo dentro del c\xEDrculo."
+    button: "Bot\xF3n lateral"
+    buttonUse: "(grip) \xB7 agarrar"
+    highlight: {x: 150, y: 230}
+  - title: Gira la perilla
+    instruction: "Ag\xE1rrala con el bot\xF3n lateral y gira la mu\xF1eca."
+    button: "Bot\xF3n lateral"
+    buttonUse: "(grip) \xB7 agarrar y girar"
+    highlight: {x: 150, y: 230}
+  - title: "Mant\xE9n presionado el gatillo"
+    instruction: Sostenlo 5 segundos, hasta que se llene la barra.
+    button: Gatillo
+    buttonUse: mantener 5 segundos
+    highlight: {x: 100, y: 150}
+  - title: Imita la silueta
+    instruction: "Toma la pieza, ponla vertical sobre el hueco y mantenla ah\xED
+      hasta que encaje."
+    button: "Bot\xF3n lateral"
+    buttonUse: "(grip) \xB7 agarrar"
+    highlight: {x: 150, y: 230}
+  - title: Frota la mancha
+    instruction: Toma la esponja y frota de un lado a otro hasta que la mancha desaparezca.
+    button: "Bot\xF3n lateral"
+    buttonUse: "(grip) \xB7 agarrar"
+    highlight: {x: 150, y: 230}
+  - title: "Despl\xE1zate hasta el anillo"
+    instruction: "Empuja la palanca del control derecho, apunta al anillo del piso
+      y su\xE9ltala."
+    button: Palanca derecha
+    buttonUse: moverse
+    highlight: {x: 122, y: 72}
+  repeatAfterSeconds: 20
+  repeatsBeforeHelp: 2
+  helpText: "\xBFNecesitas ayuda? Levanta la mano: tu facilitador vendr\xE1 a acompa\xF1arte."
+  menuTitle: "Y si necesitas una pausa\u2026"
+  menuText: "Presiona el <b>bot\xF3n de men\xFA</b> del control izquierdo. All\xED
+    puedes reanudar, repetir la instrucci\xF3n o pedir ayuda.\n\nSi ves todo muy
+    alto o muy bajo, mant\xE9n <b>A + X</b> por 3 segundos para ajustar tu altura."
+  breakTitle: "\xA1Listo! Ya conoces los movimientos"
+  breakText: "Qu\xEDtate el visor un momento.\nTu facilitador te indicar\xE1 cu\xE1ndo
+    seguir."
+  breakVoice: "\xA1Muy bien! Ya conoces todos los movimientos. Qu\xEDtate el visor
+    un momento; tu facilitador te dir\xE1 cu\xE1ndo seguimos."
+  hallwayVoice: "Vas a conocer cinco t\xE9cnicos del SENA, uno tras otro, con una
+    pausa entre cada uno. Hoy empezamos por este."
+  nextVoice: Sigue {0}. Cuando quieras, entra.
+  finishedTitle: "\xA1Buen trabajo!"
+  finishedText: "Completaste los m\xF3dulos disponibles.\nMuy pronto habr\xE1 m\xE1s."

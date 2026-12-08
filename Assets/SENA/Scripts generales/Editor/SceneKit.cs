@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using Autohand;
-using Sena.EditorTools;
 using Sena.Interaction;
 using Sena.Runtime;
 using UnityEditor;
@@ -11,14 +10,15 @@ using static Sena.EditorTools.SerializedFields;
 using Highlighter = Sena.Interaction.Highlighter;
 using Object = UnityEngine.Object;
 
-namespace Sena.Modulo.Sistemas.Editor
+namespace Sena.EditorTools
 {
-    /// <summary>Piezas para armar estaciones: modelos, herramientas, zonas, textos y botones.</summary>
+    /// <summary>Piezas para armar estaciones en cualquier módulo: jugador, formas, objetos que se toman, zonas y superficies.</summary>
     public static class SceneKit
     {
-        public const string Models = "Assets/SENA/Modulo_Sistemas/PROYECTO/cosas/";
-        private const string Generated = "Assets/SENA/Modulo_Sistemas/Generado";
         private const int ZoneLayer = 2;
+
+        /// <summary>Carpeta de lo que se genera. Cada armador de escena indica la suya antes de empezar.</summary>
+        public static string Output { get; set; }
 
         public static Material Outline => Mat("Contorno", "SENA/Outline", UiAtlas.Theme.guide);
         public static Material Ghost => Mat("Silueta", "Universal Render Pipeline/Unlit", new Color32(0x50, 0xE5, 0xF9, 0x60), true);
@@ -34,10 +34,10 @@ namespace Sena.Modulo.Sistemas.Editor
 
         public static Material Mat(string name, string shader, Color color, bool transparent = false, int queue = -1)
         {
-            string path = $"{Generated}/Materiales/{name}.mat";
+            string path = $"{Output}/Materiales/{name}.mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
-            Directory.CreateDirectory(Generated + "/Materiales");
+            Directory.CreateDirectory(Output + "/Materiales");
             material = new Material(Shader.Find(shader));
             material.SetColor("_BaseColor", color);
             if (transparent)
@@ -74,33 +74,33 @@ namespace Sena.Modulo.Sistemas.Editor
             return shape;
         }
 
-        /// <summary>Instancia un modelo centrado en su nodo. Con size mayor que cero ajusta su lado más largo.</summary>
-        public static Transform Model(Transform parent, string file, Vector3 position, float size = 0f, Vector3 modelEuler = default, bool onBase = true, Vector3 euler = default, string skipMesh = null)
+        /// <summary>Jugador de Auto Hand sin desplazamiento, con su conexión al flujo y el fundido de la vista.</summary>
+        public static AutoHandRig Player(Transform flow, out ScreenFader fader)
         {
-            Transform node = Node(null, Path.GetFileNameWithoutExtension(file), Vector3.zero);
-            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(Models + file) ?? throw new FileNotFoundException(file);
-            GameObject model = Object.Instantiate(asset, node);
-            model.name = "Modelo";
-            model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.Euler(modelEuler) * asset.transform.localRotation;
-            foreach (Collider collider in model.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
-            foreach (MeshFilter extra in model.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name == skipMesh).ToList())
-            {
-                Object.DestroyImmediate(extra.GetComponent<Renderer>());
-                Object.DestroyImmediate(extra);
-            }
-            foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Bounds bounds = BoundsOf(node);
-            if (size > 0f)
-            {
-                model.transform.localScale *= size / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-                bounds = BoundsOf(node);
-            }
-            model.transform.localPosition -= onBase ? new Vector3(bounds.center.x, bounds.min.y, bounds.center.z) : bounds.center;
-            node.SetParent(parent, false);
-            node.localPosition = position;
-            node.localEulerAngles = euler;
-            return node;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SENA/Prefabs/XRPlayer_SENA.prefab");
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            AutoHandPlayer player = instance.GetComponentInChildren<AutoHandPlayer>();
+            // Todo está al alcance de la persona: no hay desplazamiento con palanca ni teletransporte.
+            player.useMovement = false;
+            foreach (Teleporter teleporter in instance.GetComponentsInChildren<Teleporter>(true)) teleporter.gameObject.SetActive(false);
+            // Las manos de previsualización duplican el costo de física y no se usan.
+            foreach (HandProjector projector in instance.GetComponentsInChildren<HandProjector>(true)) projector.gameObject.SetActive(false);
+
+            Camera camera = player.headCamera;
+            camera.tag = "MainCamera";
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 60f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color32(0xDD, 0xE3, 0xE6, 0xFF);
+
+            AutoHandRig rig = flow.gameObject.AddComponent<AutoHandRig>();
+            Set(rig, "player", player);
+
+            Material black = Mat("Fundido", "Universal Render Pipeline/Unlit", UnityEngine.Color.black, true, 4500);
+            GameObject cover = Shape(camera.transform, "Fundido", PrimitiveType.Quad, new Vector3(0f, 0f, 0.1f), Vector3.one, black);
+            fader = flow.gameObject.AddComponent<ScreenFader>();
+            Set(fader, "cover", cover.GetComponent<Renderer>());
+            return rig;
         }
 
         public static Bounds BoundsOf(Transform root)
@@ -148,18 +148,6 @@ namespace Sena.Modulo.Sistemas.Editor
                 : UiKit.InfoCard(node, display, detail, Vector3.up * 0.14f);
             caption.gameObject.AddComponent<CaptionBillboard>();
             Set(item, "caption", caption.gameObject);
-            return item;
-        }
-
-        /// <summary>Crea una herramienta a partir de un modelo, apoyada sobre la altura indicada.</summary>
-        public static ToolItem Tool(Transform parent, string file, string display, Vector3 rest, float size, Vector3 modelEuler = default, Vector3? tip = null, float yaw = 0f, string skipMesh = null)
-        {
-            Transform node = Model(parent, file, Vector3.zero, size, modelEuler, false, default, skipMesh);
-            float half = BoundsOf(node).extents.y;
-            node.name = display;
-            ToolItem item = Item(node, display, tip);
-            node.localPosition = rest + Vector3.up * (half + 0.002f);
-            node.localEulerAngles = new Vector3(0f, yaw, 0f);
             return item;
         }
 

@@ -15,14 +15,16 @@ namespace Sena.Runtime
         private float _alpha;
 
         public void SetBlack() => Apply(1f);
-        public IEnumerator FadeOut() => FadeTo(1f);
-        public IEnumerator FadeIn() => FadeTo(0f);
+        public IEnumerator FadeOut() => FadeTo(1f, seconds);
+        
+        /// <param name="duration">Cero: la duración normal.</param>
+        public IEnumerator FadeIn(float duration = 0f) => FadeTo(0f, duration > 0f ? duration : seconds);
 
-        private IEnumerator FadeTo(float target)
+        private IEnumerator FadeTo(float target, float duration)
         {
             while (!Mathf.Approximately(_alpha, target))
             {
-                Apply(Mathf.MoveTowards(_alpha, target, Time.unscaledDeltaTime / seconds));
+                Apply(Mathf.MoveTowards(_alpha, target, Time.unscaledDeltaTime / duration));
                 yield return null;
             }
         }

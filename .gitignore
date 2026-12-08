@@ -112,3 +112,6 @@ MyAddressables/
 .agents_cache/
 .agent_state/
 *.agent.log
+
+# === Documentos locales ===
+/Docs/

@@ -33,12 +33,13 @@ namespace Sena.Interaction
         private HeldChord _calibration;
         private Transform _spot;
         private float _lift;
-        private bool _calibrated;
 
         public override event Action MenuPressed;
         public override event Action Calibrated;
 
         public override float EyeHeight => ReportedEyes + _lift;
+
+        private static bool IsCalibrated => VisitSession.HeightOffset.HasValue;
 
         private float ReportedEyes => player.headCamera.transform.position.y - player.trackingContainer.position.y;
 
@@ -75,12 +76,11 @@ namespace Sena.Interaction
 
         private void OnCalibrationStarted() => Vibrate(0.08f, 0.3f);
 
-        /// <summary>Centra a la persona frente a la estación y deja sus ojos a la altura cómoda. Vale hasta reiniciar el módulo.</summary>
+        /// <summary>Centra a la persona frente a la estación y deja sus ojos a la altura cómoda. Vale durante toda la visita.</summary>
         private void Calibrate()
         {
             if (_spot == null) return;
-            _calibrated = true;
-            _lift = comfortableEyes - ReportedEyes;
+            VisitSession.HeightOffset = comfortableEyes - ReportedEyes;
             MoveTo(_spot);
             Vibrate(0.3f, 0.8f);
             Calibrated?.Invoke();
@@ -114,7 +114,7 @@ namespace Sena.Interaction
         {
             if (_spot == null) return;
             RequestFloorOrigin();
-            if (_calibrated) SetLift(_lift);
+            if (IsCalibrated) SetLift(VisitSession.HeightOffset.Value);
             else SetLift(ReportedEyes < lowestCredibleEyes ? comfortableEyes - ReportedEyes : 0f);
             Debug.Log($"Altura de ojos reportada: {ReportedEyes:0.00} m; ajuste: {_lift:0.00} m; origen: {OriginName()}");
         }
@@ -125,17 +125,17 @@ namespace Sena.Interaction
             _lift = lift;
             Vector3 origin = player.trackingContainer.position;
             player.trackingContainer.position = new Vector3(origin.x, _spot.position.y + lift, origin.z);
-            if (lift != 0f && !_calibrated) _check ??= StartCoroutine(WaitForCredibleFloor());
+            if (lift != 0f && !IsCalibrated) _check ??= StartCoroutine(WaitForCredibleFloor());
         }
 
         private IEnumerator WaitForCredibleFloor()
         {
-            while (_lift != 0f && !_calibrated)
+            while (_lift != 0f && !IsCalibrated)
             {
                 yield return CheckInterval;
                 // Al ajustar, la altura reportada era la cómoda menos lo que se subió.
                 float before = comfortableEyes - _lift;
-                if (!_calibrated && ReportedEyes >= Mathf.Max(lowestCredibleEyes, before + recoveryRise)) SetLift(0f);
+                if (!IsCalibrated && ReportedEyes >= Mathf.Max(lowestCredibleEyes, before + recoveryRise)) SetLift(0f);
             }
             _check = null;
         }

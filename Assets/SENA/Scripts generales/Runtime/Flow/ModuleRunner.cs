@@ -25,6 +25,8 @@ namespace Sena.Runtime
         [SerializeField] private PauseMenu pauseMenu;
         [SerializeField] private TaskHud hud;
         [SerializeField] private ScreenFader fader;
+        [Tooltip("Escena del pasillo. Si no está incluida en la aplicación, el módulo vuelve a empezar.")]
+        [SerializeField] private string homeScene = "Bienvenida";
 
         private readonly WaitForSeconds _tick = new WaitForSeconds(TickSeconds);
         private EvaluationLedger _ledger;
@@ -272,11 +274,14 @@ namespace Sena.Runtime
         {
             Report = ScoreCalculator.Calculate(_ledger.Events, rules.evaluation);
             _recorder.WriteReport(Report, _ledger.Events);
+            VisitSession.Complete(module.code);
+            bool hasHome = SceneLoader.Exists(homeScene);
             SetState(ModuleState.Completed);
             yield return result.ShowAndWait(module, Report, "Continuar");
-            yield return dialog.ShowAndWait("Fin de la jornada", module.restTitle, module.restMessage, "Volver al inicio");
+            yield return dialog.ShowAndWait("Fin de la jornada", module.restTitle, module.restMessage, hasHome ? "Volver al pasillo" : "Volver al inicio");
             yield return fader.FadeOut();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            if (!hasHome) VisitSession.Reset();
+            SceneLoader.Load(hasHome ? homeScene : SceneManager.GetActiveScene().name);
         }
 
         private void SetState(ModuleState state)

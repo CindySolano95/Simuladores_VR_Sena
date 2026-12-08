@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Bienvenida.Editor",
+    "rootNamespace": "Sena.Bienvenida.Editor",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.EditorTools", "Sena.Interaction", "AutoHandAssembly", "Autohand.OpenXR", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

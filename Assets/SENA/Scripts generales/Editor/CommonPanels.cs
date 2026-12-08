@@ -16,7 +16,7 @@ namespace Sena.EditorTools
 
         private static UiTheme Theme => UiAtlas.Theme;
 
-        private static T Board<T>(string name, Vector2 size, float scale, out RectTransform root) where T : FloatingPanel
+        public static T Board<T>(string name, Vector2 size, float scale, out RectTransform root) where T : FloatingPanel
         {
             var node = new GameObject(name);
             root = Canvas(node.transform, "Lienzo", Vector3.zero, size, default, scale);
@@ -26,7 +26,7 @@ namespace Sena.EditorTools
             return panel;
         }
 
-        private static void Connect(ActionPanel panel, SafeButton button)
+        public static void Connect(ActionPanel panel, SafeButton button)
         {
             Set(panel, "button", button);
             Set(panel, "buttonLabel", button.GetComponentInChildren<TextMeshProUGUI>());

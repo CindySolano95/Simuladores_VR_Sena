@@ -1,5 +1,4 @@
 using System.IO;
-using Autohand;
 using Sena.EditorTools;
 using Sena.Interaction;
 using Sena.Runtime;
@@ -8,7 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using static Sena.EditorTools.SerializedFields;
 using static Sena.EditorTools.UiKit;
-using static Sena.Modulo.Sistemas.Editor.SceneKit;
+using static Sena.EditorTools.SceneKit;
+using static Sena.Modulo.Sistemas.Editor.ModelKit;
 
 namespace Sena.Modulo.Sistemas.Editor
 {
@@ -33,11 +33,12 @@ namespace Sena.Modulo.Sistemas.Editor
 
         public static void Build()
         {
+            Output = "Assets/SENA/Modulo_Sistemas/Generado";
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildLight();
             Transform flow = Node(null, "Flujo", Vector3.zero);
-            ScreenFader fader = BuildPlayer(flow);
+            _rig = Player(flow, out ScreenFader fader);
             BuildEnvironments();
 
             Transform tasks = Node(null, "Tareas", Vector3.zero);
@@ -78,34 +79,6 @@ namespace Sena.Modulo.Sistemas.Editor
             light.type = LightType.Directional;
             light.intensity = 0.6f;
             light.shadows = LightShadows.None;
-        }
-
-        private static ScreenFader BuildPlayer(Transform flow)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SENA/Prefabs/XRPlayer_SENA.prefab");
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            AutoHandPlayer player = instance.GetComponentInChildren<AutoHandPlayer>();
-            // Todo está al alcance de la persona: no hay desplazamiento con palanca ni teletransporte.
-            player.useMovement = false;
-            foreach (Teleporter teleporter in instance.GetComponentsInChildren<Teleporter>(true)) teleporter.gameObject.SetActive(false);
-            // Las manos de previsualización duplican el costo de física y no se usan.
-            foreach (HandProjector projector in instance.GetComponentsInChildren<HandProjector>(true)) projector.gameObject.SetActive(false);
-
-            Camera camera = player.headCamera;
-            camera.tag = "MainCamera";
-            camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 60f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color32(0xDD, 0xE3, 0xE6, 0xFF);
-
-            _rig = flow.gameObject.AddComponent<AutoHandRig>();
-            Set(_rig, "player", player);
-
-            Material black = Mat("Fundido", "Universal Render Pipeline/Unlit", UnityEngine.Color.black, true, 4500);
-            GameObject cover = Shape(camera.transform, "Fundido", PrimitiveType.Quad, new Vector3(0f, 0f, 0.1f), Vector3.one, black);
-            ScreenFader fader = flow.gameObject.AddComponent<ScreenFader>();
-            Set(fader, "cover", cover.GetComponent<Renderer>());
-            return fader;
         }
 
         private static void BuildEnvironments()
