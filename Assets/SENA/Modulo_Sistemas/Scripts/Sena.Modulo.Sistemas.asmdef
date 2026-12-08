@@ -1,0 +1,6 @@
+{
+    "name": "Sena.Modulo.Sistemas",
+    "rootNamespace": "Sena.Modulo.Sistemas",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "autoReferenced": false
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Sena.Runtime",
+    "rootNamespace": "Sena.Runtime",
+    "references": ["Sena.Core", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "autoReferenced": false
+}

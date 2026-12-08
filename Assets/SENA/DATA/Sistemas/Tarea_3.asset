@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_3
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Haz mantenimiento preventivo
+  moment: "Detecci\xF3n de anomal\xEDa"
+  place: Taller
+  placeDetail: hardware
+  instruction: "Ahora haremos el mantenimiento preventivo del equipo. Elige una superficie
+    segura, limpia la carcasa y retira los tornillos en el orden indicado.\n\nMant\xE9n
+    el destornillador vertical. El tiempo es limitado: el cliente necesita su equipo
+    pronto.\n\n<b>Meta: 100 segundos</b>"
+  goalSeconds: 100
+  steps:
+  - "Elige d\xF3nde trabajar"
+  - Limpia la carcasa
+  - Retira los tornillos 1, 2 y 3
+  - Extrae la memoria RAM
+  - Reinstala la memoria RAM
+  - Encuentra y resuelve la falla
+  - Etiqueta las partes
+  events:
+  - id: SIS.T3.E01
+    label: "Elige la alfombrilla antiest\xE1tica"
+    step: 0
+    variable: 3
+    errorType: 1
+    blocking: 1
+    actionKey: 
+    hint: La alfombrilla azul protege el equipo.
+  - id: SIS.T3.E02
+    label: Limpia la carcasa antes del primer tornillo
+    step: 1
+    variable: 1
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Pasa la brocha sobre la tapa del equipo.
+  - id: SIS.T3.E03
+    label: Retira los tornillos en el orden indicado
+    step: 2
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: Apoya la punta del destornillador en el tornillo que sigue y espera.
+  - id: SIS.T3.E04
+    label: Mantiene vertical el destornillador
+    step: 2
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T3.E05
+    label: Extrae la memoria RAM por la marca
+    step: 3
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Toca la marca amarilla y luego saca la memoria.
+  - id: SIS.T3.E06
+    label: Revisa y reinstala la RAM alineada
+    step: 4
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Suelta la memoria sobre el equipo, encima de la silueta.
+  - id: SIS.T3.E07
+    label: Detecta y resuelve la falla presentada
+    step: 5
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: Compara el disipador, la unidad SSD y los condensadores.
+  - id: SIS.T3.E08
+    label: Etiqueta las partes
+    step: 6
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Pulsa \xABEtiquetado de partes\xBB junto al recipiente de tornillos."

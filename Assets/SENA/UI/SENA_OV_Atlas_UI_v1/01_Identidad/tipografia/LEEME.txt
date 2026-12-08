@@ -1,0 +1,2 @@
+Work Sans (SIL Open Font License 1.1). Archivos convertidos del subconjunto latino, suficiente para español.
+Para producción se recomienda descargar la familia completa desde Google Fonts y generar los Font Assets de TextMeshPro con ellos.

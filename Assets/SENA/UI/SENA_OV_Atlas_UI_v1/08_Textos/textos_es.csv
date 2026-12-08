@@ -1,0 +1,235 @@
+﻿clave;escena;tipo;es
+COMUN_btn_continuar;Común;UI;Continuar
+COMUN_btn_entrar;Común;UI;Entrar
+COMUN_btn_comenzar_jornada;Común;UI;Comenzar jornada
+COMUN_btn_registrar;Común;UI;Registrar
+COMUN_btn_finalizar;Común;UI;Finalizar
+COMUN_btn_finalizar_jornada;Común;UI;Finalizar jornada
+COMUN_btn_terminar;Común;UI;Terminar
+COMUN_btn_aceptar;Común;UI;Aceptar
+COMUN_menu_titulo;Común;UI;El tiempo está detenido
+COMUN_menu_reanudar;Común;UI;Reanudar
+COMUN_menu_repetir;Común;UI;Repetir instrucción
+COMUN_menu_ayuda;Común;UI;Pedir ayuda
+COMUN_tablero_kicker;Común;UI;Tarea {n} de 5 · {momento}
+COMUN_estado_estabilizando;Común;UI;Estabilizando…
+COMUN_estado_fijo;Común;UI;Fijo
+COMUN_fin_jornada;Común;UI;Fin de la jornada
+COMUN_reposicion;Común;UI;Toma el elemento de reposición
+COMUN_btn_etiquetado;Común;UI;Etiquetado rápido
+COMUN_momento_1;Común;UI;Alistamiento
+COMUN_momento_2;Común;UI;Operación rutinaria
+COMUN_momento_3;Común;UI;Detección de anomalía
+COMUN_momento_4;Común;UI;Gestión de presión
+COMUN_momento_5;Común;UI;Refinamiento y cierre
+00_txt_01;00;UI;Iniciar sesión en el visor
+00_txt_02;00;UI;Habilitar siguiente módulo
+A1_txt_01;A1;UI;Te damos la bienvenida
+A1_txt_02;A1;UI;En los próximos minutos vas a vivir, en primera persona, una jornada de trabajo real.
+A1_txt_03;A1;UI;A-0427
+A1_txt_04;A1;UI;Español ▾
+A1_txt_05;A1;UI;Continuar
+A1_vo_01;A1;VO;Hola, soy Sumako. Te damos la bienvenida a la orientación vocacional del SENA. Aquí no hay preguntas de examen: vas a trabajar con tus manos, como lo haría un técnico. Primero practiquemos los movimientos.
+A2_txt_01;A2;UI;Entrenamiento cero · práctica N de 7
+A2_vo_01;A2;VO;Agarra el cubo apretando el botón del costado del control y suéltalo dentro del círculo.
+A2b_txt_01;A2b;UI;¡Listo! Ya conoces los movimientos
+A2b_txt_02;A2b;UI;Quítate el visor un momento. Tu facilitador te indicará cuándo seguir.
+A2b_txt_03;A2b;UI;En pausa · listo para el módulo 1
+A2b_vo_01;A2b;VO;"¡Muy bien! Ya conoces todos los movimientos. Quítate el visor un momento; tu facilitador te dirá cuándo seguimos."
+A3_txt_01;A3;UI;Módulo 2 de 5 · Cocina
+A3_txt_02;A3;UI;Auxiliar de cocina · ≈ 9 min
+A3_txt_03;A3;UI;Entrar
+A3_vo_01;A3;VO;Vas a conocer cinco técnicos del SENA, uno tras otro, con una pausa entre cada uno. Hoy empezamos por este.
+A3_vo_02;A3;VO;Sigue Cocina. Cuando quieras, entra.
+Z1_txt_01;Z1;UI;Tu jornada como [rol]
+Z1_txt_02;Z1;UI;Afinidad alta
+Z1_txt_03;Z1;UI;Afinidad media
+Z1_txt_04;Z1;UI;Requiere fortalecimiento
+Z1_txt_05;Z1;UI;Fortaleza
+Z1_txt_06;Z1;UI;Para seguir creciendo
+Z1_txt_07;Z1;UI;Este resultado es orientador. No define tu ingreso a ningún programa.
+Z1_txt_08;Z1;UI;error
+Z1_txt_09;Z1;UI;baja
+Z1_vo_01;Z1;VO;Terminaste tu jornada como [rol]. Esto es lo que mostraste hoy.
+Z2_txt_01;Z2;UI;¡Buen trabajo! Hora de descansar
+Z2_txt_02;Z2;UI;"Llevas 2 de 5. Quítate el visor; tu facilitador te avisará cuándo seguir."
+Z2_vo_01;Z2;VO;¡Buen trabajo! Quítate el visor y descansa un momento. Tu facilitador te avisará cuándo seguimos.
+Z3_txt_01;Z3;UI;Tus cinco jornadas
+Z3_txt_02;Z3;UI;Tus fortalezas principales
+Z3_txt_03;Z3;UI;Conversa estos resultados con tu orientador. Son una guía, no una selección.
+Z3_txt_04;Z3;UI;Pendiente
+Z3_vo_01;Z3;VO;Estas fueron tus cinco jornadas. Míralas con calma y conversa con tu orientador sobre lo que más te gustó.
+Z4_txt_01;Z4;UI;Exportar .csv
+Z4_vo_01;Z4;VO;Gracias por trabajar con nosotros hoy. Ya puedes quitarte el visor.
+M1_S0_txt_01;M1_S0;UI;Módulo · Técnico en Monitoreo Ambiental
+M1_S0_txt_02;M1_S0;UI;Tu rol: Auxiliar técnico en monitoreo ambiental
+M1_S0_txt_03;M1_S0;UI;Comenzar jornada
+M1_S0_vo_01;M1_S0;VO;Hoy eres auxiliar técnico en monitoreo ambiental. Una unidad productiva podría estar afectando el agua, el suelo, el ambiente sonoro y el manejo de residuos de su zona. Tu trabajo es verificarlo.
+M1_S0_vo_02;M1_S0;VO;El tiempo cuenta, y si algo no sale a la primera, puedes corregir.
+M1_T1_titulo;1.1;UI;Alistamiento de materiales, equipos e insumos
+M1_T1_txt_01;M1_T1;UI;Tarea 1 de 5 · Alistamiento
+M1_T1_txt_02;M1_T1;UI;Prepara tu kit de muestreo
+M1_T1_txt_03;M1_T1;UI;1. Elige tu protección personal · 2. Luego los equipos e insumos
+M1_T1_txt_04;M1_T1;UI;Equipo de campo: barreno y bolsas
+M1_T1_txt_05;M1_T1;UI;Cerrar maleta
+M1_T1_vo_01;M1_T1;VO;Para salir al campo, primero debemos protegernos y preparar nuestro kit de muestreo ambiental. Elige los elementos de protección personal que consideres adecuados y luego los equipos que usaremos. Asegúrate de que estén en buenas condiciones. El vehículo que nos lleva a la zona sale en 60 segundos.
+M1_T2_titulo;1.2;UI;Toma de muestra de agua y medición in situ
+M1_T2_txt_01;M1_T2;UI;Estabilizando…
+M1_T2_txt_02;M1_T2;UI;Fijo
+M1_T2_txt_03;M1_T2;UI;Registrar
+M1_T2_txt_04;M1_T2;UI;"Se observan burbujas de aire; esto podría alterar la muestra."
+M1_T2_txt_05;M1_T2;UI;Batería descargada: toma el equipo de reposición
+M1_T2_vo_01;M1_T2;VO;Hemos llegado al punto de monitoreo. Debes tomar la muestra de agua y medir la temperatura in situ. Recuerda seguir el protocolo de seguridad y conservación, y fíjate en las características del terreno.
+M1_T2_vo_02;M1_T2;VO;Sigue las indicaciones.
+M1_T2_vo_03;M1_T2;VO;Guarda el material correctamente.
+M1_T3_titulo;1.3;UI;Toma de muestra de suelo
+M1_T3_txt_01;M1_T3;UI;Despeja la zona
+M1_T3_txt_02;M1_T3;UI;Perfora hasta 20 cm: tomarás la capa superficial del suelo (0 a 20 cm)
+M1_T3_txt_03;M1_T3;UI;Etiquetado rápido
+M1_T3_txt_04;M1_T3;UI;La hojarasca puede contaminar la muestra biológicamente.
+M1_T3_txt_05;M1_T3;UI;¡Atención! Mantén el barreno en posición vertical y sigue el ritmo de giro indicado por la silueta para asegurar la calidad de la muestra.
+M1_T3_vo_01;M1_T3;VO;Ahora tomaremos una muestra de suelo. Debes limpiar la superficie, perforar hasta 20 centímetros, que es la capa superficial del suelo, y asegurar que la tierra no se mezcle con elementos externos. El tiempo apremia: el transporte espera.
+M1_T4_titulo;1.4;UI;Medición de condiciones de ruido
+M1_T4_txt_01;M1_T4;UI;captura 07 s
+M1_T4_txt_02;M1_T4;UI;Capturas válidas: 1 de 2
+M1_T4_vo_01;M1_T4;VO;El objetivo es medir el ruido generado por la industria de fondo. Realiza dos mediciones de 10 segundos cada una. Solo serán válidas si no hay interferencias. Si ocurre una interferencia, pausa la medición y vuelve a iniciar.
+M1_T5_titulo;1.5;UI;Verificación del manejo integral de residuos sólidos
+M1_T5_txt_01;M1_T5;UI;Aprovechables
+M1_T5_txt_02;M1_T5;UI;Orgánicos
+M1_T5_txt_03;M1_T5;UI;No aprovechables
+M1_T5_txt_04;M1_T5;UI;Finalizar jornada
+M1_T5_vo_01;M1_T5;VO;No dejes rastro del monitoreo. Deposita cada residuo según su clasificación.
+M1_T5_vo_02;M1_T5;VO;Ahora dejaremos este lugar como lo encontramos.
+M2_S0_txt_01;M2_S0;UI;Módulo · Técnico en Producción Agropecuaria
+M2_S0_txt_02;M2_S0;UI;Tu rol: Auxiliar técnico en producción agropecuaria
+M2_S0_txt_03;M2_S0;UI;Comenzar jornada
+M2_S0_vo_01;M2_S0;VO;Hoy eres auxiliar técnico en producción agropecuaria. Te espera una jornada mixta en una finca familiar: el cultivo y los terneros.
+M2_S0_vo_02;M2_S0;VO;El tiempo cuenta, y si algo no sale a la primera, puedes corregir.
+M2_T1_titulo;2.1;UI;Alistamiento de materiales, insumos y herramientas
+M2_T1_txt_01;M2_T1;UI;Tarea 1 de 5 · Alistamiento
+M2_T1_txt_02;M2_T1;UI;Alista la jornada mixta
+M2_T1_vo_01;M2_T1;VO;Hoy realizaremos una jornada mixta: fertilización manual del cultivo y revisión sanitaria de terneros. Elige los elementos de protección personal adecuados, las herramientas para la aplicación y el kit de salud animal. El vehículo hacia los lotes sale en 60 segundos.
+M2_T2_titulo;2.2;UI;Preparación de suelo y siembra
+M2_T2_txt_01;M2_T2;UI;Condiciones de suelo no aptas para el desarrollo radicular. Busca un sitio con mejor drenaje y estructura.
+M2_T2_vo_01;M2_T2;VO;Hemos llegado al lote de producción. Debes sembrar las plántulas. Recuerda verificar las condiciones del terreno y seguir el protocolo de profundidad y protección de la raíz que vas a ver. Ponte los guantes.
+M2_T2_vo_02;M2_T2;VO;Sigue las indicaciones.
+M2_T2_vo_03;M2_T2;VO;Terminamos. Vamos a guardar las herramientas y retirarnos.
+M2_T3_titulo;2.3;UI;Manejo y alimentación de especies pecuarias
+M2_T3_txt_01;M2_T3;UI;TARA
+M2_T3_txt_02;M2_T3;UI;Ponte los guantes del kit
+M2_T3_txt_03;M2_T3;UI;Observación: el animal presenta inapetencia (no ha consumido la ración anterior).
+M2_T3_txt_04;M2_T3;UI;Desperdicio de insumo
+M2_T3_vo_01;M2_T3;VO;Ahora realizaremos la alimentación y la revisión de rutina de los terneros. Debes preparar la ración exacta, verificar el estado de salud de los animales y asegurar que el área cumpla con las condiciones de bienestar. El tiempo es limitado antes de la siguiente labor. Selecciona un ejemplar.
+M2_T3_vo_02;M2_T3;VO;Ahora limpia la zona de comida y prepara la ración.
+M2_T4_titulo;2.4;UI;Aplicación de insumos agrícolas
+M2_T4_txt_01;M2_T4;UI;Calibración realizada
+M2_T4_txt_02;M2_T4;UI;Aplicaciones válidas: 0 de 2
+M2_T4_vo_01;M2_T4;VO;Realiza la aplicación del insumo sobre el surco. Primero verifica la bomba. Harás dos aplicaciones de 10 segundos cada una. Mantén el gatillo presionado para avanzar. Si las condiciones cambian, por viento, personas o animales, suelta el gatillo de inmediato para evitar riesgos.
+M2_T5_titulo;2.5;UI;Pesaje de leche
+M2_T5_txt_01;M2_T5;UI;REGISTRAR
+M2_T5_txt_02;M2_T5;UI;Riesgo biológico
+M2_T5_txt_03;M2_T5;UI;Finalizar jornada
+M2_T5_vo_01;M2_T5;VO;La jornada ha sido productiva, pero la labor técnica solo termina cuando el producto está asegurado y el área es biosegura. Recoge el producto del día y realiza el pesaje para el registro de producción.
+M2_T5_vo_02;M2_T5;VO;Peso detectado. Presiona el botón azul REGISTRAR en el panel de la báscula para guardar el dato de trazabilidad.
+M2_T5_vo_03;M2_T5;VO;Ahora dejaremos este lugar como lo encontramos. Dispón los residuos y ordena las herramientas.
+M3_S0_txt_01;M3_S0;UI;Módulo · Técnico en Cocina
+M3_S0_txt_02;M3_S0;UI;Tu rol: Auxiliar de cocina
+M3_S0_txt_03;M3_S0;UI;Comenzar jornada
+M3_S0_vo_01;M3_S0;VO;Hoy eres auxiliar de cocina. El restaurante debe sacar el plato del día: entrecot a la plancha con fondo oscuro y guarnición. Alistarás tu estación, cocinarás y dejarás todo listo.
+M3_S0_vo_02;M3_S0;VO;El tiempo cuenta, y si algo no sale a la primera, puedes corregir.
+M3_T1_titulo;3.1;UI;Alistamiento del área de trabajo y mise en place
+M3_T1_txt_01;M3_T1;UI;Tarea 1 de 5 · Alistamiento
+M3_T1_txt_02;M3_T1;UI;Dotación y mise en place
+M3_T1_txt_03;M3_T1;UI;Orden de producción del día
+M3_T1_vo_01;M3_T1;VO;Te damos la bienvenida. Antes de entrar a la zona de producción, prepara tu dotación y selecciona los utensilios e insumos necesarios según la orden del día.
+M3_T2_titulo;3.2;UI;Cocción de fondos y bases culinarias
+M3_T2_txt_01;M3_T2;UI;Por favor, lávate y sécate las manos para poder empezar
+M3_T2_vo_01;M3_T2;VO;La base de una buena salsa es un fondo bien ejecutado. Hoy preparas un fondo oscuro: dora los huesos, incorpora los vegetales y las hierbas en orden, agrega el agua fría y mantén un hervor suave.
+M3_T2_vo_02;M3_T2;VO;Sigue las indicaciones.
+M3_T3_titulo;3.3;UI;Preparación de proteína principal
+M3_T3_txt_01;M3_T3;UI;Zona de calor insuficiente para sellar
+M3_T3_txt_02;M3_T3;UI;Usa las pinzas para producto cocido
+M3_T3_vo_01;M3_T3;VO;Te damos la bienvenida a la estación de cocción. Tu objetivo es sellar el entrecot y llevarlo a término tres cuartos. Selecciona la zona de calor adecuada para iniciar.
+M3_T3_vo_02;M3_T3;VO;"Sella la proteína por ambas caras; utiliza los utensilios adecuados para asegurar la inocuidad."
+M3_T3_vo_03;M3_T3;VO;Finaliza la cocción y procede al emplatado técnico.
+M3_T4_titulo;3.4;UI;Elaboración y montaje de guarniciones
+M3_T4_txt_01;M3_T4;UI;Salteados válidos: 1 de 2
+M3_T4_vo_01;M3_T4;VO;El objetivo es lograr el punto exacto de las guarniciones. Saltea la zanahoria y el calabacín, 10 segundos cada uno. Solo serán válidos si el calor se mantiene constante y sin interferencias. Si ocurre una anomalía térmica, retira la sartén y vuelve a iniciar. Luego, monta el plato.
+M3_T5_titulo;3.5;UI;Cierre de producción y control de inocuidad
+M3_T5_txt_01;M3_T5;UI;Limpieza 70 %
+M3_T5_txt_02;M3_T5;UI;Finalizar
+M3_T5_txt_03;M3_T5;UI;Estación entregada bajo estándares de inocuidad y orden
+M3_T5_txt_04;M3_T5;UI;Superficie aún contaminada, asegura el secado total
+M3_T5_txt_05;M3_T5;UI;aprobar
+M3_T5_vo_01;M3_T5;VO;La producción ha terminado. Tu objetivo es limpiar y desinfectar la estación y los utensilios para prevenir la contaminación cruzada.
+M3_T5_vo_02;M3_T5;VO;Limpia tus herramientas de trabajo asegurando la eliminación de residuos incrustados.
+M3_T5_vo_03;M3_T5;VO;Organiza tu estación para el siguiente turno: el orden es fundamental para la seguridad.
+M4_S0_txt_01;M4_S0;UI;Módulo · Técnico en Mantenimiento de los Motores Diesel
+M4_S0_txt_02;M4_S0;UI;Tu rol: Auxiliar técnico en mantenimiento de motores diesel
+M4_S0_txt_03;M4_S0;UI;Comenzar jornada
+M4_S0_vo_01;M4_S0;VO;Hoy eres auxiliar técnico en motores diesel. Llega un vehículo a mantenimiento preventivo, con fallas reportadas por el operador. Te vas a preparar, diagnosticar, intervenir y cerrar el servicio.
+M4_S0_vo_02;M4_S0;VO;El tiempo cuenta, y si algo no sale a la primera, puedes corregir.
+M4_T1_titulo;4.1;UI;Alistamiento de herramientas, equipos e insumos del servicio
+M4_T1_txt_01;M4_T1;UI;Tarea 1 de 5 · Alistamiento
+M4_T1_txt_02;M4_T1;UI;Prepara el carro
+M4_T1_txt_03;M4_T1;UI;Objetos personales
+M4_T1_txt_04;M4_T1;UI;Inflamables
+M4_T1_vo_01;M4_T1;VO;Te damos la bienvenida al taller. Para iniciar la intervención del motor diésel, primero debemos asegurar nuestra integridad y preparar el carro de herramientas. Elige los elementos de protección personal adecuados y luego los equipos de medición y desarmado necesarios. Verifica que estén en buenas condiciones y que el área de trabajo sea segura: el cliente te espera en 60 segundos.
+M4_T2_titulo;4.2;UI;Inspección técnica
+M4_T2_txt_01;M4_T2;UI;Revisado ✓
+M4_T2_txt_02;M4_T2;UI;Estabilizando…
+M4_T2_txt_03;M4_T2;UI;"Se observa goteo de combustible; esto altera la presión y genera riesgo de incendio."
+M4_T2_vo_01;M4_T2;VO;Hemos llegado a la estación de diagnóstico. Primero inspecciona el sistema de combustible: busca fugas y revisa mangueras y conexiones. Luego mide la presión de combustible in situ. Recuerda seguir el protocolo de seguridad y manejo de fluidos.
+M4_T2_vo_02;M4_T2;VO;Sigue las indicaciones.
+M4_T2_vo_03;M4_T2;VO;Guarda el material correctamente.
+M4_T3_titulo;4.3;UI;Desmonte de una tapa
+M4_T3_txt_01;M4_T3;UI;Etiquetado de piezas
+M4_T3_txt_02;M4_T3;UI;Medida incorrecta
+M4_T3_txt_03;M4_T3;UI;La suciedad externa puede contaminar el aceite y los componentes internos.
+M4_T3_txt_04;M4_T3;UI;¡Atención! Mantén la herramienta vertical y sigue el ritmo de giro indicado por la silueta para asegurar la integridad de la rosca.
+M4_T3_vo_01;M4_T3;VO;Ahora desmontarás la tapa de válvulas para inspección interna. Debes limpiar la superficie para evitar que caiga mugre al interior del motor, soltar los pernos en el orden indicado y asegurar que las piezas no se pierdan.
+M4_T4_titulo;4.4;UI;Prueba de emisiones
+M4_T4_txt_01;M4_T4;UI;Suelta el gatillo y espera
+M4_T4_vo_01;M4_T4;VO;Vamos a medir la calidad de la combustión. Esta prueba nos ayuda a conocer el estado del sistema de inyección. Mantén la sonda dentro del escape para hacer dos capturas de 10 segundos. Si la barra de medición se pone roja, hay una interferencia: suelta el gatillo, espera a que se estabilice y vuelve a empezar.
+M4_T5_titulo;4.5;UI;Cierre del servicio
+M4_T5_txt_01;M4_T5;UI;Finalizar
+M4_T5_txt_02;M4_T5;UI;¡Atención! La suciedad puede dañar la calibración de los equipos de precisión.
+M4_T5_txt_03;M4_T5;UI;Finalizar
+M4_T5_vo_01;M4_T5;VO;La reparación ha terminado. Ahora debes asegurar la integridad de los equipos, dejar la estación lista para el siguiente servicio y completar la orden de trabajo. El orden y la limpieza son la firma de un buen técnico.
+M5_S0_txt_01;M5_S0;UI;Módulo · Técnico en Sistemas Teleinformáticos
+M5_S0_txt_02;M5_S0;UI;Tu rol: Auxiliar técnico en sistemas teleinformáticos
+M5_S0_txt_03;M5_S0;UI;Comenzar jornada
+M5_S0_vo_01;M5_S0;VO;Hoy eres auxiliar técnico en sistemas teleinformáticos. Un cliente reporta varios incidentes: equipos sin conexión, una instalación pendiente y mantenimiento programado.
+M5_S0_vo_02;M5_S0;VO;El tiempo cuenta, y si algo no sale a la primera, puedes corregir.
+M5_T1_titulo;5.1;UI;Alistamiento de herramientas, equipos y materiales
+M5_T1_txt_01;M5_T1;UI;Tarea 1 de 5 · Alistamiento
+M5_T1_txt_02;M5_T1;UI;Prepara tu kit de soporte
+M5_T1_vo_01;M5_T1;VO;Te damos la bienvenida al laboratorio. Para iniciar la jornada de soporte técnico y redes, primero debemos protegernos y preparar nuestro kit. Elige los elementos de seguridad personal adecuados y luego las herramientas de trabajo. Asegúrate de que estén en buen estado. Salimos hacia donde el cliente en 60 segundos.
+M5_T2_titulo;5.2;UI;Instalación y configuración de sistema operativo
+M5_T2_txt_01;M5_T2;UI;Equipo: PC 1 · IP: 192.168.1.10
+M5_T2_txt_02;M5_T2;UI;Validando conexión…
+M5_T2_txt_03;M5_T2;UI;Conectado
+M5_T2_txt_04;M5_T2;UI;"Se detecta riesgo de descarga estática; esto podría dañar los circuitos."
+M5_T2_vo_01;M5_T2;VO;Hemos llegado a la oficina del cliente. Debes instalar el sistema operativo y configurar la conexión a la red local con los datos de la orden de servicio. Recuerda seguir el protocolo de seguridad eléctrica y de manejo de componentes, y ten cuidado con las descargas estáticas.
+M5_T2_vo_02;M5_T2;VO;Sigue las indicaciones.
+M5_T2_vo_03;M5_T2;VO;Guarda el material correctamente.
+M5_T3_titulo;5.3;UI;Mantenimiento preventivo de hardware
+M5_T3_txt_01;M5_T3;UI;Memoria RAM · DDR4
+M5_T3_txt_02;M5_T3;UI;Unidad M.2 NVMe
+M5_T3_txt_03;M5_T3;UI;Etiquetado de partes
+M5_T3_txt_04;M5_T3;UI;El polvo externo puede contaminar los componentes internos al abrir el equipo.
+M5_T3_txt_05;M5_T3;UI;pasta térmica mal aplicada
+M5_T3_txt_06;M5_T3;UI;componente flojo
+M5_T3_txt_07;M5_T3;UI;condensador dañado
+M5_T3_txt_08;M5_T3;UI;Requiere mantenimiento correctivo
+M5_T3_vo_01;M5_T3;VO;Ahora realizaremos el mantenimiento preventivo del equipo. Debes limpiar la superficie externa, retirar los tornillos en el orden indicado, revisar los componentes internos y asegurar que no se contaminen. El tiempo es limitado: el cliente necesita su equipo pronto.
+M5_T4_titulo;5.4;UI;Prueba de estabilidad
+M5_T4_txt_01;M5_T4;UI;Iniciar
+M5_T4_txt_02;M5_T4;UI;Pausar
+M5_T4_txt_03;M5_T4;UI;Guardar
+M5_T4_txt_04;M5_T4;UI;Pruebas válidas: 1 de 2
+M5_T4_vo_01;M5_T4;VO;El objetivo es comprobar si el internet del cliente es estable. Realiza dos pruebas de 10 segundos cada una. Solo serán válidas si la señal se mantiene constante. Si ves que la señal se cae o se pone inestable, pausa la prueba y vuelve a empezar.
+M5_T5_titulo;5.5;UI;Cierre del servicio
+M5_T5_txt_01;M5_T5;UI;Finalizar
+M5_T5_vo_01;M5_T5;VO;El soporte técnico ha finalizado. Ahora debes asegurar que los equipos queden protegidos y el puesto de trabajo en orden. Un laboratorio organizado previene daños en los componentes delicados.
+M5_T5_vo_02;M5_T5;VO;Ubica las herramientas en su lugar. El brillo te indicará la posición correcta para cada equipo.

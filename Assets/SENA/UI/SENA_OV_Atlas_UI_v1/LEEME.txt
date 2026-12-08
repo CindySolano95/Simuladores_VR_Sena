@@ -1,0 +1,10 @@
+ATLAS DE INTERFACES · SIMULADOR VR DE ORIENTACIÓN VOCACIONAL SENA · v1
+Referencia: storyboard v4 · anexo técnico v1 · Manual de Identidad Visual SENA (abril de 2026)
+
+Lea primero: guia-atlas-interfaces-sena-vr-v1.pdf
+
+Escala: 1 unidad SVG = 1 mm del canvas World Space (escala 0,001). PNG @2x (2 px por mm); importar con PPU 200.
+Sufijo _9s: pieza de 9 cortes; bordes en manifiesto_assets.csv (px: izquierda · abajo · derecha · arriba).
+Los sprites no llevan texto: el texto va con TextMeshPro (Work Sans) desde 08_Textos/textos_es.csv.
+Colores y tipografía: 01_Identidad/tema/ID_tema_ui.json (única fuente).
+07_Referencias: pantallas armadas con texto de ejemplo. Solo consulta; no se importan.

@@ -1,0 +1,184 @@
+﻿archivo;carpeta;tipo;ancho_mm;alto_mm;ancho_px;alto_px;nueve_cortes_px;uso;escenas
+ID_logo_sena_verde.png;01_Identidad/logo;sprite;413;400;826;800;;Logosímbolo SENA, versión verde. Recurso único: todas las pantallas lo referencian.;A1 · Z1 · Z3 · Z4 · perfil administrador
+ID_logo_sena_blanco.png;01_Identidad/logo;sprite;413;400;826;800;;Logosímbolo SENA, versión blanco. Recurso único: todas las pantallas lo referencian.;A1 · Z1 · Z3 · Z4 · perfil administrador
+ID_logo_sena_negro.png;01_Identidad/logo;sprite;413;400;826;800;;Logosímbolo SENA, versión negro. Recurso único: todas las pantallas lo referencian.;A1 · Z1 · Z3 · Z4 · perfil administrador
+CM_pnl_tablero_9s.png;02_Comun/paneles;sprite;120;120;240;240;64 · 64 · 64 · 64;Tablero de tarea, misión, menú de pausa, resultados.;Todas
+CM_pnl_tablero_sinborde_9s.png;02_Comun/paneles;sprite;120;120;240;240;64 · 64 · 64 · 64;Paneles secundarios dentro de un tablero.;Todas
+CM_pnl_claro_9s.png;02_Comun/paneles;sprite;120;120;240;240;48 · 48 · 48 · 48;Planillas, orden de servicio, papel diegético. Texto en azul #00304D.;Tareas 2, 3, 5
+CM_pnl_toast_aviso_9s.png;02_Comun/paneles;sprite;120;64;240;128;68 · 60 · 68 · 60;Mensaje aviso. Ícono a la izquierda, texto blanco.;Tareas
+CM_pnl_toast_bloqueo_9s.png;02_Comun/paneles;sprite;120;64;240;128;68 · 60 · 68 · 60;Mensaje bloqueo. Ícono a la izquierda, texto blanco.;Tareas
+CM_pnl_toast_ok_9s.png;02_Comun/paneles;sprite;120;64;240;128;68 · 60 · 68 · 60;Mensaje ok. Ícono a la izquierda, texto blanco.;Tareas
+CM_pnl_subtitulo_9s.png;02_Comun/paneles;sprite;120;64;240;128;40 · 40 · 40 · 40;Fondo de subtítulos (siempre activos).;Todas
+CM_pnl_etiqueta_objeto_9s.png;02_Comun/paneles;sprite;96;48;192;96;52 · 44 · 52 · 44;Nombre del objeto al tomarlo. Texto azul.;Alistamientos
+CM_pnl_ficha_info_9s.png;02_Comun/paneles;sprite;120;96;240;192;48 · 48 · 48 · 48;Ficha informativa de componente (no se califica).;5.3
+CM_campo_normal_9s.png;02_Comun/campos;sprite;96;56;192;112;36 · 36 · 36 · 36;Campo sobre panel oscuro.;A1 · planillas
+CM_campo_foco_9s.png;02_Comun/campos;sprite;96;56;192;112;36 · 36 · 36 · 36;Campo con foco del rayo.;A1 · planillas
+CM_campo_claro_normal_9s.png;02_Comun/campos;sprite;96;56;192;112;36 · 36 · 36 · 36;Campo sobre panel claro.;Planillas
+CM_campo_claro_foco_9s.png;02_Comun/campos;sprite;96;56;192;112;36 · 36 · 36 · 36;Campo claro con foco.;Planillas
+CM_btn_primario_normal_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón principal (normal). Relleno verde #007832 + texto blanco (contraste 5,6:1).;Todas
+CM_btn_primario_hover_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón principal (hover). Relleno verde #007832 + texto blanco (contraste 5,6:1).;Todas
+CM_btn_primario_presionado_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón principal (presionado). Relleno verde #007832 + texto blanco (contraste 5,6:1).;Todas
+CM_btn_primario_inactivo_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón principal (inactivo). Relleno verde #007832 + texto blanco (contraste 5,6:1).;Todas
+CM_btn_secundario_normal_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón secundario (normal), contorno.;Selector de idioma, menú
+CM_btn_secundario_hover_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón secundario (hover), contorno.;Selector de idioma, menú
+CM_btn_secundario_presionado_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón secundario (presionado), contorno.;Selector de idioma, menú
+CM_btn_secundario_inactivo_9s.png;02_Comun/botones;sprite;120;64;240;128;68 · 60 · 68 · 60;Botón secundario (inactivo), contorno.;Selector de idioma, menú
+CM_btn_tecla_normal_9s.png;02_Comun/botones;sprite;80;80;160;160;40 · 40 · 40 · 40;Tecla del teclado numérico (normal).;5.2 · A1
+CM_btn_tecla_hover_9s.png;02_Comun/botones;sprite;80;80;160;160;40 · 40 · 40 · 40;Tecla del teclado numérico (hover).;5.2 · A1
+CM_btn_tecla_presionado_9s.png;02_Comun/botones;sprite;80;80;160;160;40 · 40 · 40 · 40;Tecla del teclado numérico (presionado).;5.2 · A1
+CM_btn_icono_normal.png;02_Comun/botones;sprite;96;96;192;192;;Botón circular para íconos (normal).;Menú de pausa
+CM_btn_icono_hover.png;02_Comun/botones;sprite;96;96;192;192;;Botón circular para íconos (hover).;Menú de pausa
+CM_anillo_tiempo_base.png;02_Comun/indicadores;sprite;128;128;256;256;;Base del anillo de tiempo.;Tableros
+CM_anillo_tiempo_relleno_verde.png;02_Comun/indicadores;sprite;128;128;256;256;;Relleno radial (Image Type: Filled, Radial 360, origen arriba) durante la meta.;Tableros
+CM_anillo_tiempo_relleno_ambar.png;02_Comun/indicadores;sprite;128;128;256;256;;Relleno radial durante la tolerancia.;Tableros
+CM_segmento_progreso_pendiente_9s.png;02_Comun/indicadores;sprite;48;12;96;24;12 · 12 · 12 · 12;Segmento de avance (pendiente).;Tableros, A2, Z2
+CM_segmento_progreso_actual_9s.png;02_Comun/indicadores;sprite;48;12;96;24;12 · 12 · 12 · 12;Segmento de avance (actual).;Tableros, A2, Z2
+CM_segmento_progreso_hecho_9s.png;02_Comun/indicadores;sprite;48;12;96;24;12 · 12 · 12 · 12;Segmento de avance (hecho).;Tableros, A2, Z2
+CM_barra_base_9s.png;02_Comun/indicadores;sprite;64;24;128;48;24 · 24 · 24 · 24;Base de barra (progreso, porcentajes).;A2 · Z3 · 3.5
+CM_barra_relleno_9s.png;02_Comun/indicadores;sprite;64;24;128;48;24 · 24 · 24 · 24;"Relleno de barra; teñir con el color requerido.";A2 · Z3 · 3.5
+CM_spinner_estabilizando.png;02_Comun/indicadores;sprite;96;96;192;192;;Rotar en el motor mientras «Estabilizando…».;1.2 · 4.2 · 5.2
+CM_marcador_numero_base.png;02_Comun/marcadores;sprite;64;64;128;128;;Silueta numerada (pernos, tornillos). Número en TMP amarillo.;4.3 · 5.3
+CM_marcador_revisado.png;02_Comun/marcadores;sprite;64;64;128;128;;Punto inspeccionado.;4.2
+CM_anillo_teletransporte_normal.png;02_Comun/marcadores;textura;256;256;512;512;;Decal en el piso (proyectar en plano horizontal).;1.2 · 2.2 · A2
+CM_anillo_teletransporte_activo.png;02_Comun/marcadores;textura;256;256;512;512;;Anillo apuntado.;1.2 · 2.2 · A2
+CM_flecha_reorientacion.png;02_Comun/marcadores;sprite;128;128;256;256;;Lleva la vista de vuelta al cono frontal.;Todas
+CM_mira_rayo.png;02_Comun/marcadores;sprite;32;32;64;64;;Punto final del rayo.;Todas
+CM_brillo_destino.png;02_Comun/marcadores;textura;256;256;512;512;;Brillo de destino (aditivo).;Todas
+CM_borde_estado_naranja.png;02_Comun/marcadores;sprite;128;128;256;256;56 · 56 · 56 · 56;Borde de objeto sucio (funcional).;Cierres
+CM_borde_estado_verde.png;02_Comun/marcadores;sprite;128;128;256;256;56 · 56 · 56 · 56;Borde de objeto limpio.;Cierres
+IC_pausa.png;02_Comun/iconos;sprite;64;64;128;128;;Menú, sonómetro, prueba de red;
+IC_reanudar.png;02_Comun/iconos;sprite;64;64;128;128;;Menú (Reanudar), botones Iniciar;
+IC_repetir_instruccion.png;02_Comun/iconos;sprite;64;64;128;128;;Menú (Repetir instrucción);
+IC_ayuda.png;02_Comun/iconos;sprite;64;64;128;128;;Información general;
+IC_idioma.png;02_Comun/iconos;sprite;64;64;128;128;;Selector de idioma A1;
+IC_check.png;02_Comun/iconos;sprite;64;64;128;128;;Prácticas, Revisado, Guardar;
+IC_check_circulo.png;02_Comun/iconos;sprite;64;64;128;128;;Toast ok, práctica lograda;
+IC_alerta.png;02_Comun/iconos;sprite;64;64;128;128;;Toast de aviso;
+IC_bloqueo.png;02_Comun/iconos;sprite;64;64;128;128;;Toast de bloqueo, puerta de cocina;
+IC_info.png;02_Comun/iconos;sprite;64;64;128;128;;Fichas informativas;
+IC_reloj.png;02_Comun/iconos;sprite;64;64;128;128;;Tiempo;
+IC_reloj_acelerado.png;02_Comun/iconos;sprite;64;64;128;128;;Tiempo simulado (cocina);
+IC_cerrar.png;02_Comun/iconos;sprite;64;64;128;128;;Cerrar paneles;
+IC_siguiente.png;02_Comun/iconos;sprite;64;64;128;128;;Continuar, Entrar;
+IC_volumen.png;02_Comun/iconos;sprite;64;64;128;128;;Audio;
+IC_vibracion.png;02_Comun/iconos;sprite;64;64;128;128;;Accesibilidad;
+IC_maleta.png;02_Comun/iconos;sprite;64;64;128;128;;Kit de la jornada;
+IC_planilla.png;02_Comun/iconos;sprite;64;64;128;128;;Planillas;
+IC_etiqueta.png;02_Comun/iconos;sprite;64;64;128;128;;Etiquetado;
+IC_temperatura.png;02_Comun/iconos;sprite;64;64;128;128;;Termómetros;
+IC_bascula.png;02_Comun/iconos;sprite;64;64;128;128;;Básculas;
+IC_senal.png;02_Comun/iconos;sprite;64;64;128;128;;Red, prueba de estabilidad;
+IC_enchufe.png;02_Comun/iconos;sprite;64;64;128;128;;Tomas eléctricas;
+IC_humo.png;02_Comun/iconos;sprite;64;64;128;128;;Hollín (4.4);
+IC_desconexion.png;02_Comun/iconos;sprite;64;64;128;128;;Sonda desconectada (4.4);
+IC_gota.png;02_Comun/iconos;sprite;64;64;128;128;;Condensación (4.4), salpicadura (3.4);
+IC_llama.png;02_Comun/iconos;sprite;64;64;128;128;;Llamarada (3.4);
+IC_viento.png;02_Comun/iconos;sprite;64;64;128;128;;Viento (1.4, 2.4, 3.4);
+IC_persona.png;02_Comun/iconos;sprite;64;64;128;128;;Ingreso al área (2.4);
+IC_huella.png;02_Comun/iconos;sprite;64;64;128;128;;Animal en el área (2.4), ladrido (1.4);
+IC_ruido.png;02_Comun/iconos;sprite;64;64;128;128;;Sonómetro;
+IC_avion.png;02_Comun/iconos;sprite;64;64;128;128;;Avión (1.4);
+IC_fortaleza.png;02_Comun/iconos;sprite;64;64;128;128;;Z1 / Z3 Fortaleza;
+IC_crecer.png;02_Comun/iconos;sprite;64;64;128;128;;Z1 Para seguir creciendo;
+IC_tableta.png;02_Comun/iconos;sprite;64;64;128;128;;Facilitador;
+IC_reciclar.png;02_Comun/iconos;sprite;64;64;128;128;;Caneca aprovechables;
+IC_hoja.png;02_Comun/iconos;sprite;64;64;128;128;;Caneca orgánicos;
+IC_basura.png;02_Comun/iconos;sprite;64;64;128;128;;Caneca no aprovechables;
+IC_bateria_llena.png;02_Comun/iconos;sprite;64;64;128;128;;Multiparámetro;
+IC_bateria_baja.png;02_Comun/iconos;sprite;64;64;128;128;;Multiparámetro descargado;
+IC_usb.png;02_Comun/iconos;sprite;64;64;128;128;;Memoria USB;
+IC_menu.png;02_Comun/iconos;sprite;64;64;128;128;;Botón de menú;
+IC_borrar.png;02_Comun/iconos;sprite;64;64;128;128;;Tecla borrar (teclado numérico);
+IC_mano_ayuda.png;02_Comun/iconos;sprite;64;64;128;128;;Menú (Pedir ayuda);
+IN_control_dibujo.png;03_Induccion;sprite;320;340;640;680;;Dibujo de línea del control derecho para la tarjeta de controles. Puntos de anclaje: gatillo (100,150), grip (150,230), palanca (122,72), A (150,100).;A2
+IN_resalte_boton.png;03_Induccion;sprite;96;96;192;192;;Resalte animado sobre el botón que se practica.;A2
+IN_practica_estado_hecho.png;03_Induccion;sprite;48;48;96;96;;Práctica lograda.;A2 · A2b
+IN_practica_estado_pendiente.png;03_Induccion;sprite;48;48;96;96;;Práctica pendiente.;A2
+PA_tarjeta_modulo_9s.png;04_Pasillo;sprite;120;120;240;240;56 · 56 · 56 · 56;Tarjeta del portal asignado.;A3
+PA_franja_modulo_M1_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Color del módulo 1 (barra de recorrido, franja de tarjeta, ruta de misión). Texto encima: #FFFFFF.;A3 · X.0 · Z2 · Z3
+PA_franja_modulo_M1_borde_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Franja del módulo 1 con borde blanco: usar siempre que vaya sobre un panel azul.;Z2 · Z3 · A3
+PA_circulo_estacion_M1.png;04_Pasillo;sprite;96;96;192;192;;Estación numerada de la misión (número en #FFFFFF).;X.0
+PA_franja_modulo_M2_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Color del módulo 2 (barra de recorrido, franja de tarjeta, ruta de misión). Texto encima: #FFFFFF.;A3 · X.0 · Z2 · Z3
+PA_franja_modulo_M2_borde_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Franja del módulo 2 con borde blanco: usar siempre que vaya sobre un panel azul.;Z2 · Z3 · A3
+PA_circulo_estacion_M2.png;04_Pasillo;sprite;96;96;192;192;;Estación numerada de la misión (número en #FFFFFF).;X.0
+PA_franja_modulo_M3_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Color del módulo 3 (barra de recorrido, franja de tarjeta, ruta de misión). Texto encima: #13212B.;A3 · X.0 · Z2 · Z3
+PA_franja_modulo_M3_borde_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Franja del módulo 3 con borde blanco: usar siempre que vaya sobre un panel azul.;Z2 · Z3 · A3
+PA_circulo_estacion_M3.png;04_Pasillo;sprite;96;96;192;192;;Estación numerada de la misión (número en #13212B).;X.0
+PA_franja_modulo_M4_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Color del módulo 4 (barra de recorrido, franja de tarjeta, ruta de misión). Texto encima: #FFFFFF.;A3 · X.0 · Z2 · Z3
+PA_franja_modulo_M4_borde_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Franja del módulo 4 con borde blanco: usar siempre que vaya sobre un panel azul.;Z2 · Z3 · A3
+PA_circulo_estacion_M4.png;04_Pasillo;sprite;96;96;192;192;;Estación numerada de la misión (número en #FFFFFF).;X.0
+PA_franja_modulo_M5_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Color del módulo 5 (barra de recorrido, franja de tarjeta, ruta de misión). Texto encima: #FFFFFF.;A3 · X.0 · Z2 · Z3
+PA_franja_modulo_M5_borde_9s.png;04_Pasillo;sprite;64;16;128;32;16 · 16 · 16 · 16;Franja del módulo 5 con borde blanco: usar siempre que vaya sobre un panel azul.;Z2 · Z3 · A3
+PA_circulo_estacion_M5.png;04_Pasillo;sprite;96;96;192;192;;Estación numerada de la misión (número en #FFFFFF).;X.0
+PA_insignia_completado_9s.png;04_Pasillo;sprite;96;40;192;80;40 · 40 · 40 · 40;Insignia «✓ Completado» (usar IC_check).;A3 · Z2
+PA_insignia_siguiente_9s.png;04_Pasillo;sprite;96;40;192;80;40 · 40 · 40 · 40;Insignia «Siguiente».;A3
+PA_insignia_turno_9s.png;04_Pasillo;sprite;96;40;192;80;40 · 40 · 40 · 40;Insignia «Turno N».;A3
+M1_pantalla_multiparametro.png;05_Modulos/M1_Monitoreo;textura;200;120;400;240;;Pantalla del multiparámetro. Texto TMP: valor, «Estabilizando…», «Fijo», «Batería descargada».;1.1 · 1.2
+M1_pantalla_sonometro.png;05_Modulos/M1_Monitoreo;textura;200;120;400;240;;Pantalla del sonómetro: dB y conteo de captura en verde claro #A8E07F.;1.4
+M1_btn_sonometro_iniciar.png;05_Modulos/M1_Monitoreo;textura;96;72;192;144;;Botón físico del sonómetro (iniciar).;1.4
+M1_btn_sonometro_pausar.png;05_Modulos/M1_Monitoreo;textura;96;72;192;144;;Botón físico del sonómetro (pausar).;1.4
+M1_btn_sonometro_guardar.png;05_Modulos/M1_Monitoreo;textura;96;72;192;144;;Botón físico del sonómetro (guardar).;1.4
+M1_rotulo_caneca_aprovechables.png;05_Modulos/M1_Monitoreo;textura;240;96;480;192;;Rótulo de la caneca aprovechables (texto TMP a la derecha del ícono).;1.5
+M1_rotulo_caneca_organicos.png;05_Modulos/M1_Monitoreo;textura;240;96;480;192;;Rótulo de la caneca organicos (texto TMP a la derecha del ícono).;1.5
+M1_rotulo_caneca_no_aprovechables.png;05_Modulos/M1_Monitoreo;textura;240;96;480;192;;Rótulo de la caneca no aprovechables (texto TMP a la derecha del ícono).;1.5
+M1_rotulo_equipo_campo.png;05_Modulos/M1_Monitoreo;textura;240;64;480;128;;Rótulo del compartimento fijo de la maleta.;1.1 · 1.3
+M2_pantalla_bascula.png;05_Modulos/M2_Agropecuaria;textura;220;110;440;220;;Pantalla de báscula (gramera y de plataforma).;2.3 · 2.5
+M2_btn_tara.png;05_Modulos/M2_Agropecuaria;textura;120;56;240;112;;Botón físico TARA (texto TMP azul).;2.3
+M2_btn_registrar.png;05_Modulos/M2_Agropecuaria;textura;160;56;320;112;;Botón físico azul REGISTRAR (azul institucional #00304D).;2.5
+M2_check_verificacion_pendiente.png;05_Modulos/M2_Agropecuaria;sprite;48;48;96;96;;Ítem de verificación de la bomba.;2.4
+M2_check_verificacion_hecho.png;05_Modulos/M2_Agropecuaria;sprite;48;48;96;96;;Ítem verificado.;2.4
+M2_etiqueta_tanque.png;05_Modulos/M2_Agropecuaria;textura;300;120;600;240;;Etiqueta del tanque «Fertilizante foliar – mezcla preparada» con banda toxicológica verde.;2.4
+M2_rotulo_riesgo_biologico.png;05_Modulos/M2_Agropecuaria;textura;200;120;400;240;;Rótulo del contenedor rojo (señal de seguridad, color funcional).;2.5
+M2_cinta_lectura.png;05_Modulos/M2_Agropecuaria;textura;160;64;320;128;;Lectura de la cinta métrica (texto TMP «6,0 m»).;2.2
+M3_pantalla_orden_produccion.png;05_Modulos/M3_Cocina;textura;640;400;1280;800;;Pantalla «Orden de producción del día» (contenido en textos_es.csv).;3.1
+M3_candado_puerta.png;05_Modulos/M3_Cocina;textura;128;128;256;256;;Candado de la puerta mientras falta dotación.;3.1
+M3_dial_termometro_cara.png;05_Modulos/M3_Cocina;textura;256;256;512;512;;Cara del termómetro de aguja. Escala 0–120 °C en 270° (0 °C a 135°, sentido horario). Verde 85–95 °C, rojo > 95 °C.;3.2
+M3_dial_termometro_aguja.png;05_Modulos/M3_Cocina;textura;256;256;512;512;;Aguja (pivote en el centro, 0° = vertical).;3.2
+M3_pantalla_plancha.png;05_Modulos/M3_Cocina;textura;200;100;400;200;;"Indicador de la plancha (°C en verde claro; franja 200–230).";3.3
+M3_indicador_sarten_base.png;05_Modulos/M3_Cocina;textura;48;240;96;480;;Indicador vertical de la sartén: escala 100–250 °C (abajo → arriba), franja verde 170–190 °C.;3.4
+M3_indicador_sarten_nivel_9s.png;05_Modulos/M3_Cocina;sprite;36;24;72;48;12 · 12 · 12 · 12;"Nivel (Filled vertical); teñir verde dentro de la franja y naranja/rojo fuera.";3.4
+M3_plato_guia_reloj.png;05_Modulos/M3_Cocina;textura;320;320;640;640;;Guía del plato vista desde arriba con marcas horarias (12 arriba). Se proyecta sobre el plato 3D.;3.3 · 3.4
+M3_plato_sector_60.png;05_Modulos/M3_Cocina;textura;320;320;640;640;;Sector de 2 horas (60°) que inicia en las 12. Rotar 30° por hora: 5:00–7:00 = 150°, 2:00–4:00 = 60°, 8:00–10:00 = 240°.;3.3 · 3.4
+M3_limpieza_punto_pendiente.png;05_Modulos/M3_Cocina;sprite;48;48;96;96;;Punto de control de limpieza pendiente (10 en total).;3.5
+M3_limpieza_punto_hecho.png;05_Modulos/M3_Cocina;sprite;48;48;96;96;;Punto de control completado.;3.5
+M3_pinzas_mango_cocido.png;05_Modulos/M3_Cocina;textura;64;256;128;512;;Textura del mango blanco de las pinzas de cocido.;3.3
+M4_pantalla_escaner_obd.png;05_Modulos/M4_Diesel;textura;240;160;480;320;;Pantalla del escáner OBD-II: «Estabilizando…» → presión fija (PSI/bar).;4.2 · 4.5
+M4_pantalla_emisiones.png;05_Modulos/M4_Diesel;textura;640;400;1280;800;;Monitor de emisiones (fondo).;4.4
+M4_barra_captura_base_9s.png;05_Modulos/M4_Diesel;sprite;64;40;128;80;24 · 24 · 24 · 24;Barra de captura (base). Relleno horizontal.;4.4
+M4_barra_captura_verde_9s.png;05_Modulos/M4_Diesel;sprite;64;40;128;80;24 · 24 · 24 · 24;Barra de captura (verde). Relleno horizontal.;4.4
+M4_barra_captura_roja_9s.png;05_Modulos/M4_Diesel;sprite;64;40;128;80;24 · 24 · 24 · 24;Barra de captura (roja). Relleno horizontal.;4.4
+M4_icono_causa_humo.png;05_Modulos/M4_Diesel;sprite;64;64;128;128;;Ícono de causa en la barra roja (contorno).;4.4
+M4_icono_causa_desconexion.png;05_Modulos/M4_Diesel;sprite;64;64;128;128;;Ícono de causa en la barra roja (contorno).;4.4
+M4_icono_causa_gota.png;05_Modulos/M4_Diesel;sprite;64;64;128;128;;Ícono de causa en la barra roja (contorno).;4.4
+M4_rotulo_inflamables.png;05_Modulos/M4_Diesel;textura;240;72;480;144;;Rótulo del estante de inflamables.;4.1
+M4_rotulo_objetos_personales.png;05_Modulos/M4_Diesel;textura;240;72;480;144;;Rótulo de la bandeja personal.;4.1
+M5_pantalla_bios.png;05_Modulos/M5_Teleinformatica;textura;640;400;1280;800;;Pantalla de BIOS simplificada.;5.2
+M5_bios_item_normal_9s.png;05_Modulos/M5_Teleinformatica;sprite;120;56;240;112;32 · 32 · 32 · 32;Ítem de orden de arranque.;5.2
+M5_bios_item_arrastrando_9s.png;05_Modulos/M5_Teleinformatica;sprite;120;56;240;112;32 · 32 · 32 · 32;Ítem mientras se arrastra.;5.2
+M5_pantalla_senal.png;05_Modulos/M5_Teleinformatica;textura;640;400;1280;800;;Fondo de la gráfica de señal (la línea se dibuja con LineRenderer).;5.4
+M5_orden_servicio.png;05_Modulos/M5_Teleinformatica;textura;360;220;720;440;;Papel de la orden de servicio (texto TMP: «Equipo: PC 1 · IP: 192.168.1.10»).;5.2
+M5_rotulo_toma_regulada.png;05_Modulos/M5_Teleinformatica;textura;200;72;400;144;;Marca de la toma regulada.;5.2
+M5_estado_red_validando.png;05_Modulos/M5_Teleinformatica;sprite;64;64;128;128;;Estado de red (validando).;5.2
+M5_estado_red_conectado.png;05_Modulos/M5_Teleinformatica;sprite;64;64;128;128;;Estado de red (conectado).;5.2
+RS_anillo_afinidad_base.png;06_Resultados;sprite;320;320;640;640;;Base del anillo de afinidad.;Z1
+RS_anillo_afinidad_relleno.png;06_Resultados;sprite;320;320;640;640;;Relleno radial (Filled, Radial 360) con el % del ICO.;Z1
+RS_chip_nivel_alta_9s.png;06_Resultados;sprite;120;48;240;96;48 · 44 · 48 · 44;Etiqueta del nivel «alta».;Z1 · Z3
+RS_chip_nivel_media_9s.png;06_Resultados;sprite;120;48;240;96;48 · 44 · 48 · 44;Etiqueta del nivel «media».;Z1 · Z3
+RS_chip_nivel_fortalecimiento_9s.png;06_Resultados;sprite;120;48;240;96;48 · 44 · 48 · 44;Etiqueta del nivel «fortalecimiento».;Z1 · Z3
+RS_barra_consolidado_M1_9s.png;06_Resultados;sprite;64;32;128;64;32 · 32 · 32 · 32;"Barra del módulo 1 en el consolidado, con borde blanco (Sliced; ancho = % · ancho máximo).";Z3
+RS_barra_consolidado_M2_9s.png;06_Resultados;sprite;64;32;128;64;32 · 32 · 32 · 32;"Barra del módulo 2 en el consolidado, con borde blanco (Sliced; ancho = % · ancho máximo).";Z3
+RS_barra_consolidado_M3_9s.png;06_Resultados;sprite;64;32;128;64;32 · 32 · 32 · 32;"Barra del módulo 3 en el consolidado, con borde blanco (Sliced; ancho = % · ancho máximo).";Z3
+RS_barra_consolidado_M4_9s.png;06_Resultados;sprite;64;32;128;64;32 · 32 · 32 · 32;"Barra del módulo 4 en el consolidado, con borde blanco (Sliced; ancho = % · ancho máximo).";Z3
+RS_barra_consolidado_M5_9s.png;06_Resultados;sprite;64;32;128;64;32 · 32 · 32 · 32;"Barra del módulo 5 en el consolidado, con borde blanco (Sliced; ancho = % · ancho máximo).";Z3
+REF_tablero_tarea_estados.png;07_Referencias;referencia;1400;900;1400;900;;Tablero en meta y en tolerancia. 900 × 270 mm a 1,2–1,5 m.;Todas las tareas
+REF_mensajes_subtitulos_etiquetas.png;07_Referencias;referencia;1400;820;1400;820;;Toasts (aviso, bloqueo, ok), subtítulo y etiqueta de objeto.;Todas
+REF_menu_pausa.png;07_Referencias;referencia;1400;900;1400;900;;Menú de pausa (botón de menú del control izquierdo).;Todas
+REF_A1_bienvenida.png;07_Referencias;referencia;1400;900;1400;900;;Bienvenida. Logo blanco con su área de seguridad (diámetro de la cabeza a cada lado). Sumako a la derecha del tablero (no se muestra).;A1
+REF_Z1_resultado.png;07_Referencias;referencia;1400;900;1400;900;;Resultado del módulo (valores de ejemplo).;Z1
+REF_Z3_consolidado.png;07_Referencias;referencia;1400;900;1400;900;;Consolidado de los cinco técnicos ordenados de mayor a menor (valores de ejemplo).;Z3
+REF_Z2_pausa.png;07_Referencias;referencia;1400;900;1400;900;;Pausa entre módulos. Sin botones: el facilitador habilita el siguiente.;Z2
+REF_planilla_ejemplo.png;07_Referencias;referencia;1400;900;1400;900;;Planilla (componente común a los cinco módulos). Fecha y hora automáticas.;1.2 · 2.2 · 2.3 · 4.2 · 5.2
+REF_teclado_ip.png;07_Referencias;referencia;1400;900;1400;900;;Teclado numérico flotante (nunca teclado completo).;5.2
+REF_orden_trabajo.png;07_Referencias;referencia;1400;900;1400;900;;Orden de trabajo por selección (opciones a validar con el instructor).;4.5
+REF_X0_mision.png;07_Referencias;referencia;1400;900;1400;900;;"Llegada y misión (ejemplo Cocina; número en tinta oscura sobre amarillo).";X.0
+REF_A2_tarjeta_control.png;07_Referencias;referencia;1400;900;1400;900;;Tarjeta de controles del entrenamiento cero.;A2

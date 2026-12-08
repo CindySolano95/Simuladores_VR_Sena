@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_2
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Instala y configura la red
+  moment: "Operaci\xF3n rutinaria"
+  place: Oficina
+  placeDetail: "instalaci\xF3n"
+  instruction: "Llegamos a la oficina del cliente. Instala el sistema operativo y
+    configura la red.\n\nConecta el equipo a la toma m\xE1s segura y cuida los circuitos
+    de las descargas est\xE1ticas. La orden de servicio est\xE1 a tu derecha.\n\n<b>Meta:
+    120 segundos</b>"
+  goalSeconds: 120
+  steps:
+  - Conecta el equipo a una toma segura
+  - Conecta la pulsera al chasis
+  - Inserta la memoria USB
+  - Configura el arranque
+  - "Escribe la direcci\xF3n IP"
+  - Registra el servicio
+  - Guarda el material
+  events:
+  - id: SIS.T2.E01
+    label: Identifica la toma regulada como segura
+    step: 0
+    variable: 3
+    errorType: 1
+    blocking: 1
+    actionKey: toma
+    hint: "La toma regulada est\xE1 marcada en naranja."
+  - id: SIS.T2.E02
+    label: Conecta el equipo a la toma regulada
+    step: 0
+    variable: 1
+    errorType: 1
+    blocking: 1
+    actionKey: toma
+    hint: 
+  - id: SIS.T2.E03
+    label: Conecta la pulsera al chasis antes de manipularlo
+    step: 1
+    variable: 1
+    errorType: 1
+    blocking: 0
+    actionKey: pulsera
+    hint: Lleva la pinza de la pulsera hasta el chasis.
+  - id: SIS.T2.E04
+    label: "Responde al riesgo de descarga est\xE1tica"
+    step: 1
+    variable: 4
+    errorType: 1
+    blocking: 0
+    actionKey: pulsera
+    hint: 
+  - id: SIS.T2.E05
+    label: Inserta la memoria USB
+    step: 2
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: Lleva la memoria USB al puerto frontal del equipo.
+  - id: SIS.T2.E06
+    label: Configura la BIOS, guarda y reinicia
+    step: 3
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: "Sube \xABMemoria USB\xBB al primer lugar y pulsa \xABGuardar y reiniciar\xBB."
+  - id: SIS.T2.E07
+    label: "Escribe la direcci\xF3n IP"
+    step: 4
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Escribe 192.168.1.10 y pulsa \xABAceptar\xBB."
+  - id: SIS.T2.E08
+    label: Registra equipo e IP con estado Conectado
+    step: 5
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Elige PC 1, la IP 192.168.1.10 y pulsa \xABRegistrar\xBB."
+  - id: SIS.T2.E09
+    label: Guarda las herramientas en la caja
+    step: 6
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva la USB, la ponchadora y el destornillador a la caja.

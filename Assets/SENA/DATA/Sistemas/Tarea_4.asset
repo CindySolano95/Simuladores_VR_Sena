@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_4
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Prueba la estabilidad
+  moment: "Gesti\xF3n de presi\xF3n"
+  place: Oficina
+  placeDetail: prueba de red
+  instruction: "Comprueba si el internet del cliente es estable. Guarda dos pruebas
+    de 10 segundos.\n\nSolo valen si la se\xF1al se mantiene constante. Si ves que
+    se cae o se pone inestable, pausa la prueba y vuelve a empezar.\n\n<b>Meta: 40
+    segundos</b>"
+  goalSeconds: 40
+  steps:
+  - Descarta la prueba inestable
+  - Guarda la primera prueba
+  - Guarda la segunda prueba
+  events:
+  - id: SIS.T4.E01
+    label: "Detecta la falla de se\xF1al y descarta la prueba"
+    step: 0
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T4.E02
+    label: Guarda la primera prueba estable
+    step: 1
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: "Pulsa \xABIniciar\xBB y observa la se\xF1al."
+  - id: SIS.T4.E03
+    label: Guarda la segunda prueba estable
+    step: 2
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: "Inicia otra prueba y gu\xE1rdala si es constante."

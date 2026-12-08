@@ -1,0 +1,6 @@
+{
+    "name": "Sena.Interaction",
+    "rootNamespace": "Sena.Interaction",
+    "references": ["Sena.Core", "Sena.Runtime", "AutoHandAssembly", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "autoReferenced": false
+}

@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Core",
+    "rootNamespace": "Sena.Core",
+    "references": [],
+    "autoReferenced": false,
+    "noEngineReferences": true
+}

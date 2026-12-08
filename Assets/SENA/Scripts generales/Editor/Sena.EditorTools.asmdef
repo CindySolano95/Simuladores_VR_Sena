@@ -1,0 +1,7 @@
+{
+    "name": "Sena.EditorTools",
+    "rootNamespace": "Sena.EditorTools",
+    "references": ["Sena.Core", "Sena.Runtime", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

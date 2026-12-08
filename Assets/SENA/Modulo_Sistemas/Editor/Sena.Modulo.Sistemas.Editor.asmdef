@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Modulo.Sistemas.Editor",
+    "rootNamespace": "Sena.Modulo.Sistemas.Editor",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.EditorTools", "Sena.Interaction", "Sena.Modulo.Sistemas", "AutoHandAssembly", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

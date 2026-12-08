@@ -6,8 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/SENA/Escenas/Prueba_AutoHand.unity
+    guid: 6cf627f9fe4f1384f99bbda94258bb91
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: bc7513e870f38ab41953d7f0622c8f32, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 36de8c3269a5c934291a7eee70998650, type: 2}

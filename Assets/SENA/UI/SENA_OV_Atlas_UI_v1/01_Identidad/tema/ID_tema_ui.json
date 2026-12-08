@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "fuente": "Manual de Identidad Visual SENA, abril de 2026",
+  "colores": {
+    "verde_institucional": "#39A900",
+    "verde_oscuro": "#007832",
+    "azul": "#00304D",
+    "azul_noche_derivado": "#001E30",
+    "violeta": "#71277A",
+    "cian": "#50E5F9",
+    "amarillo": "#FDC300",
+    "gris": "#F6F6F6",
+    "blanco": "#FFFFFF",
+    "negro": "#000000",
+    "tinta_texto": "#13212B"
+  },
+  "funcionales_solo_retroalimentacion": {
+    "naranja_bloqueo": "#FF8A65",
+    "rojo_peligro": "#E2483D"
+  },
+  "modulos": {
+    "M1": {
+      "color": "#007832",
+      "texto": "#FFFFFF",
+      "sobre_panel_azul": "mismo color + borde blanco 2,5 mm"
+    },
+    "M2": {
+      "color": "#39A900",
+      "texto": "#FFFFFF",
+      "sobre_panel_azul": "mismo color + borde blanco 2,5 mm"
+    },
+    "M3": {
+      "color": "#FDC300",
+      "texto": "#13212B",
+      "sobre_panel_azul": "mismo color + borde blanco 2,5 mm"
+    },
+    "M4": {
+      "color": "#00304D",
+      "texto": "#FFFFFF",
+      "sobre_panel_azul": "mismo color + borde blanco 2,5 mm"
+    },
+    "M5": {
+      "color": "#71277A",
+      "texto": "#FFFFFF",
+      "sobre_panel_azul": "mismo color + borde blanco 2,5 mm"
+    }
+  },
+  "roles": {
+    "panel": "#00304D",
+    "panel_opacidad": 0.94,
+    "borde_panel": "#39A900",
+    "boton_primario": "#007832",
+    "boton_primario_texto": "#FFFFFF",
+    "kicker": "#39A900",
+    "silueta_guia": "#50E5F9",
+    "brillo_destino": "#50E5F9",
+    "aviso": "#FDC300",
+    "bloqueo": "#FF8A65",
+    "ok": "#39A900",
+    "tolerancia": "#FDC300"
+  },
+  "tipografia": {
+    "familia": "Work Sans",
+    "pesos_permitidos_ui": [
+      400,
+      500,
+      600,
+      700,
+      800
+    ],
+    "no_usar": [
+      "Thin",
+      "ExtraLight",
+      "Light en texto claro sobre fondo oscuro"
+    ],
+    "tamanos_mm_a_1_5m": {
+      "kicker": 24,
+      "cuerpo_min": 28,
+      "cuerpo": 30,
+      "boton": 28,
+      "titulo": 40,
+      "titulo_grande": 48
+    }
+  },
+  "escala": {
+    "canvas": "World Space, escala 0,001 (1 unidad = 1 mm)",
+    "png": "@2x (2 px por mm) salvo referencias @1x"
+  }
+}

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5bb8ba7c00590b4ebad85928671fdc2, type: 3}
+  m_Name: Modulo_Sistemas
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.ModuleDefinition
+  code: SIS
+  title: "T\xE9cnico en Sistemas Teleinform\xE1ticos"
+  role: "Auxiliar t\xE9cnico en sistemas teleinform\xE1ticos"
+  mission: "El \xE1rea de soporte de un cliente reporta varios incidentes.\nPrepara
+    tu kit, instala, haz mantenimiento, prueba la red y entrega."
+  controls: "<b>Bot\xF3n lateral:</b> toma y suelta objetos.\n<b>Gatillo:</b> pulsa
+    botones.\n<b>Men\xFA (control izquierdo):</b> pausa.\n<b>A + X por 3 segundos:</b>
+    ajusta tu altura."
+  startLabel: Comenzar jornada
+  closing: "Este resultado es orientador.\nNo define tu ingreso a ning\xFAn programa."
+  restTitle: "\xA1Buen trabajo! Hora de descansar"
+  restMessage: "Qu\xEDtate el visor y descansa un momento.\nTu facilitador te avisar\xE1
+    cu\xE1ndo seguir."

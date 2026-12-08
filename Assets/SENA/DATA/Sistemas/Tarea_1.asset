@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_1
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Prepara tu kit de soporte
+  moment: Alistamiento
+  place: Laboratorio
+  placeDetail: alistar
+  instruction: "Te damos la bienvenida al laboratorio. Primero debemos protegernos
+    y preparar el kit.\n\nElige tu protecci\xF3n personal y p\xF3ntela acerc\xE1ndola
+    a la otra mano. Luego guarda en la caja las herramientas que necesitas. Aseg\xFArate
+    de que est\xE9n en buen estado.\n\n<b>Meta: 60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - "Ponte tu protecci\xF3n"
+  - Guarda 5 elementos en la caja
+  - "Pulsa \xABCerrar kit\xBB"
+  events:
+  - id: SIS.T1.E01
+    label: "Selecciona la pulsera antiest\xE1tica"
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "Busca el elemento que evita descargas el\xE9ctricas."
+  - id: SIS.T1.E02
+    label: Selecciona la ponchadora
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Guarda las herramientas en buen estado y cierra el kit.
+  - id: SIS.T1.E03
+    label: Selecciona los conectores RJ45
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T1.E04
+    label: Selecciona la memoria USB
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T1.E05
+    label: Selecciona la brocha
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T1.E06
+    label: "Selecciona el destornillador de precisi\xF3n"
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: SIS.T1.E07
+    label: Se protege antes de tomar herramientas
+    step: 0
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: 

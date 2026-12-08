@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_5
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Cierra y entrega
+  moment: Refinamiento y cierre
+  place: Laboratorio
+  placeDetail: cierre
+  instruction: "\xDAltimo paso: deja el puesto limpio y cada cosa en su lugar.\n\nPuedes
+    hacerlo en el orden que quieras. Cuando termines, pulsa \xABFinalizar\xBB.\n\n<b>Meta:
+    60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Pon la tapa del equipo
+  - Guarda la USB en su estuche
+  - Recoge el cable
+  - Limpia la pantalla
+  - Limpia el teclado
+  - Ubica el destornillador
+  - Ubica la ponchadora
+  events:
+  - id: SIS.T5.E01
+    label: Pon la tapa del equipo
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva la tapa a la silueta del equipo.
+  - id: SIS.T5.E02
+    label: Guarda la USB en su estuche
+    step: 1
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva la USB a su estuche.
+  - id: SIS.T5.E03
+    label: Recoge el cable
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Deja el cable en la bandeja.
+  - id: SIS.T5.E04
+    label: Limpia la pantalla
+    step: 3
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Pasa el pa\xF1o por la pantalla."
+  - id: SIS.T5.E05
+    label: Limpia el teclado
+    step: 4
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Pasa el pa\xF1o o la brocha por el teclado."
+  - id: SIS.T5.E06
+    label: Ubica el destornillador
+    step: 5
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Cuelga el destornillador en su silueta.
+  - id: SIS.T5.E07
+    label: Ubica la ponchadora
+    step: 6
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Cuelga la ponchadora en su silueta.
