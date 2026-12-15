@@ -111,8 +111,12 @@ namespace Sena.EditorTools
             return bounds;
         }
 
-        /// <summary>Convierte un nodo en un objeto que se puede tomar. El nodo debe estar centrado en su modelo y sin rotar.</summary>
-        public static ToolItem Item(Transform node, string display, Vector3? tip = null, string detail = null)
+        /// <summary>
+        /// Convierte un nodo en un objeto que se puede tomar. El nodo debe estar centrado en su modelo y sin rotar.
+        /// Con bakeHighlightTargets en false no se guardan los destinos del contorno: Highlighter toma las mallas que el
+        /// nodo tenga al mostrarse por primera vez. Sirve cuando el arte del nodo se reemplaza sin volver a llamar a Item.
+        /// </summary>
+        public static ToolItem Item(Transform node, string display, Vector3? tip = null, string detail = null, bool bakeHighlightTargets = true)
         {
             // Algunos modelos vienen marcados como estáticos: en el visor su imagen no seguiría a la mano.
             foreach (Transform part in node.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
@@ -134,7 +138,7 @@ namespace Sena.EditorTools
             ToolItem item = node.gameObject.AddComponent<ToolItem>();
             Highlighter highlighter = node.gameObject.AddComponent<Highlighter>();
             Set(highlighter, "outline", Outline);
-            Set(highlighter, "targets", node.GetComponentsInChildren<MeshFilter>(true));
+            if (bakeHighlightTargets) Set(highlighter, "targets", node.GetComponentsInChildren<MeshFilter>(true));
 
             Set(item, "displayName", display);
             var serialized = new SerializedObject(item);

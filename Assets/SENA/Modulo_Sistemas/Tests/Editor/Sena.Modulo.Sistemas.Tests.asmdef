@@ -1,0 +1,10 @@
+{
+    "name": "Sena.Modulo.Sistemas.Tests",
+    "rootNamespace": "Sena.Modulo.Sistemas.Tests",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Sena.Modulo.Sistemas", "Sena.Modulo.Sistemas.Editor", "Sena.EditorTools", "Sena.Tests.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -1,0 +1,10 @@
+{
+    "name": "Sena.Modulo.Sistemas.PlayTests",
+    "rootNamespace": "Sena.Modulo.Sistemas.PlayTests",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Sena.Modulo.Sistemas", "AutoHandAssembly", "Unity.XR.Management", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
