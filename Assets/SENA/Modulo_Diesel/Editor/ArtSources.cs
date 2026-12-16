@@ -14,9 +14,13 @@ namespace Sena.Modulo.Diesel.Editor
         private const string Boot = "assets 3d/botas/zapatos de seguridad.fbx";
         private const string Cabinet = "WorkShop/interior parts/cupboard3/cupboard3.FBX";
 
+        private const string Wrenches = "assets 3d/Combination wrench set/Combination Wrench.fbx";
+        private const string Lift = "WorkShop/interior parts/truck/truck.FBX";
+        private const string Engine = "WorkShop/interior parts/engine/engine.FBX";
+
         private static readonly Dictionary<string, ArtPiece[]> Table = new Dictionary<string, ArtPiece[]>
         {
-            ["motor_diesel"] = One(new ArtPiece("WorkShop/interior parts/engine/engine.FBX", 0.8f) { Front = Vector3.left, Parts = new[] { "Cylinder437" } }),
+            ["motor_diesel"] = One(new ArtPiece(Engine, 0.8f) { Front = Vector3.left, Parts = new[] { "Cylinder437" } }),
             ["carro_herramientas"] = One(new ArtPiece("assets 3d/Tool car/Tool cart.fbx", 0.9f) { Front = Vector3.back }),
             ["escaner_obd2"] = One(new ArtPiece(Scanner, 0.22f) { Front = Vector3.up, Top = Vector3.forward, Parts = new[] { "Escáner_de_diagnóstico_OBD" } }),
 
@@ -30,7 +34,7 @@ namespace Sena.Modulo.Diesel.Editor
                 new ArtPiece(Glove, 0.19f) { Front = Vector3.down, Top = Vector3.forward, Position = new Vector3(-0.055f, 0f, 0f), Mirror = true }
             },
             ["limpiador_frenos"] = One(new ArtPiece("assets 3d/Limpiador de frenos/limpiador.fbx", 0.25f) { Front = Vector3.left }),
-            ["juego_llaves_mm"] = One(new ArtPiece("assets 3d/Combination wrench set/Combination Wrench.fbx", 0.24f)),
+            ["juego_llaves_mm"] = One(new ArtPiece(Wrenches, 0.24f)),
             ["botas_seguridad"] = new[]
             {
                 new ArtPiece(Boot, 0.3f) { Front = Vector3.left, Position = new Vector3(0.075f, 0f, 0f) },
@@ -41,11 +45,22 @@ namespace Sena.Modulo.Diesel.Editor
             ["bandeja_personal"] = One(new ArtPiece("assets 3d/Bandeja para objetos/model.fbx", 0.3f) { Front = Vector3.right }),
             ["estante_inflamables"] = One(new ArtPiece(Cabinet, 1.8f) { Front = Vector3.right, Tint = "#E0A800" }),
 
-            ["banco_pruebas"] = One(new ArtPiece("WorkShop/interior parts/truck/truck.FBX", 1f)),
+            ["banco_pruebas"] = One(new ArtPiece(Lift, 1f)),
             ["tapon_schrader"] = One(new ArtPiece("assets 3d/Schrader valve/Schrader-ventiel.fbx", 0.024f) { Front = Vector3.up, Top = Vector3.forward, Parts = new[] { "Mesh" } }),
             ["manometro_combustible"] = One(new ArtPiece("assets 3d/Manometr/Manometr.fbx", 0.11f) { Front = Vector3.right, Parts = new[] { "precion", "Plane" } }),
             ["conector_obd2"] = One(new ArtPiece(Scanner, 0.07f) { Front = new Vector3(0.26f, -0.13f, 0.96f), Position = new Vector3(0f, 0f, 0.03f), Parts = new[] { "entrada__OBD" } }),
-            ["estante_limpieza"] = One(new ArtPiece(Cabinet, 1.8f) { Front = Vector3.right })
+            ["estante_limpieza"] = One(new ArtPiece(Cabinet, 1.8f) { Front = Vector3.right }),
+
+            // La misma mesa elevadora, más baja.
+            ["banco_bajo"] = One(new ArtPiece(Lift, 1f) { Flatten = 0.4f / 0.75f }),
+            ["llave_mm"] = One(new ArtPiece(Wrenches, 0.2f) { Front = Vector3.left, Parts = new[] { "defaultMaterial.002" } }),
+            ["llave_pulgadas"] = One(new ArtPiece(Wrenches, 0.2f) { Front = Vector3.left, Parts = new[] { "defaultMaterial.005" } }),
+            ["pano_taller"] = One(new ArtPiece("assets 3d/pañol/paño.fbx", 0.2f) { Parts = new[] { "azul" } }),
+            ["junta_tapa"] = One(new ArtPiece(Engine, 0.52f) { Parts = new[] { "Plane002" } }),
+            ["bandeja_piezas"] = One(new ArtPiece("assets 3d/Bolt tray/Bolt tray.fbx", 0.6f)),
+
+            ["sonda_emisiones"] = One(new ArtPiece("assets 3d/analizador de gases/analisador de gases.fbx", 0.22f)
+                { Front = Vector3.up, Top = Vector3.forward, Position = new Vector3(0f, 0f, -0.09f) })
         };
 
         public static bool Find(string id, out ArtPiece[] pieces) => Table.TryGetValue(id, out pieces);

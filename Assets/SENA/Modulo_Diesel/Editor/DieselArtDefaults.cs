@@ -22,7 +22,12 @@ namespace Sena.Modulo.Diesel.Editor
                 At("ANC_ZONA_INYECTORES", 0f, 0.5f, 0.27f, Front),
                 At("ANC_INSP_01", 0.2f, 0.6f, 0.25f, Front), At("ANC_INSP_02", 0f, 0.6f, 0.25f, Front), At("ANC_INSP_03", -0.2f, 0.6f, 0.25f, Front),
                 At("SLOT_TAPON_SCHRADER", 0f, 0.5f, 0.295f, Front), At("SLOT_ACOPLE", 0f, 0.5f, 0.295f, Front),
-                At("ANC_VFX_GOTEO", 0f, 0.48f, 0.3f, Up));
+                At("ANC_VFX_GOTEO", 0f, 0.48f, 0.3f, Up),
+                At("SLOT_TAPA_VALVULAS", 0f, 0.61f, 0f, Up),
+                At("SLOT_PERNO_01", 0.19f, 0.69f, 0.07f, Up), At("SLOT_PERNO_02", 0.065f, 0.69f, 0.07f, Up),
+                At("SLOT_PERNO_03", -0.065f, 0.69f, 0.07f, Up), At("SLOT_PERNO_04", -0.19f, 0.69f, 0.07f, Up),
+                At("SLOT_PERNO_05", 0.19f, 0.69f, -0.07f, Up), At("SLOT_PERNO_06", 0.065f, 0.69f, -0.07f, Up),
+                At("SLOT_PERNO_07", -0.065f, 0.69f, -0.07f, Up), At("SLOT_PERNO_08", -0.19f, 0.69f, -0.07f, Up));
             yield return Model("carro_herramientas", 0.89f, 0.9f, 0.6f,
                 At("ANC_ZONA_CARGA", 0f, 0.9f, 0f, Up),
                 At("SLOT_HERR_01", -0.25f, 0.9f, 0.13f, Up), At("SLOT_HERR_02", 0f, 0.9f, 0.13f, Up), At("SLOT_HERR_03", 0.25f, 0.9f, 0.13f, Up),
@@ -53,6 +58,28 @@ namespace Sena.Modulo.Diesel.Editor
             yield return Model("conector_obd2", 0.045f, 0.02f, 0.06f, At("TIP", 0f, 0.01f, 0.06f, Front), At("ANC_CABLE", 0f, 0.01f, 0f, -Front));
             yield return Model("puerto_obd2", 0.05f, 0.025f, 0.03f, At("SLOT_CONECTOR", 0f, 0.0125f, 0.03f, Front));
             yield return Model("estante_limpieza", 0.43f, 1.8f, 0.49f, At("SLOT_MANOMETRO", 0f, 1.06f, 0.05f, Up));
+
+            // Tarea 3. En las llaves, el eje Y de la punta es el del perno.
+            yield return Model("banco_bajo", 1f, 0.4f, 0.58f, At("SLOT_MOTOR", 0f, 0.4f, 0f, Up));
+            yield return Model("llave_mm", 0.034f, 0.008f, 0.2f, At("TIP", 0f, 0.004f, 0.088f, Up));
+            yield return Model("llave_pulgadas", 0.034f, 0.008f, 0.2f, At("TIP", 0f, 0.004f, 0.088f, Up));
+            yield return Model("pano_taller", 0.2f, 0.01f, 0.16f, At("TIP", 0f, 0f, 0f, Up));
+            yield return Model("pistola_aire", 0.04f, 0.15f, 0.2f, At("TIP", 0f, 0.13f, 0.12f, Front));
+            yield return Model("tapa_valvulas", 0.5f, 0.07f, 0.2f);
+            yield return Model("junta_tapa", 0.52f, 0.003f, 0.18f, At("PZ_marca_desgaste", -0.17f, 0.002f, 0.075f, Up));
+            yield return Model("perno_tapa", 0.018f, 0.035f, 0.018f);
+            yield return Model("bandeja_piezas", 0.6f, 0.065f, 0.31f,
+                At("SLOT_PIEZA", 0f, 0.012f, -0.03f, Up), At("PZ_tapa_bandeja", 0f, 0.085f, -0.155f, Up),
+                At("SLOT_PERNO_01", 0.21f, 0.02f, 0.105f, Up), At("SLOT_PERNO_02", 0.15f, 0.02f, 0.105f, Up),
+                At("SLOT_PERNO_03", 0.09f, 0.02f, 0.105f, Up), At("SLOT_PERNO_04", 0.03f, 0.02f, 0.105f, Up),
+                At("SLOT_PERNO_05", -0.03f, 0.02f, 0.105f, Up), At("SLOT_PERNO_06", -0.09f, 0.02f, 0.105f, Up),
+                At("SLOT_PERNO_07", -0.15f, 0.02f, 0.105f, Up), At("SLOT_PERNO_08", -0.21f, 0.02f, 0.105f, Up));
+
+            // Tarea 4
+            yield return Model("sonda_emisiones", 0.08f, 0.05f, 0.4f, At("TIP", 0f, 0.02f, 0.2f, Front), At("ANC_CABLE", 0f, 0.02f, -0.2f, -Front));
+            yield return Model("tubo_escape", 0.08f, 0.08f, 0.3f, At("SLOT_SONDA", 0f, 0.04f, 0.22f, Front), At("ANC_VFX_HUMO", 0f, 0.04f, 0.3f, Up));
+            yield return Model("monitor_emisiones", 0.68f, 0.45f, 0.06f, At("ANC_PANTALLA", 0f, 0.225f, 0.031f, Front), At("ANC_CABLE", 0f, 0.02f, 0f, -Front));
+            yield return Model("soporte_analizador", 0.6f, 1.2f, 0.4f, At("SLOT_MONITOR", 0f, 1.2f, 0.16f, Up));
         }
 
         private static ModelSpec Model(string id, float width, float height, float depth, params AnchorSpec[] anchors) =>

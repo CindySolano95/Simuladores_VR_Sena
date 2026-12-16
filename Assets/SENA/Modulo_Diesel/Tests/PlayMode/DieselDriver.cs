@@ -173,11 +173,13 @@ namespace Sena.Modulo.Diesel.PlayTests
             }
         }
 
-        /// <summary>Apoya la punta sobre el objetivo, vertical o inclinada, hasta que termine o se acabe el tiempo.</summary>
+        /// <summary>Apoya la punta sobre el objetivo, en su eje o inclinada, hasta que termine o se acabe el tiempo.</summary>
         public IEnumerator Hold(Hand hand, ToolItem tool, HoldTarget target, float tiltDegrees, Func<bool> done, float gameSeconds)
         {
             if (!tool.IsHeld) yield return Grab(hand, tool);
-            Vector3 up = Quaternion.AngleAxis(tiltDegrees, target.transform.right) * Vector3.up;
+            // Inclinarla es levantar el mango, como cuando el brazo queda alto.
+            Vector3 handle = tool.transform.position - tool.Tip.position;
+            Vector3 up = Quaternion.AngleAxis(tiltDegrees, Vector3.Cross(handle, target.transform.up)) * target.transform.up;
             float end = Time.time + gameSeconds;
             float realEnd = Time.realtimeSinceStartup + RealTimeout;
             while (!done() && Time.time < end)

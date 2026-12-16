@@ -19,7 +19,7 @@ namespace Sena.Modulo.Diesel.PlayTests
     /// </summary>
     internal sealed class DieselEnvironment
     {
-        private const string ScenePath = "Assets/SENA/Modulo_Diesel/Escenas/Modulo4_Diesel.unity";
+        private const string ScenePath = "Assets/SENA/Modulo_Diesel/Escenas/Modulo4_Diesel_Garaje.unity";
 
         private readonly float _timeScale = Time.timeScale;
         private readonly float _fixedDeltaTime = Time.fixedDeltaTime;

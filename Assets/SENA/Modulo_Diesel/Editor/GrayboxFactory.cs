@@ -46,10 +46,66 @@ namespace Sena.Modulo.Diesel.Editor
             {
                 Box(root, 0f, 0.0125f, 0.0125f, 0.05f, 0.025f, 0.025f, Light);
                 Box(root, 0f, 0.0125f, 0.027f, 0.038f, 0.014f, 0.006f, Dark);
+            },
+            ["pistola_aire"] = root =>
+            {
+                Box(root, 0f, 0.055f, -0.05f, 0.028f, 0.11f, 0.04f, Yellow, new Vector3(-12f, 0f, 0f));
+                Box(root, 0f, 0.13f, -0.01f, 0.034f, 0.036f, 0.13f, Yellow);
+                Rod(root, 0f, 0.13f, 0.085f, 0.012f, 0.07f, Metal);
+                Box(root, 0f, 0.1f, -0.015f, 0.01f, 0.035f, 0.01f, Dark);
+            },
+            ["tapa_valvulas"] = root =>
+            {
+                Box(root, 0f, 0.006f, 0f, 0.5f, 0.012f, 0.2f, Dark);
+                Box(root, 0f, 0.036f, 0f, 0.48f, 0.05f, 0.18f, Blue);
+                for (int i = -2; i <= 2; i++) Box(root, i * 0.065f, 0.063f, 0f, 0.012f, 0.006f, 0.07f, Dark);
+                Cyl(root, -0.19f, 0.068f, 0f, 0.05f, 0.02f, Dark);
+            },
+            // La junta entregada no trae la marca de desgaste.
+            ["junta_tapa"] = root =>
+            {
+                Transform mark = Node(root, "PZ_marca_desgaste", new Vector3(-0.17f, 0.002f, 0.075f));
+                Shape(mark, "Desgaste", PrimitiveType.Cube, Vector3.zero, new Vector3(0.07f, 0.004f, 0.022f), Color(Red));
+            },
+            ["perno_tapa"] = root =>
+            {
+                Cyl(root, 0f, 0.0125f, 0f, 0.01f, 0.025f, Metal);
+                Cyl(root, 0f, 0.029f, 0f, 0.018f, 0.01f, Metal);
+                Box(root, 0f, 0.0345f, 0f, 0.012f, 0.001f, 0.003f, Dark);
+            },
+            // La bandeja entregada no trae tapa. Gira sobre el borde posterior.
+            ["bandeja_piezas"] = root =>
+            {
+                Transform hinge = Node(root, "PZ_tapa_bandeja", new Vector3(0f, 0.085f, -0.155f));
+                Shape(hinge, "Tapa", PrimitiveType.Cube, new Vector3(0f, 0f, 0.155f), new Vector3(0.6f, 0.006f, 0.31f), Color(Glass));
+                Shape(hinge, "Manija", PrimitiveType.Cube, new Vector3(0f, 0.008f, 0.29f), new Vector3(0.12f, 0.012f, 0.014f), Color(Dark));
+            },
+            // El equipo entregado hace de mango; falta la varilla que entra al escape.
+            ["sonda_emisiones"] = root =>
+            {
+                Rod(root, 0f, 0.02f, 0.11f, 0.012f, 0.18f, Metal);
+                Rod(root, 0f, 0.02f, 0.03f, 0.024f, 0.03f, Dark);
+            },
+            ["tubo_escape"] = root =>
+            {
+                Rod(root, 0f, 0.04f, 0.15f, 0.08f, 0.3f, Metal);
+                Rod(root, 0f, 0.04f, 0.2995f, 0.068f, 0.002f, Dark);
+                Rod(root, 0f, 0.04f, 0.03f, 0.092f, 0.03f, Rust);
+            },
+            ["monitor_emisiones"] = root =>
+            {
+                Box(root, 0f, 0.225f, 0f, 0.68f, 0.45f, 0.06f, Dark);
+                Box(root, 0f, 0.225f, 0.0295f, 0.66f, 0.43f, 0.002f, Light);
+            },
+            ["soporte_analizador"] = root =>
+            {
+                Box(root, 0f, 0.03f, 0f, 0.6f, 0.06f, 0.4f, Dark);
+                Cyl(root, 0f, 0.62f, 0f, 0.06f, 1.16f, Metal);
+                Box(root, 0f, 1.19f, 0.08f, 0.3f, 0.02f, 0.2f, Metal);
             }
         };
 
-        private const string Dark = "#2B3036", Metal = "#B9BEC2", Light = "#E9E6DE", Blue = "#1F5FA8", Green = "#3C6E57", Yellow = "#FDC300", Rust = "#9A5B2A";
+        private const string Dark = "#2B3036", Metal = "#B9BEC2", Light = "#E9E6DE", Blue = "#1F5FA8", Green = "#3C6E57", Yellow = "#FDC300", Rust = "#9A5B2A", Red = "#E5483D", Glass = "#A9C4D480";
 
         /// <summary>Gira un cilindro para que su eje siga a +Z.</summary>
         private static readonly Vector3 Along = new Vector3(90f, 0f, 0f);

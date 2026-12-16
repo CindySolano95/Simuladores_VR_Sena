@@ -1,4 +1,3 @@
-using System.IO;
 using System.Linq;
 using Autohand;
 using Sena.EditorTools;
@@ -12,10 +11,10 @@ using static Sena.EditorTools.SerializedFields;
 
 namespace Sena.Modulo.Diesel.Editor
 {
-    /// <summary>Arma la escena jugable del módulo 4. Al reconstruirla se pierden los cambios hechos a mano en ella.</summary>
+    /// <summary>Pone el módulo 4 dentro de la escena del garaje. Solo reemplaza lo que él mismo generó.</summary>
     public static partial class DieselSceneBuilder
     {
-        public const string ScenePath = "Assets/SENA/Modulo_Diesel/Escenas/Modulo4_Diesel.unity";
+        public const string ScenePath = "Assets/SENA/Modulo_Diesel/Escenas/Modulo4_Diesel_Garaje.unity";
         public const string OutputFolder = "Assets/SENA/Modulo_Diesel/Generado";
 
         private static ArtContext _art;
@@ -25,15 +24,15 @@ namespace Sena.Modulo.Diesel.Editor
         private static Hand _right;
         private static GameObject _workshop;
 
-        [MenuItem("SENA/Diésel/2. Reconstruir escena")]
+        [MenuItem("SENA/Diésel/2. Actualizar módulo en el garaje")]
         private static void BuildFromMenu()
         {
-            const string warning = "Se reemplaza Modulo4_Diesel.unity y se pierden los cambios hechos a mano en ella.";
-            if (EditorUtility.DisplayDialog("Reconstruir escena", warning, "Reconstruir", "Cancelar")
+            string warning = $"Se vuelve a crear «{GeneratedRoot}» y se pierde lo que se haya cambiado a mano dentro de ese objeto. El resto de la escena no se toca.";
+            if (EditorUtility.DisplayDialog("Actualizar módulo", warning, "Actualizar", "Cancelar")
                 && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Build();
         }
 
-        /// <summary>Crea todo desde cero: interfaz del módulo, arte provisional, datos y escena.</summary>
+        /// <summary>Prepara la interfaz entregada, el arte y los datos, y actualiza la escena.</summary>
         public static void BuildAll()
         {
             UiAtlas.RefreshPack("M4");
@@ -44,10 +43,11 @@ namespace Sena.Modulo.Diesel.Editor
         public static void Build()
         {
             Output = OutputFolder;
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             _art = new ArtContext(DieselArt.Folder, ArtMode.Graybox);
             _contract = DieselArt.Contract;
             _workshop = OpenGarage();
+            GameObject[] before = Roots;
+            BuildSurroundings();
             Transform flow = Node(null, "Flujo", Vector3.zero);
             _rig = Player(flow, out ScreenFader fader);
             AutoHandPlayer player = Object.FindAnyObjectByType<AutoHandPlayer>();
@@ -57,7 +57,9 @@ namespace Sena.Modulo.Diesel.Editor
             TaskController[] controllers =
             {
                 BuildPreparation(Node(tasks, "T1 Alistamiento", AtBench)),
-                BuildInspection(Node(tasks, "T2 Inspeccion", AtEngine))
+                BuildInspection(Node(tasks, "T2 Inspeccion", AtEngine)),
+                BuildCover(Node(tasks, "T3 Desmonte", AtEngine)),
+                BuildEmissions(Node(tasks, "T4 Emisiones", AtEngine))
             };
 
             ModuleRunner runner = flow.gameObject.AddComponent<ModuleRunner>();
@@ -72,6 +74,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(runner, "hud", CommonPanels.Hud(controllers.Max(c => c.Definition.steps.Count), controllers.Length));
             Set(runner, "fader", fader);
 
+            GroupGenerated(before);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
         }

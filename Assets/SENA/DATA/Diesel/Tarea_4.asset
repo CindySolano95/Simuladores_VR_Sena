@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_4
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Prueba de emisiones
+  moment: "Gesti\xF3n de presi\xF3n"
+  place: "Estaci\xF3n de emisiones"
+  placeDetail: escape
+  instruction: "Vamos a medir la calidad de la combusti\xF3n. Mant\xE9n la sonda
+    dentro del escape y sost\xE9n el gatillo para hacer dos capturas de 10 segundos.\n\nSi
+    la barra se pone roja hay una interferencia: suelta el gatillo, espera a que
+    se estabilice y vuelve a empezar.\n\n<b>Meta: 60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Responde a la interferencia
+  - Completa la primera captura
+  - Completa la segunda captura
+  events:
+  - id: MOT.T4.E01
+    label: Detecta la interferencia y suelta el gatillo
+    step: 0
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MOT.T4.E02
+    label: Completa la primera captura estable
+    step: 1
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: "Lleva la sonda al escape y sost\xE9n el gatillo hasta llenar la barra."
+  - id: MOT.T4.E03
+    label: Completa la segunda captura estable
+    step: 2
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: Repite la captura sin sacar la sonda del escape.

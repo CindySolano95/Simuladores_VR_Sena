@@ -1,0 +1,128 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using NUnit.Framework;
+using Sena.Core;
+using Sena.Interaction;
+using Sena.Runtime;
+using UnityEngine;
+using static Sena.Modulo.Diesel.PlayTests.DieselDriver;
+
+namespace Sena.Modulo.Diesel.PlayTests
+{
+    /// <summary>Tareas 3 y 4: trabajo sobre el motor.</summary>
+    internal sealed partial class DieselWalkthrough
+    {
+        // ---------- Tarea 3: desmontaje de la tapa de válvulas ----------
+
+        private IEnumerator ValveCover()
+        {
+            var task = Find<ValveCoverTask>();
+            var wrench = Field<ToolItem>(task, "wrench");
+            var dirt = Field<RubSurface>(task, "dirt");
+            var cloth = Field<ToolItem[]>(dirt, "tools")[0];
+            var cover = Field<ToolItem>(task, "cover");
+            var tray = Field<DropZone>(task, "tray");
+            var finish = Field<SafeButton>(task, "finishButton");
+            SafeButton[] spots = Field<SafeButton[]>(task, "gasketSpots");
+            int worn = Field<int>(task, "wornSpot");
+            HoldTarget[] bolts = Field<HoldTarget[]>(task, "_sequence");
+
+            if (Corrected)
+            {
+                // Prueba la llave de pulgadas y luego apoya la correcta sin haber limpiado.
+                var wrongWrench = Field<ToolItem>(task, "wrongWrench");
+                yield return _d.Hold(_d.Right, wrongWrench, bolts[0], 0f, () => !wrongWrench.IsHeld, 5f);
+                yield return Failed("MOT.T3.E01");
+                yield return _d.Hold(_d.Right, wrench, bolts[0], 0f, () => Failures("MOT.T3.E02") == 1, 5f);
+                yield return Failed("MOT.T3.E02");
+                yield return _d.Release(_d.Right);
+            }
+            yield return _d.Rub(_d.Right, cloth, dirt);
+            yield return _d.Release(_d.Right);
+
+            yield return _d.Grab(_d.Right, wrench);
+            if (Corrected)
+            {
+                yield return _d.Hold(_d.Right, wrench, bolts[1], 0f, () => Failures("MOT.T3.E03") == 1, 5f);
+                yield return Failed("MOT.T3.E03");
+                yield return _d.Lift(_d.Right, wrench);
+                yield return _d.Hold(_d.Right, wrench, bolts[0], 45f, () => Failures("MOT.T3.E04") == 1, 5f);
+                yield return Failed("MOT.T3.E04");
+            }
+            foreach (HoldTarget bolt in bolts)
+            {
+                yield return _d.Hold(_d.Right, wrench, bolt, 0f, () => bolt.IsComplete, 10f);
+                yield return Until(() => bolt.IsComplete, $"{bolt.name} suelto", 1f);
+                yield return _d.Lift(_d.Right, wrench, 0.08f);
+            }
+            yield return _d.Release(_d.Right);
+            yield return Until(() => Resolved("MOT.T3.E04"), "pernos sueltos");
+
+            yield return _d.Grab(_d.Right, cover);
+            if (Corrected)
+            {
+                yield return Click(spots[(worn + 1) % spots.Length]);
+                yield return Failed("MOT.T3.E05");
+            }
+            yield return Click(spots[worn]);
+            yield return Store(cover, tray);
+
+            if (Corrected)
+            {
+                yield return Click(finish);
+                yield return Failed("MOT.T3.E07");
+            }
+            yield return _d.Touch(_d.Right, Field<TouchTarget>(task, "lid"));
+            yield return Click(Field<SafeButton>(task, "labelButton"));
+            yield return Click(finish);
+        }
+
+        // ---------- Tarea 4: prueba de emisiones ----------
+
+        private IEnumerator Emissions()
+        {
+            var task = Find<EmissionsTestTask>();
+            var probe = Field<ToolItem>(task, "probe");
+            var exhaust = Field<Transform>(task, "exhaust");
+            string time = "MOT.T4.TIEMPO";
+
+            using (var trigger = new VirtualTrigger())
+            {
+                yield return _d.Grab(_d.Right, probe);
+                yield return _d.MoveHeld(_d.Right, probe.Tip, exhaust.position, exhaust.rotation);
+
+                // Primera captura: aparece la interferencia. La persona suelta, o se equivoca y sostiene hasta el final.
+                trigger.Set(true);
+                yield return HoldProbe(probe, exhaust, () => task.State == CaptureState.Interfered, "interferencia");
+                if (Corrected) yield return HoldProbe(probe, exhaust, () => Failures("MOT.T4.E01") == 1, "captura en rojo");
+                trigger.Set(false);
+
+                foreach (string capture in new[] { "MOT.T4.E02", "MOT.T4.E03" })
+                {
+                    yield return HoldProbe(probe, exhaust, () => task.State == CaptureState.Ready, "señal estable");
+                    trigger.Set(true);
+                    yield return HoldProbe(probe, exhaust, () => Resolved(capture), $"captura {capture}");
+                    trigger.Set(false);
+                }
+                yield return HoldProbe(probe, exhaust, () => Resolved(time), "fin de la prueba");
+            }
+        }
+
+        /// <summary>Mantiene la punta de la sonda dentro del escape mientras espera.</summary>
+        private IEnumerator HoldProbe(ToolItem probe, Transform exhaust, Func<bool> done, string what)
+        {
+            float end = Time.realtimeSinceStartup + 30f;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup, end, $"Tiempo agotado esperando: {what}");
+                if (probe.IsHeld) _d.Aim(_d.Right, probe.Tip, exhaust.position, exhaust.rotation);
+                yield return new WaitForFixedUpdate();
+            }
+            // Un instante más, para que la tarea lea el cambio del gatillo en su Update.
+            yield return null;
+            yield return null;
+        }
+    }
+}
+#endif

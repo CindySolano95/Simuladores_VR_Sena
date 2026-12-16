@@ -25,7 +25,9 @@ namespace Sena.Modulo.Diesel.PlayTests
         private static readonly string[] CorrectedEvents =
         {
             "T1.E09=0.7/1", "T1.E10=0.7/1",
-            "T2.E02=0.7/1", "T2.E03=0.7/1", "T2.E04=0.7/1", "T2.E05=0.7/1", "T2.E07=0.7/1", "T2.E08=0.7/1"
+            "T2.E02=0.7/1", "T2.E03=0.7/1", "T2.E04=0.7/1", "T2.E05=0.7/1", "T2.E07=0.7/1", "T2.E08=0.7/1",
+            "T3.E01=0.7/1", "T3.E02=0.7/1", "T3.E03=0.7/1", "T3.E04=0.7/1", "T3.E05=0.7/1", "T3.E07=0.7/1",
+            "T4.E01=0.7/1"
         };
 
         private readonly List<string> _errors = new List<string>();

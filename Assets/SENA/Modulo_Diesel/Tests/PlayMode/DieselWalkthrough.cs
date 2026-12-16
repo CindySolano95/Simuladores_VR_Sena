@@ -46,7 +46,7 @@ namespace Sena.Modulo.Diesel.PlayTests
         public IEnumerator RunTask(int index)
         {
             if (_plan == Plan.Idle) yield break;
-            Func<IEnumerator>[] tasks = { Preparation, Inspection };
+            Func<IEnumerator>[] tasks = { Preparation, Inspection, ValveCover, Emissions };
             yield return RestHands();
             yield return tasks[index]();
             yield return _d.Release(_d.Right);

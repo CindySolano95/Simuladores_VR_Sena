@@ -43,6 +43,33 @@ MonoBehaviour:
     - name: ANC_VFX_GOTEO
       position: {x: 0, y: 0.48, z: 0.3}
       euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_TAPA_VALVULAS
+      position: {x: 0, y: 0.61, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_01
+      position: {x: 0.19, y: 0.69, z: 0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_02
+      position: {x: 0.065, y: 0.69, z: 0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_03
+      position: {x: -0.065, y: 0.69, z: 0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_04
+      position: {x: -0.19, y: 0.69, z: 0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_05
+      position: {x: 0.19, y: 0.69, z: -0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_06
+      position: {x: 0.065, y: 0.69, z: -0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_07
+      position: {x: -0.065, y: 0.69, z: -0.07}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_08
+      position: {x: -0.19, y: 0.69, z: -0.07}
+      euler: {x: 0, y: 0, z: 0}
   - file: MOT_carro_herramientas.prefab
     placeholderSize: {x: 0.89, y: 0.9, z: 0.6}
     anchors:
@@ -180,4 +207,112 @@ MonoBehaviour:
     anchors:
     - name: SLOT_MANOMETRO
       position: {x: 0, y: 1.06, z: 0.05}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_banco_bajo.prefab
+    placeholderSize: {x: 1, y: 0.4, z: 0.58}
+    anchors:
+    - name: SLOT_MOTOR
+      position: {x: 0, y: 0.4, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_llave_mm.prefab
+    placeholderSize: {x: 0.034, y: 0.008, z: 0.2}
+    anchors:
+    - name: TIP
+      position: {x: 0, y: 0.004, z: 0.088}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_llave_pulgadas.prefab
+    placeholderSize: {x: 0.034, y: 0.008, z: 0.2}
+    anchors:
+    - name: TIP
+      position: {x: 0, y: 0.004, z: 0.088}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_pano_taller.prefab
+    placeholderSize: {x: 0.2, y: 0.01, z: 0.16}
+    anchors:
+    - name: TIP
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_pistola_aire.prefab
+    placeholderSize: {x: 0.04, y: 0.15, z: 0.2}
+    anchors:
+    - name: TIP
+      position: {x: 0, y: 0.13, z: 0.12}
+      euler: {x: 90, y: 0, z: 0}
+  - file: MOT_tapa_valvulas.prefab
+    placeholderSize: {x: 0.5, y: 0.07, z: 0.2}
+    anchors: []
+  - file: MOT_junta_tapa.prefab
+    placeholderSize: {x: 0.52, y: 0.003, z: 0.18}
+    anchors:
+    - name: PZ_marca_desgaste
+      position: {x: -0.17, y: 0.002, z: 0.075}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_perno_tapa.prefab
+    placeholderSize: {x: 0.018, y: 0.035, z: 0.018}
+    anchors: []
+  - file: MOT_bandeja_piezas.prefab
+    placeholderSize: {x: 0.6, y: 0.065, z: 0.31}
+    anchors:
+    - name: SLOT_PIEZA
+      position: {x: 0, y: 0.012, z: -0.03}
+      euler: {x: 0, y: 0, z: 0}
+    - name: PZ_tapa_bandeja
+      position: {x: 0, y: 0.085, z: -0.155}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_01
+      position: {x: 0.21, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_02
+      position: {x: 0.15, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_03
+      position: {x: 0.09, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_04
+      position: {x: 0.03, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_05
+      position: {x: -0.03, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_06
+      position: {x: -0.09, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_07
+      position: {x: -0.15, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+    - name: SLOT_PERNO_08
+      position: {x: -0.21, y: 0.02, z: 0.105}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_sonda_emisiones.prefab
+    placeholderSize: {x: 0.08, y: 0.05, z: 0.4}
+    anchors:
+    - name: TIP
+      position: {x: 0, y: 0.02, z: 0.2}
+      euler: {x: 90, y: 0, z: 0}
+    - name: ANC_CABLE
+      position: {x: 0, y: 0.02, z: -0.2}
+      euler: {x: -90, y: -0, z: -0}
+  - file: MOT_tubo_escape.prefab
+    placeholderSize: {x: 0.08, y: 0.08, z: 0.3}
+    anchors:
+    - name: SLOT_SONDA
+      position: {x: 0, y: 0.04, z: 0.22}
+      euler: {x: 90, y: 0, z: 0}
+    - name: ANC_VFX_HUMO
+      position: {x: 0, y: 0.04, z: 0.3}
+      euler: {x: 0, y: 0, z: 0}
+  - file: MOT_monitor_emisiones.prefab
+    placeholderSize: {x: 0.68, y: 0.45, z: 0.06}
+    anchors:
+    - name: ANC_PANTALLA
+      position: {x: 0, y: 0.225, z: 0.031}
+      euler: {x: 90, y: 0, z: 0}
+    - name: ANC_CABLE
+      position: {x: 0, y: 0.02, z: 0}
+      euler: {x: -90, y: -0, z: -0}
+  - file: MOT_soporte_analizador.prefab
+    placeholderSize: {x: 0.6, y: 1.2, z: 0.4}
+    anchors:
+    - name: SLOT_MONITOR
+      position: {x: 0, y: 1.2, z: 0.16}
       euler: {x: 0, y: 0, z: 0}
