@@ -9,41 +9,43 @@ using static Sena.EditorTools.SerializedFields;
 
 namespace Sena.Modulo.Diesel.Editor
 {
-    /// <summary>Estación 1: mesa con los diez elementos, carro a la derecha y estante de inflamables a la izquierda.</summary>
+    /// <summary>Estación 1: banco de la pared con los diez elementos, carro a la derecha y estante de inflamables a la izquierda.</summary>
     public static partial class DieselSceneBuilder
     {
         private static WorkshopPreparationTask BuildPreparation(Transform station)
         {
-            WorkshopPreparationTask task = Setup<WorkshopPreparationTask>(station, 1, out Transform content);
-            Furniture(content, "mesa_taller", new Vector3(0f, 0f, 0.62f));
-            Vector3 OnTable(float x, float z) => new Vector3(x, TableTop, z);
+            WorkshopPreparationTask task = Setup<WorkshopPreparationTask>(station, 1, out Transform content, 0.62f, new Vector3(0f, 1.6f, 0.68f));
+            // El banco es parte del garaje: aquí solo lleva su colisionador.
+            BoxCollider bench = Node(content, "Banco", new Vector3(0f, BenchTop / 2f, 0.6f)).gameObject.AddComponent<BoxCollider>();
+            bench.size = new Vector3(2.4f, BenchTop, 0.76f);
+            Vector3 OnTable(float x, float z) => new Vector3(x, BenchTop, z);
 
             ToolItem torque = Tool(content, "torquimetro_danado", "Torquímetro", OnTable(-0.53f, 0.35f), 90f);
-            ToolItem gauges = Tool(content, "calibrador_galgas", "Calibrador de galgas", OnTable(0.1f, 0.34f));
-            ToolItem manual = Tool(content, "manual_servicio", "Manual de servicio", OnTable(0.3f, 0.48f));
-            ToolItem cleaner = Tool(content, "limpiador_frenos", "Limpiador de frenos", OnTable(-0.32f, 0.6f));
-            ToolItem wrenches = Tool(content, "juego_llaves_mm", "Juego de llaves en mm", OnTable(-0.15f, 0.34f));
-            ToolItem overall = Tool(content, "overol", "Overol", OnTable(-0.05f, 0.82f), 180f);
-            ToolItem glasses = Tool(content, "gafas_seguridad", "Gafas de seguridad", OnTable(-0.12f, 0.55f), 180f);
-            ToolItem gloves = Tool(content, "guantes_nitrilo", "Guantes de nitrilo", OnTable(0.07f, 0.54f));
-            ToolItem boots = Tool(content, "botas_seguridad", "Botas de seguridad", OnTable(0.33f, 0.8f), 180f);
+            ToolItem gauges = Tool(content, "calibrador_galgas", "Calibrador de galgas", OnTable(0.06f, 0.34f));
+            ToolItem manual = Tool(content, "manual_servicio", "Manual de servicio", OnTable(0.35f, 0.48f));
+            ToolItem cleaner = Tool(content, "limpiador_frenos", "Limpiador de frenos", OnTable(-0.36f, 0.6f));
+            ToolItem wrenches = Tool(content, "juego_llaves_mm", "Juego de llaves en mm", OnTable(-0.15f, 0.37f));
+            ToolItem overall = Tool(content, "overol", "Overol", OnTable(0.02f, 0.83f));
+            ToolItem glasses = Tool(content, "gafas_seguridad", "Gafas de seguridad", OnTable(-0.17f, 0.57f), 180f);
+            ToolItem gloves = Tool(content, "guantes_nitrilo", "Guantes de nitrilo", OnTable(0.06f, 0.56f));
+            ToolItem boots = Tool(content, "botas_seguridad", "Botas de seguridad", OnTable(0.6f, 0.78f), 180f);
 
             ArtModel grinder = Fixed(content, "amoladora", OnTable(-0.58f, 0.78f));
             Particles(grinder.Anchor("ANC_VFX_CHISPAS"), "Chispas", new Color32(0xFF, 0xB0, 0x2E, 0xFF), 40f, 0.35f, 0.9f, 0.006f, 0.6f, 18f);
 
-            ArtModel tray = Fixed(content, "bandeja_personal", OnTable(0.62f, 0.4f));
+            ArtModel tray = Fixed(content, "bandeja_personal", OnTable(0.64f, 0.4f));
             Sign(tray.Anchor("ANC_ROTULO"), "M4_rotulo_objetos_personales", "Objetos personales", 0f, UnityEngine.Color.white, 0.0008f);
             Transform deposit = tray.Anchor("ANC_ZONA_DEPOSITO");
-            DropZone personalTray = Zone(content, "Zona personal", PlaceOf(content, deposit) + Vector3.up * 0.06f, new Vector3(0.3f, 0.18f, 0.24f),
+            DropZone personalTray = Zone(content, "Zona personal", PlaceOf(content, deposit) + Vector3.up * 0.06f, new Vector3(0.32f, 0.18f, 0.26f),
                 new ToolItem[0], new[] { Node(deposit, "Espacio 1", new Vector3(0.05f, 0f, 0f)), Node(deposit, "Espacio 2", new Vector3(-0.05f, 0f, 0f)) });
 
-            ArtModel shelf = Furniture(content, "estante_inflamables", new Vector3(-0.9f, 0f, -0.25f), -90f);
-            Sign(shelf.Anchor("ANC_ROTULO"), "M4_rotulo_inflamables", "Inflamables", 26f, UiAtlas.Theme.ink, 0.0016f);
+            ArtModel shelf = Furniture(content, "estante_inflamables", new Vector3(-0.9f, 0f, -0.25f), -90f, ShelfTop);
+            Sign(shelf.Anchor("ANC_ROTULO"), "M4_rotulo_inflamables", "Inflamables", 26f, UiAtlas.Theme.ink, 0.0017f);
             Transform shelfSlot = shelf.Anchor("ANC_ZONA_DEPOSITO");
-            DropZone flammables = Zone(content, "Zona inflamables", PlaceOf(content, shelfSlot) + Vector3.up * 0.13f, new Vector3(0.45f, 0.3f, 0.56f),
+            DropZone flammables = Zone(content, "Zona inflamables", PlaceOf(content, shelfSlot) + Vector3.up * 0.13f, new Vector3(0.5f, 0.3f, 0.42f),
                 new[] { cleaner }, new[] { shelfSlot });
 
-            ArtModel cartModel = Furniture(content, "carro_herramientas", new Vector3(0.84f, 0f, -0.2f), 90f);
+            ArtModel cartModel = Furniture(content, "carro_herramientas", new Vector3(0.86f, 0f, -0.25f), 90f);
             DropZone cart = Zone(content, "Zona carro", PlaceOf(content, cartModel.Anchor("ANC_ZONA_CARGA")) + Vector3.up * 0.14f, new Vector3(0.5f, 0.36f, 0.8f),
                 new[] { torque, gauges, manual, cleaner, wrenches }, Anchors(cartModel, "SLOT_HERR_", 6));
 
@@ -58,8 +60,8 @@ namespace Sena.Modulo.Diesel.Editor
             {
                 (gauges, "MOT.T1.E07", true), (manual, "MOT.T1.E08", true), (wrenches, "MOT.T1.E09", true), (torque, "MOT.T1.X01", false)
             };
-            HandAccessory watch = Accessory(content, "reloj_pulsera", "Reloj", _left, _right, new Vector3(0f, 0.02f, -0.09f), OnTable(0.52f, 0.62f));
-            HandAccessory ring = Accessory(content, "anillo", "Anillo", _right, _left, new Vector3(0f, 0.01f, 0.05f), OnTable(0.62f, 0.62f));
+            HandAccessory watch = Accessory(content, "reloj_pulsera", "Reloj", _left, _right, new Vector3(0f, -0.035f, -0.09f), Vector3.zero, OnTable(0.54f, 0.58f));
+            HandAccessory ring = Accessory(content, "anillo", "Anillo", _right, _left, new Vector3(0f, 0.01f, 0.05f), new Vector3(90f, 0f, 0f), OnTable(0.64f, 0.58f));
 
             RunningButton(task, "closeButton", content, "Cerrar carro", new Vector3(1.0f, 1.3f, -0.2f), 90f);
             Set(task, "protection", protection.Select(p => new ProtectionEntry { wearable = Wearable(p.item, p.worn), eventId = p.id }).ToArray());
@@ -80,14 +82,14 @@ namespace Sena.Modulo.Diesel.Editor
         }
 
         /// <summary>Reloj o anillo: se ve en una mano y, al retirarlo con la otra, aparece como objeto.</summary>
-        private static HandAccessory Accessory(Transform content, string id, string display, Hand wearer, Hand remover, Vector3 offset, Vector3 rest)
+        private static HandAccessory Accessory(Transform content, string id, string display, Hand wearer, Hand remover, Vector3 offset, Vector3 wornTurn, Vector3 rest)
         {
             ToolItem item = Tool(content, id, display, rest);
             Transform node = Node(content, display + " puesto", Vector3.zero);
-            ArtModel worn = _art.Model(node, _contract.Find(id), Vector3.zero);
+            ArtModel worn = _art.Model(node, _contract.Find(id), Vector3.zero, wornTurn);
             GripPoint grip = node.gameObject.AddComponent<GripPoint>();
             Set(grip, "hands", new[] { remover });
-            Set(grip, "radius", 0.12f);
+            Set(grip, "radius", 0.15f);
             HandAccessory accessory = node.gameObject.AddComponent<HandAccessory>();
             Set(accessory, "wearer", wearer);
             Set(accessory, "offset", offset);

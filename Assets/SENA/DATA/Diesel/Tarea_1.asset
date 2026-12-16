@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_1
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Prepara el carro
+  moment: Alistamiento
+  place: Taller
+  placeDetail: alistar
+  instruction: "Te damos la bienvenida al taller. Primero asegura tu integridad y
+    prepara el carro de herramientas.\n\nPonte la protecci\xF3n personal acerc\xE1ndola
+    a la otra mano. Luego lleva al carro los equipos de medici\xF3n y desarmado.
+    Verifica que est\xE9n en buenas condiciones y que el \xE1rea de trabajo sea segura.\n\n<b>Meta:
+    60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - "Asegura tu protecci\xF3n personal"
+  - "Equipos de medici\xF3n y desarmado"
+  - Cierra el carro
+  events:
+  - id: MOT.T1.E01
+    label: Se pone el overol
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: Ponte el overol, las gafas, los guantes y las botas.
+  - id: MOT.T1.E02
+    label: Se pone las gafas de seguridad
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "A\xFAn te falta protecci\xF3n personal."
+  - id: MOT.T1.E03
+    label: Se pone los guantes de nitrilo
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "A\xFAn te falta protecci\xF3n personal."
+  - id: MOT.T1.E04
+    label: Se pone las botas de seguridad
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "A\xFAn te falta protecci\xF3n personal."
+  - id: MOT.T1.E05
+    label: Retira reloj y anillo y los deja en la bandeja
+    step: 0
+    variable: 3
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: 'Mira tus manos: lo que se puede enganchar va en la bandeja personal.'
+  - id: MOT.T1.E06
+    label: Aleja el limpiador inflamable de las chispas
+    step: -1
+    variable: 3
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MOT.T1.E07
+    label: Selecciona el calibrador de galgas
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Lleva al carro lo que necesitas para medir y desarmar, y ci\xE9rralo."
+  - id: MOT.T1.E08
+    label: Selecciona el manual de servicio
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MOT.T1.E09
+    label: "Selecciona las llaves milim\xE9tricas"
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MOT.T1.E10
+    label: Se protege antes de tomar herramientas
+    step: 0
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: 

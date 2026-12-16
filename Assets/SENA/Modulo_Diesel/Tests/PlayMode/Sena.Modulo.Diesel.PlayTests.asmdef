@@ -1,0 +1,10 @@
+{
+    "name": "Sena.Modulo.Diesel.PlayTests",
+    "rootNamespace": "Sena.Modulo.Diesel.PlayTests",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Sena.Modulo.Diesel", "AutoHandAssembly", "Unity.XR.Management", "Unity.InputSystem", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

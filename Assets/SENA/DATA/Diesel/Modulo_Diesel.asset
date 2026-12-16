@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5bb8ba7c00590b4ebad85928671fdc2, type: 3}
+  m_Name: Modulo_Diesel
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.ModuleDefinition
+  code: MOT
+  title: "T\xE9cnico en Mantenimiento de los Motores Di\xE9sel"
+  role: "Auxiliar t\xE9cnico en mantenimiento de motores di\xE9sel"
+  mission: "Llega un veh\xEDculo di\xE9sel a mantenimiento preventivo y con fallas
+    reportadas por el operador.\nPrep\xE1rate, diagnostica y entrega."
+  controls: "<b>Bot\xF3n lateral:</b> toma y suelta objetos.\n<b>Gatillo:</b> pulsa
+    botones.\n<b>Men\xFA (control izquierdo):</b> pausa.\n<b>A + X por 3 segundos:</b>
+    ajusta tu altura."
+  startLabel: Comenzar jornada
+  closing: "Este resultado es orientador.\nNo define tu ingreso a ning\xFAn programa."
+  restTitle: "\xA1Buen trabajo! Hora de descansar"
+  restMessage: "Qu\xEDtate el visor y descansa un momento.\nTu facilitador te avisar\xE1
+    cu\xE1ndo seguir."

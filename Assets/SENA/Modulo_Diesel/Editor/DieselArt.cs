@@ -8,8 +8,8 @@ using UnityEngine;
 namespace Sena.Modulo.Diesel.Editor
 {
     /// <summary>
-    /// Arte del módulo: contrato y prefabs. Crea provisionales para lo que falte; los modelos definitivos
-    /// se entregan en el mismo archivo y nunca se sobrescriben.
+    /// Arte del módulo: contrato y prefabs. Un prefab armado a mano, sin marca de provisional ni renglón en
+    /// ArtSources, nunca se sobrescribe.
     /// </summary>
     public static class DieselArt
     {
@@ -32,18 +32,22 @@ namespace Sena.Modulo.Diesel.Editor
             }
         }
 
-        /// <summary>Crea o rehace los prefabs provisionales. Conserva el archivo y, con él, sus referencias.</summary>
-        [MenuItem("SENA/Diésel/1. Crear arte provisional")]
-        public static void BuildPlaceholders()
+        /// <summary>
+        /// Crea o rehace los prefabs del contrato: adapta los modelos entregados y hace provisionales para lo que falte.
+        /// Conserva el archivo y, con él, sus referencias.
+        /// </summary>
+        [MenuItem("SENA/Diésel/1. Preparar arte")]
+        public static void BuildPrefabs()
         {
             SceneKit.Output = DieselSceneBuilder.OutputFolder;
             Directory.CreateDirectory(Folder);
             foreach (ModelSpec spec in Contract.Models)
             {
                 string path = ModelKit.PathOf(Folder, spec.file);
+                bool delivered = ArtSources.Find(DieselArtContract.IdOf(spec), out ArtPiece[] pieces);
                 var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (existing != null && !IsPlaceholder(existing)) continue;
-                GameObject model = GrayboxFactory.Create(spec);
+                if (existing != null && !delivered && !IsPlaceholder(existing)) continue;
+                GameObject model = GrayboxFactory.Create(spec, pieces);
                 PrefabUtility.SaveAsPrefabAsset(model, path);
                 Object.DestroyImmediate(model);
             }

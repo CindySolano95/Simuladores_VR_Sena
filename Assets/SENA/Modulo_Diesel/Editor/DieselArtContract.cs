@@ -12,7 +12,11 @@ namespace Sena.Modulo.Diesel.Editor
 
         public IReadOnlyList<ModelSpec> Models => models;
 
-        public static string FileOf(string id) => $"MOT_{id}.prefab";
+        private const string Prefix = "MOT_", Extension = ".prefab";
+
+        public static string FileOf(string id) => Prefix + id + Extension;
+
+        public static string IdOf(ModelSpec spec) => spec.file.Substring(Prefix.Length, spec.file.Length - Prefix.Length - Extension.Length);
 
         public ModelSpec Find(string id) =>
             models.Find(m => m.file == FileOf(id)) ?? throw new KeyNotFoundException($"El contrato de arte no incluye {FileOf(id)}.");

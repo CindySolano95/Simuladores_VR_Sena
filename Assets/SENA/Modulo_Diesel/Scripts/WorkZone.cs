@@ -10,6 +10,8 @@ namespace Sena.Modulo.Diesel
     {
         // La mano tiene varios colisionadores: sin esta pausa, un solo toque contaría varias veces.
         private const float CooldownSeconds = 1.5f;
+        // Si la mano ya estaba ahí cuando apareció la zona, no es una elección.
+        private const float AppearSeconds = 0.5f;
 
         [SerializeField] private bool safe;
         [Tooltip("Por qué no se puede trabajar aquí. Vacío en la zona segura.")]
@@ -30,6 +32,8 @@ namespace Sena.Modulo.Diesel
             _touch = GetComponent<TouchTarget>();
             _touch.Touched += OnTouched;
         }
+
+        private void OnEnable() => _readyAt = Time.time + AppearSeconds;
 
         private void OnDestroy() => _touch.Touched -= OnTouched;
 

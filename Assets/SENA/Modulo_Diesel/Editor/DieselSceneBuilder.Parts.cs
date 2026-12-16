@@ -21,12 +21,16 @@ namespace Sena.Modulo.Diesel.Editor
         private static ArtModel Fixed(Transform parent, string id, Vector3 position, float yaw = 0f) =>
             _art.Model(parent, _contract.Find(id), position, new Vector3(0f, 180f + yaw, 0f));
 
-        /// <summary>Mueble fijo con un colisionador de su tamaño.</summary>
-        private static ArtModel Furniture(Transform parent, string id, Vector3 position, float yaw = 0f)
+        // Altura del entrepaño donde se deja un objeto en los estantes.
+        private const float ShelfTop = 1.05f;
+
+        /// <summary>Mueble fijo con un colisionador de su tamaño, o solo hasta la altura indicada para poder meter la mano en un estante.</summary>
+        private static ArtModel Furniture(Transform parent, string id, Vector3 position, float yaw = 0f, float solidHeight = float.MaxValue)
         {
             ArtModel model = Fixed(parent, id, position, yaw);
             Vector3 size = _contract.Find(id).placeholderSize;
             BoxCollider box = model.Node.gameObject.AddComponent<BoxCollider>();
+            size.y = Mathf.Min(size.y, solidHeight);
             box.center = Vector3.up * size.y / 2f;
             box.size = size;
             return model;
@@ -82,7 +86,7 @@ namespace Sena.Modulo.Diesel.Editor
         private static GameObject GloveCuff(Transform content)
         {
             Transform node = Node(content, "Guantes puestos", Vector3.zero);
-            Shape(node, "Puño", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.075f, 0.03f, 0.075f), Color("Nitrilo", "#6A4FA3"), new Vector3(90f, 0f, 0f));
+            Shape(node, "Puño", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.075f, 0.03f, 0.075f), Color("Guante", "#4A4742"), new Vector3(90f, 0f, 0f));
             return node.gameObject;
         }
 
@@ -118,10 +122,10 @@ namespace Sena.Modulo.Diesel.Editor
         {
             const float rowHeight = 122f;
             float height = 150f + (stamped ? 60f : 0f) + fields.Length * rowHeight + (buttonText != null ? 110f : 0f);
-            RectTransform root = Canvas(content, title, position, new Vector2(760, height), new Vector3(0f, yaw, 0f), 0.0008f);
+            RectTransform root = Canvas(content, title, position, new Vector2(840, height), new Vector3(0f, yaw, 0f), 0.0008f);
             Panel(root, "CM_pnl_claro_9s", Vector2.zero, root.sizeDelta);
             TextMeshProUGUI Text(string text, float y, float size, bool bold) =>
-                Label(root, text, new Vector2(0, y), new Vector2(600, 44), size, TextAlignmentOptions.Left, bold, bold ? UiAtlas.Theme.darkText : UiAtlas.Theme.ink);
+                Label(root, text, new Vector2(0, y), new Vector2(680, 44), size, TextAlignmentOptions.Left, bold, bold ? UiAtlas.Theme.darkText : UiAtlas.Theme.ink);
 
             float top = height / 2f - 78f;
             Text(title, top, 38, true);
@@ -136,12 +140,12 @@ namespace Sena.Modulo.Diesel.Editor
             {
                 float y = top - 56f - i * rowHeight;
                 Text(fields[i].title, y, 28, true);
-                groups[i] = Choices(root, fields[i].options, fields[i].expected, new Vector2(0, y - 54f), new Vector2(600, 68));
+                groups[i] = Choices(root, fields[i].options, fields[i].expected, new Vector2(0, y - 54f), new Vector2(680, 68));
             }
             Set(form, "fields", groups);
             if (buttonText == null) return form;
 
-            var place = new Vector2(165, -height / 2f + 78f);
+            var place = new Vector2(205, -height / 2f + 78f);
             // El botón inactivo es translúcido: sobre el panel claro necesita un fondo propio.
             Image back = Panel(root, "CM_pnl_etiqueta_objeto_9s", place, new Vector2(270, 76));
             back.color = new Color(0.45f, 0.53f, 0.58f);

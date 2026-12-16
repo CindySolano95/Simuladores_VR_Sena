@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe1a50989fafebd4da693d579c1838b0, type: 3}
+  m_Name: Parametros_Diesel
+  m_EditorClassIdentifier: Sena.Modulo.Diesel::Sena.Modulo.Diesel.DieselParameters
+  inspection:
+    pressurePsi: 58
+    stabilizeSeconds: 4
+    threadDegrees: 60
+    component:
+      title: Componente evaluado
+      options:
+      - Bomba
+      - Inyectores
+      - Riel
+      expected: 2
+    pressure:
+      title: "Presi\xF3n medida"
+      options:
+      - 38 PSI
+      - 58 PSI
+      - 78 PSI
+      expected: 1
+  cover:
+    looseningOrder: 0000000007000000030000000400000001000000060000000200000005000000
+    secondsPerBolt: 1.5
+    maxTilt: 25
+  emissions:
+    capture:
+      durationSeconds: 10
+      requiredValid: 2
+    interferences:
+      variants:
+      - humo
+      - desconexion
+      - gota
+      perRun: 1
+      required: 1
+    onsetRange: {x: 3, y: 6}
+    visibleSeconds: 3
+  workOrder:
+  - title: "Diagn\xF3stico encontrado"
+    options:
+    - Sin hallazgos
+    - Junta con desgaste
+    expected: 1
+  - title: Trabajos realizados
+    options:
+    - Tapa desmontada
+    - Cambio de inyectores
+    expected: 0
+  - title: Insumos utilizados
+    options:
+    - Aceite y filtro
+    - "Limpiador y pa\xF1o"
+    expected: 1
+  - title: "Soluci\xF3n aplicada"
+    options:
+    - Fuga corregida
+    - Bomba reemplazada
+    expected: 0
