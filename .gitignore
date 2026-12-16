@@ -114,22 +114,4 @@ MyAddressables/
 *.agent.log
 
 # === Documentos locales ===
-# Todo Docs/ queda fuera (documentos del cliente, binarios, HTML, CSV, JSONL,
-# resultados de pruebas y registros). Solo se versionan los archivos técnicos
-# listados abajo, uno por uno. Para versionar otro, agregar su ruta exacta.
-# Los archivos que ya estaban versionados siguen versionados.
-/Docs/*
-!/Docs/PLAN_IMPLEMENTACION_UNITY_M04_DIESEL_v2.md
-!/Docs/plans/
-/Docs/plans/*
-!/Docs/plans/M04_Diesel_plan_implementacion.md
-!/Docs/plans/M04_Diesel_decisiones.md
-!/Docs/evidencias/
-/Docs/evidencias/*
-!/Docs/evidencias/H1.0_arnes_regresion.md
-!/Docs/evidencias/H1.1_modelkit_compartido.md
-!/Docs/evidencias/R5_linea_base_M05.md
-!/Docs/evidencias/H1.2a_H1.3a_componentes_core.md
-!/Docs/specs/
-/Docs/specs/*
-!/Docs/specs/M04_contrato_arte.md
+/Docs/

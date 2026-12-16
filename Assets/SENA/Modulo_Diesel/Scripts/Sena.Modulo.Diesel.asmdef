@@ -1,0 +1,6 @@
+{
+    "name": "Sena.Modulo.Diesel",
+    "rootNamespace": "Sena.Modulo.Diesel",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Unity.TextMeshPro", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": false
+}

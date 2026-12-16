@@ -28,7 +28,8 @@ namespace Sena.EditorTools
         {
             ("Comun", new[] { "02_Comun", "03_Induccion", "04_Pasillo" }),
             ("Resultados", new[] { "01_Identidad/logo", "06_Resultados" }),
-            ("M5", new[] { "05_Modulos/M5_Teleinformatica" })
+            ("M5", new[] { "05_Modulos/M5_Teleinformatica" }),
+            ("M4", new[] { "05_Modulos/M4_Diesel" })
         };
 
         public static UiTheme Theme => AssetDatabase.LoadAssetAtPath<UiTheme>(ThemePath);
@@ -42,13 +43,20 @@ namespace Sena.EditorTools
         [MenuItem("SENA/Interfaz/Actualizar")]
         public static void Refresh()
         {
-            Directory.CreateDirectory(Output + "Sprites");
             Directory.CreateDirectory(Output + "Fuentes");
-            AssetDatabase.Refresh();
-            List<Item> manifest = File.ReadAllLines(Source + "manifiesto_assets.csv").Skip(1).Select(Item.Parse).Where(i => i != null).ToList();
-            foreach ((string pack, string[] folders) in Packs)
-                Pack(pack, manifest.Where(i => folders.Any(i.Folder.StartsWith) && !i.IsFloorDecal && !i.IsUnusedLogo).ToList());
+            foreach ((string pack, string[] _) in Packs) RefreshPack(pack);
             BuildTheme();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Genera los sprites de un solo tramo, sin tocar los de los demás módulos.</summary>
+        public static void RefreshPack(string pack)
+        {
+            string[] folders = Packs.First(p => p.pack == pack).folders;
+            Directory.CreateDirectory(Output + "Sprites");
+            AssetDatabase.Refresh();
+            IEnumerable<Item> items = File.ReadAllLines(Source + "manifiesto_assets.csv").Skip(1).Select(Item.Parse).Where(i => i != null);
+            Pack(pack, items.Where(i => folders.Any(i.Folder.StartsWith) && !i.IsFloorDecal && !i.IsUnusedLogo).ToList());
             AssetDatabase.SaveAssets();
         }
 

@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Sena.EditorTools;
+using UnityEditor;
+using UnityEngine;
+
+namespace Sena.Modulo.Diesel.Editor
+{
+    /// <summary>
+    /// Arte del módulo: contrato y prefabs. Crea provisionales para lo que falte; los modelos definitivos
+    /// se entregan en el mismo archivo y nunca se sobrescriben.
+    /// </summary>
+    public static class DieselArt
+    {
+        public const string Folder = "Assets/SENA/Modulo_Diesel/Arte/Prefabs";
+        private const string ContractPath = "Assets/SENA/Modulo_Diesel/Arte/Contrato_Arte.asset";
+
+        public static DieselArtContract Contract
+        {
+            get
+            {
+                var contract = AssetDatabase.LoadAssetAtPath<DieselArtContract>(ContractPath);
+                if (contract == null)
+                {
+                    Directory.CreateDirectory(Folder);
+                    contract = ScriptableObject.CreateInstance<DieselArtContract>();
+                    AssetDatabase.CreateAsset(contract, ContractPath);
+                }
+                if (contract.AddMissing(DieselArtDefaults.All())) EditorUtility.SetDirty(contract);
+                return contract;
+            }
+        }
+
+        /// <summary>Crea o rehace los prefabs provisionales. Conserva el archivo y, con él, sus referencias.</summary>
+        [MenuItem("SENA/Diésel/1. Crear arte provisional")]
+        public static void BuildPlaceholders()
+        {
+            SceneKit.Output = DieselSceneBuilder.OutputFolder;
+            Directory.CreateDirectory(Folder);
+            foreach (ModelSpec spec in Contract.Models)
+            {
+                string path = ModelKit.PathOf(Folder, spec.file);
+                var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (existing != null && !IsPlaceholder(existing)) continue;
+                GameObject model = GrayboxFactory.Create(spec);
+                PrefabUtility.SaveAsPrefabAsset(model, path);
+                Object.DestroyImmediate(model);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Lo que falta para entregar: modelos provisionales o sin sus anclajes.</summary>
+        [MenuItem("SENA/Diésel/Revisar entrega de arte")]
+        public static void Report()
+        {
+            var art = new ArtContext(Folder, ArtMode.Graybox);
+            List<string> problems = Contract.Models.SelectMany(art.Inspect).ToList();
+            Debug.Log(problems.Count == 0 ? "El arte está completo." : $"Arte pendiente ({problems.Count}):\n{string.Join("\n", problems)}");
+        }
+
+        private static bool IsPlaceholder(GameObject prefab) =>
+            prefab.GetComponentsInChildren<Transform>(true).Any(t => t.name == ModelKit.PlaceholderMarker);
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Modulo.Diesel.Editor",
+    "rootNamespace": "Sena.Modulo.Diesel.Editor",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.EditorTools", "Sena.Interaction", "Sena.Modulo.Diesel", "AutoHandAssembly", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
