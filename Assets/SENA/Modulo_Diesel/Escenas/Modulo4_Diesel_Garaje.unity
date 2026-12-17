@@ -25459,7 +25459,7 @@ Light:
   serializedVersion: 13
   m_Type: 3
   m_Color: {r: 1, g: 0.96026653, b: 0.8235294, a: 1}
-  m_Intensity: 0.2
+  m_Intensity: 5
   m_Range: 5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -54074,6 +54074,18 @@ PrefabInstance:
     - target: {fileID: 8578970705820183237, guid: bab1cd08da8777a41b66ab56cf21e3fe, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579242440678523561, guid: bab1cd08da8777a41b66ab56cf21e3fe, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579242440678523563, guid: bab1cd08da8777a41b66ab56cf21e3fe, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579242440678523567, guid: bab1cd08da8777a41b66ab56cf21e3fe, type: 3}
+      propertyPath: m_ScaleInLightmap
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8579242440680791145, guid: bab1cd08da8777a41b66ab56cf21e3fe, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -91456,7 +91468,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 670224309865224971, guid: 42523fd91211b674fa48da011aea21b5, type: 3}
+  - {fileID: 2100000, guid: b40f0687f5863f648a2e259b8639de16, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -95671,8 +95683,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4286015163991620318, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
+      propertyPath: m_Color.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4286015163991620318, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
+      propertyPath: m_Color.g
+      value: 0.7724138
+      objectReference: {fileID: 0}
+    - target: {fileID: 4286015163991620318, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
       propertyPath: m_Intensity
-      value: 2.1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4286015163991620318, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
       propertyPath: m_Lightmapping
@@ -95743,8 +95763,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6255212289823801186, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
+      propertyPath: m_Color.b
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6255212289823801186, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
+      propertyPath: m_Color.g
+      value: 0.7724138
+      objectReference: {fileID: 0}
+    - target: {fileID: 6255212289823801186, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
       propertyPath: m_Intensity
-      value: 2.1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6255212289823801186, guid: 85800313aea60124c8a2436dc4881c27, type: 3}
       propertyPath: m_Lightmapping
@@ -143721,7 +143749,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 670224309865224971, guid: 42523fd91211b674fa48da011aea21b5, type: 3}
+  - {fileID: 2100000, guid: b40f0687f5863f648a2e259b8639de16, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -179062,7 +179090,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 670224309865224971, guid: 42523fd91211b674fa48da011aea21b5, type: 3}
+  - {fileID: 2100000, guid: b40f0687f5863f648a2e259b8639de16, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -216675,7 +216703,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 670224309865224971, guid: 42523fd91211b674fa48da011aea21b5, type: 3}
+  - {fileID: 2100000, guid: b40f0687f5863f648a2e259b8639de16, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -217777,7 +217805,7 @@ Light:
   serializedVersion: 13
   m_Type: 3
   m_Color: {r: 1, g: 0.94545454, b: 0.85, a: 1}
-  m_Intensity: 1.2
+  m_Intensity: 1.5
   m_Range: 5
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
