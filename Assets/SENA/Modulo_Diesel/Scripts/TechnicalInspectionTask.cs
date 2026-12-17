@@ -13,6 +13,7 @@ namespace Sena.Modulo.Diesel
     /// </summary>
     public sealed class TechnicalInspectionTask : TaskController
     {
+        private const float ReviewedMarkSeconds = 1f;
         private const string Inspect = "MOT.T2.E01";
         private const string ChooseZone = "MOT.T2.E02";
         private const string Protect = "MOT.T2.E03";
@@ -111,6 +112,14 @@ namespace Sena.Modulo.Diesel
             Advance();
             if (!Array.TrueForAll(points, p => p.IsChecked)) return;
             Context.Complete(Inspect);
+            StartCoroutine(ShowZonesAfterReview());
+        }
+
+        /// <summary>Se alcanza a ver el último «Revisado»; luego las marcas se retiran para no tapar las zonas, que están en el mismo riel.</summary>
+        private IEnumerator ShowZonesAfterReview()
+        {
+            yield return Wait(ReviewedMarkSeconds);
+            foreach (InspectionPoint point in points) point.gameObject.SetActive(false);
             zonesRoot.SetActive(true);
         }
 

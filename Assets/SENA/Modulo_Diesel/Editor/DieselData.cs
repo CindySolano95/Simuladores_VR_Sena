@@ -52,9 +52,11 @@ namespace Sena.Modulo.Diesel.Editor
             {
                 case 1:
                     Describe(task, "Prepara el carro", "Alistamiento", "Taller", "alistar", 60,
-                        "Te damos la bienvenida al taller. Primero asegura tu integridad y prepara el carro de herramientas.\n\n" +
-                        "Ponte la protección personal acercándola a la otra mano. Luego lleva al carro los equipos de medición y desarmado. " +
-                        "Verifica que estén en buenas condiciones y que el área de trabajo sea segura.",
+                        "Te damos la bienvenida al taller. Antes de tocar el motor, protégete y alista tus herramientas.\n\n" +
+                        "1. Ponte cada prenda acercándola a tu otra mano. Las gafas, llévalas a tu cara.\n" +
+                        "2. Deja el reloj y el anillo en la bandeja: se pueden enganchar.\n" +
+                        "3. Aleja el limpiador de frenos de las chispas: es inflamable.\n" +
+                        "4. Lleva al carro lo que sirve para medir y desarmar, y ciérralo.",
                         "Asegura tu protección personal", "Equipos de medición y desarmado", "Cierra el carro");
                     Add(task, 1, 1, "Se pone el overol", 0, EvaluationVariable.Preparation, ErrorType.Safety, "Ponte el overol, las gafas, los guantes y las botas.");
                     Add(task, 1, 2, "Se pone las gafas de seguridad", 0, EvaluationVariable.Preparation, ErrorType.Safety, "Aún te falta protección personal.");
@@ -69,15 +71,18 @@ namespace Sena.Modulo.Diesel.Editor
                     break;
                 case 2:
                     Describe(task, "Inspección técnica", "Operación rutinaria", "Banco de pruebas", "presión", 120,
-                        "Primero inspecciona el sistema de combustible: revisa mangueras y conexiones. Luego acerca la mano a la zona segura para trabajar " +
-                        "y mide la presión de combustible.\n\n" +
-                        "Recuerda el protocolo de seguridad: protección puesta, acople sin fugas y cada cosa en su lugar.",
+                        "Revisa el sistema que lleva el combustible al motor y mide su presión.\n\n" +
+                        "1. Señala cada manguera y pulsa «Revisar».\n" +
+                        "2. Acerca la mano al riel de inyección: es la zona segura.\n" +
+                        "3. Ponte gafas y guantes.\n" +
+                        "4. Conecta el manómetro (el reloj que mide la presión) y el escáner.\n" +
+                        "5. Anota lo que marca y guarda el manómetro.",
                         "Revisa mangueras y conexiones", "Elige una zona segura", "Protégete antes de medir", "Acopla el manómetro sin fugas",
-                        "Conecta el escáner", "Registra la medición", "Guarda el material correctamente");
+                        "Conecta el escáner", "Anota la medición", "Guarda el material correctamente");
                     Add(task, 2, 1, "Revisa mangueras y conexiones", 0, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Señala cada conexión del motor y pulsa «Revisar».");
-                    Add(task, 2, 2, "Elige la zona de trabajo segura", 1, EvaluationVariable.Interpretation, ErrorType.Safety, "Acerca la mano al riel de inyección, lejos de poleas y escape.", true);
-                    Add(task, 2, 3, "Usa guantes y gafas antes de medir", 2, EvaluationVariable.Protocol, ErrorType.Safety, "Ponte los guantes y las gafas que están a tu derecha.");
-                    Add(task, 2, 4, "Acopla el manómetro y ajusta la rosca", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Retira el tapón, lleva el manómetro a la silueta y gira la rosca de seguridad.", false, "acople");
+                    Add(task, 2, 2, "Elige la zona de trabajo segura", 1, EvaluationVariable.Interpretation, ErrorType.Safety, "Acerca la mano al riel de inyección. Las poleas giran y el escape quema.", true);
+                    Add(task, 2, 3, "Usa guantes y gafas antes de medir", 2, EvaluationVariable.Protocol, ErrorType.Safety, "Ponte los guantes (acércalos a tu otra mano) y las gafas (llévalas a tu cara).");
+                    Add(task, 2, 4, "Acopla el manómetro y ajusta la rosca", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Quita el tapón, pon el manómetro en la silueta y gira su rosca para que no gotee.", false, "acople");
                     Add(task, 2, 5, "Evita o corrige la fuga de combustible", 3, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision, null, false, "acople");
                     Add(task, 2, 6, "Conecta el escáner al puerto OBD-II", 4, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Lleva el conector del escáner al puerto OBD-II del banco.");
                     Add(task, 2, 7, "Registra el componente y la presión", 5, EvaluationVariable.Recording, ErrorType.Recording, "Elige el componente medido y la presión que muestra el escáner.");
@@ -85,23 +90,27 @@ namespace Sena.Modulo.Diesel.Editor
                     break;
                 case 3:
                     Describe(task, "Desmonte para inspección", "Detección de anomalía", "Bloque del motor", "desmonte", 100,
-                        "Ahora desmontarás la tapa de válvulas para la inspección interna. Limpia la superficie para que no caiga mugre al interior del motor, " +
-                        "suelta los pernos en el orden indicado y asegura que las piezas no se pierdan.\n\n" +
-                        "Mantén la herramienta vertical mientras giras.",
+                        "Quita la tapa de válvulas, la cubierta de arriba del motor, para revisarlo por dentro.\n\n" +
+                        "1. Usa la llave en milímetros (mm).\n" +
+                        "2. Limpia la tapa para que no caiga mugre al motor.\n" +
+                        "3. Baja la llave sobre cada perno, en el orden de los números, y sostenla derecha hasta que salga.\n" +
+                        "4. Revisa la junta y guarda las piezas en la bandeja.",
                         "Elige la llave correcta", "Despeja la zona de trabajo", "Suelta los 8 pernos en orden", "Verifica el estado de la junta",
                         "Guarda las piezas en la bandeja", "Etiqueta las piezas");
                     Add(task, 3, 1, "Elige la llave milimétrica", 0, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Los pernos son milimétricos: busca la llave en mm.");
                     Add(task, 3, 2, "Limpia la zona antes de abrir", 1, EvaluationVariable.Protocol, ErrorType.OrderAndCleaning, "Pasa el paño o el aire sobre la tapa.");
-                    Add(task, 3, 3, "Suelta los pernos en el orden indicado", 2, EvaluationVariable.Protocol, ErrorType.Sequence, "Apoya la llave en el perno que sigue y espera a que salga.");
+                    Add(task, 3, 3, "Suelta los pernos en el orden indicado", 2, EvaluationVariable.Protocol, ErrorType.Sequence, "Baja la llave sobre el perno que sigue y sostenla derecha hasta que salga.");
                     Add(task, 3, 4, "Mantiene vertical la herramienta", 2, EvaluationVariable.Protocol, ErrorType.EquipmentUse);
-                    Add(task, 3, 5, "Identifica el desgaste de la junta", 3, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Señala la zona de la junta con la marca roja.");
+                    Add(task, 3, 5, "Identifica el desgaste de la junta", 3, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "La junta es el empaque bajo la tapa: señala la zona con la marca roja.");
                     Add(task, 3, 6, "Guarda la tapa y los pernos en la bandeja", 4, EvaluationVariable.Protocol, ErrorType.OrderAndCleaning, "Lleva la tapa a la bandeja de piezas, a tu derecha.");
                     Add(task, 3, 7, "Etiqueta las piezas", 5, EvaluationVariable.Recording, ErrorType.Recording, "Cierra la bandeja y pulsa «Etiquetado de piezas».");
                     break;
                 case 4:
                     Describe(task, "Prueba de emisiones", "Gestión de presión", "Estación de emisiones", "escape", 60,
-                        "Vamos a medir la calidad de la combustión. Mantén la sonda dentro del escape y sostén el gatillo para hacer dos capturas de 10 segundos.\n\n" +
-                        "Si la barra se pone roja hay una interferencia: suelta el gatillo, espera a que se estabilice y vuelve a empezar.",
+                        "Mide el humo del escape para saber si el motor quema bien el combustible.\n\n" +
+                        "1. Mete la sonda en el tubo de escape.\n" +
+                        "2. Sostén el gatillo hasta llenar la barra. Hazlo dos veces.\n" +
+                        "3. Si la barra se pone roja, algo interfiere: suelta el gatillo, espera y vuelve a empezar.",
                         "Responde a la interferencia", "Completa la primera captura", "Completa la segunda captura");
                     Add(task, 4, 1, "Detecta la interferencia y suelta el gatillo", 0, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
                     Add(task, 4, 2, "Completa la primera captura estable", 1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Lleva la sonda al escape y sostén el gatillo hasta llenar la barra.");
@@ -109,9 +118,11 @@ namespace Sena.Modulo.Diesel.Editor
                     break;
                 default:
                     Describe(task, "Cierre del servicio", "Refinamiento y cierre", "Mesa de trabajo", "cierre", 60,
-                        "La reparación ha terminado. Asegura la integridad de los equipos, deja la estación lista para el siguiente servicio " +
-                        "y completa la orden de trabajo.\n\n" +
-                        "Puedes hacerlo en el orden que quieras. El orden y la limpieza son la firma de un buen técnico.",
+                        "El trabajo terminó. Deja todo limpio y en su lugar, en el orden que quieras.\n\n" +
+                        "1. Lleva los pernos usados a la caja de desechos.\n" +
+                        "2. Limpia el micrómetro y el escáner con el paño, y guárdalos.\n" +
+                        "3. Guarda el manual y revisa que no quede nada sobre el motor.\n" +
+                        "4. Completa la orden de trabajo.",
                         "Desecha los pernos usados", "Limpia los equipos de precisión", "Guarda cada equipo en su lugar",
                         "Revisa que no quede nada en el motor", "Completa la orden de trabajo");
                     Add(task, 5, 1, "Lleva los pernos usados a desechos técnicos", 0, EvaluationVariable.Closure, ErrorType.OrderAndCleaning, "Lleva los pernos a la caja de desechos técnicos.");

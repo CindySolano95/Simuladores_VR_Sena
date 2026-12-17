@@ -5,11 +5,18 @@ using UnityEngine;
 
 namespace Sena.Interaction
 {
-    /// <summary>Se pone acercándolo a la otra mano. Solo revisa la distancia mientras está sostenido.</summary>
+    /// <summary>Dónde se pone una prenda: en la muñeca de la otra mano o en la cara, como unas gafas.</summary>
+    public enum WearPlace { OtherHand, Face }
+
+    /// <summary>Se pone acercándolo a la otra mano o a la cara. Solo revisa la distancia mientras está sostenido.</summary>
     [RequireComponent(typeof(ToolItem))]
     public sealed class WearableItem : MonoBehaviour
     {
         private const float WearDistance = 0.2f;
+
+        [SerializeField] private WearPlace place = WearPlace.OtherHand;
+        [Tooltip("Lo puesto acompaña a la mano o a la cabeza. Desactivado: queda con la tarea y se retira al terminarla.")]
+        [SerializeField] private bool attachToWearer = true;
 
         [SerializeField] private AutoHandRig rig;
         [Tooltip("Modelo sin física que queda en la muñeca.")]
@@ -22,6 +29,7 @@ namespace Sena.Interaction
         public event Action Worn;
 
         public bool IsWorn { get; private set; }
+        public WearPlace Place => place;
 
         private void Awake()
         {
@@ -35,17 +43,19 @@ namespace Sena.Interaction
         private void OnGrabbed(ToolItem item)
         {
             StopAllCoroutines();
-            StartCoroutine(WatchOtherHand());
+            StartCoroutine(WatchWearPlace());
         }
 
-        private IEnumerator WatchOtherHand()
+        private IEnumerator WatchWearPlace()
         {
             while (_item.IsHeld)
             {
-                Hand other = rig.OtherHand(_item.HoldingHand);
-                if (Vector3.Distance(_item.transform.position, other.transform.position) < WearDistance)
+                Hand holding = _item.HoldingHand;
+                Hand other = rig.OtherHand(holding);
+                Transform target = place == WearPlace.Face ? rig.Head : other.transform;
+                if (Vector3.Distance(_item.transform.position, target.position) < WearDistance)
                 {
-                    Wear(other);
+                    Wear(place == WearPlace.Face ? holding : other);
                     yield break;
                 }
                 yield return _check;
@@ -58,8 +68,12 @@ namespace Sena.Interaction
             IsWorn = true;
             _item.Drop();
             hand.PlayHapticVibration(0.2f, 0.6f);
-            wornVisual.transform.SetParent(hand.transform, false);
-            wornVisual.transform.localPosition = wristOffset;
+            if (attachToWearer)
+            {
+                bool onFace = place == WearPlace.Face;
+                wornVisual.transform.SetParent(onFace ? rig.Head : hand.transform, false);
+                wornVisual.transform.localPosition = onFace ? Vector3.zero : wristOffset;
+            }
             wornVisual.SetActive(true);
             gameObject.SetActive(false);
             Worn?.Invoke();

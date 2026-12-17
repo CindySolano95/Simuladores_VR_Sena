@@ -16,10 +16,11 @@ MonoBehaviour:
   moment: "Operaci\xF3n rutinaria"
   place: Banco de pruebas
   placeDetail: "presi\xF3n"
-  instruction: "Primero inspecciona el sistema de combustible: revisa mangueras y
-    conexiones. Luego acerca la mano a la zona segura para trabajar y mide la presi\xF3n
-    de combustible.\n\nRecuerda el protocolo de seguridad: protecci\xF3n puesta,
-    acople sin fugas y cada cosa en su lugar.\n\n<b>Meta: 120 segundos</b>"
+  instruction: "Revisa el sistema que lleva el combustible al motor y mide su presi\xF3n.\n\n1.
+    Se\xF1ala cada manguera y pulsa \xABRevisar\xBB.\n2. Acerca la mano al riel de
+    inyecci\xF3n: es la zona segura.\n3. Ponte gafas y guantes.\n4. Conecta el man\xF3metro
+    (el reloj que mide la presi\xF3n) y el esc\xE1ner.\n5. Anota lo que marca y guarda
+    el man\xF3metro.\n\n<b>Meta: 120 segundos</b>"
   goalSeconds: 120
   steps:
   - Revisa mangueras y conexiones
@@ -27,7 +28,7 @@ MonoBehaviour:
   - "Prot\xE9gete antes de medir"
   - "Acopla el man\xF3metro sin fugas"
   - "Conecta el esc\xE1ner"
-  - "Registra la medici\xF3n"
+  - "Anota la medici\xF3n"
   - Guarda el material correctamente
   events:
   - id: MOT.T2.E01
@@ -45,7 +46,7 @@ MonoBehaviour:
     errorType: 1
     blocking: 1
     actionKey: 
-    hint: "Acerca la mano al riel de inyecci\xF3n, lejos de poleas y escape."
+    hint: "Acerca la mano al riel de inyecci\xF3n. Las poleas giran y el escape quema."
   - id: MOT.T2.E03
     label: Usa guantes y gafas antes de medir
     step: 2
@@ -53,7 +54,8 @@ MonoBehaviour:
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: "Ponte los guantes y las gafas que est\xE1n a tu derecha."
+    hint: "Ponte los guantes (ac\xE9rcalos a tu otra mano) y las gafas (ll\xE9valas
+      a tu cara)."
   - id: MOT.T2.E04
     label: "Acopla el man\xF3metro y ajusta la rosca"
     step: 3
@@ -61,8 +63,8 @@ MonoBehaviour:
     errorType: 2
     blocking: 0
     actionKey: acople
-    hint: "Retira el tap\xF3n, lleva el man\xF3metro a la silueta y gira la rosca
-      de seguridad."
+    hint: "Quita el tap\xF3n, pon el man\xF3metro en la silueta y gira su rosca para
+      que no gotee."
   - id: MOT.T2.E05
     label: Evita o corrige la fuga de combustible
     step: 3

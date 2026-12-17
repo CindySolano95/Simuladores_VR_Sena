@@ -73,8 +73,17 @@ namespace Sena.Modulo.Diesel.PlayTests
         {
             var item = wearable.GetComponent<ToolItem>();
             yield return _d.Grab(_d.Right, item);
-            yield return _d.Reach(_d.Left, item.transform.position + Vector3.left * 0.05f);
+            if (wearable.Place == WearPlace.Face)
+            {
+                // Las gafas se llevan a la cara.
+                Transform head = UnityEngine.Object.FindAnyObjectByType<AutoHandRig>().Head;
+                yield return _d.MoveHeld(_d.Right, item.transform, head.position + head.forward * 0.1f);
+            }
+            else yield return _d.Reach(_d.Left, item.transform.position + Vector3.left * 0.05f);
             yield return Until(() => wearable.IsWorn, $"{item.name} puesto");
+            if (item.name.StartsWith("Guantes"))
+                foreach (Hand hand in new[] { _d.Left, _d.Right })
+                    Assert.AreEqual("Guante", hand.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.name, "Con los guantes puestos, la mano se ve enguantada.");
             yield return RestHands();
         }
 
@@ -130,7 +139,10 @@ namespace Sena.Modulo.Diesel.PlayTests
             var port = Field<DropZone>(task, "scannerPort");
             var form = Field<RecordForm>(task, "form");
 
-            foreach (InspectionPoint point in Field<InspectionPoint[]>(task, "points")) yield return Click(Field<SafeButton>(point, "button"));
+            InspectionPoint[] points = Field<InspectionPoint[]>(task, "points");
+            foreach (InspectionPoint point in points) yield return Click(Field<SafeButton>(point, "button"));
+            yield return Until(() => zones[0].gameObject.activeInHierarchy, "zonas de trabajo visibles");
+            Assert.IsTrue(points.All(p => !p.gameObject.activeInHierarchy), "Las marcas «Revisado» no deben tapar las zonas.");
             if (Corrected)
             {
                 yield return Approach(zones.First(z => !z.IsSafe));

@@ -12,9 +12,13 @@ namespace Sena.Modulo.Diesel.Editor
     /// <summary>Estación 1: banco de la pared con los diez elementos, carro a la derecha y estante de inflamables a la izquierda.</summary>
     public static partial class DieselSceneBuilder
     {
+        // El banco está contra el tablero de herramientas de la pared: el tablero de la tarea va más cerca, a la izquierda.
+        private static readonly Vector3 HudOverBench = new Vector3(-0.78f, 1.5f, 0.42f);
+
         private static WorkshopPreparationTask BuildPreparation(Transform station)
         {
-            WorkshopPreparationTask task = Setup<WorkshopPreparationTask>(station, 1, out Transform content, 0.62f, new Vector3(0f, 1.6f, 0.68f));
+            WorkshopPreparationTask task = Setup<WorkshopPreparationTask>(station, 1, out Transform content, 0.62f, new Vector3(0f, 1.6f, 0.68f),
+                HudOverBench, -60f);
             // El banco es parte del garaje: aquí solo lleva su colisionador.
             BoxCollider bench = Node(content, "Banco", new Vector3(0f, BenchTop / 2f, 0.6f)).gameObject.AddComponent<BoxCollider>();
             bench.size = new Vector3(2.4f, BenchTop, 0.76f);
@@ -40,7 +44,7 @@ namespace Sena.Modulo.Diesel.Editor
                 new ToolItem[0], new[] { Node(deposit, "Espacio 1", new Vector3(0.05f, 0f, 0f)), Node(deposit, "Espacio 2", new Vector3(-0.05f, 0f, 0f)) });
 
             ArtModel shelf = Furniture(content, "estante_inflamables", new Vector3(-0.9f, 0f, -0.25f), -90f, ShelfTop);
-            Sign(shelf.Anchor("ANC_ROTULO"), "M4_rotulo_inflamables", "Inflamables", 26f, UiAtlas.Theme.ink, 0.0017f);
+            Sign(shelf.Anchor("ANC_ROTULO"), "M4_rotulo_inflamables", "Inflamables", 26f, UiAtlas.Theme.ink, 0.0011f);
             Transform shelfSlot = shelf.Anchor("ANC_ZONA_DEPOSITO");
             DropZone flammables = Zone(content, "Zona inflamables", PlaceOf(content, shelfSlot) + Vector3.up * 0.13f, new Vector3(0.5f, 0.3f, 0.42f),
                 new[] { cleaner }, new[] { shelfSlot });
@@ -49,12 +53,12 @@ namespace Sena.Modulo.Diesel.Editor
             DropZone cart = Zone(content, "Zona carro", PlaceOf(content, cartModel.Anchor("ANC_ZONA_CARGA")) + Vector3.up * 0.14f, new Vector3(0.5f, 0.36f, 0.8f),
                 new[] { torque, gauges, manual, cleaner, wrenches }, Anchors(cartModel, "SLOT_HERR_", 6));
 
-            (ToolItem item, string id, GameObject worn)[] protection =
+            (WearableItem wearable, string id)[] protection =
             {
-                (overall, "MOT.T1.E01", Unseen(content, "Overol puesto")),
-                (glasses, "MOT.T1.E02", Unseen(content, "Gafas puestas")),
-                (gloves, "MOT.T1.E03", GloveCuff(content)),
-                (boots, "MOT.T1.E04", Unseen(content, "Botas puestas"))
+                (Wearable(overall, Unseen(content, "Overol puesto")), "MOT.T1.E01"),
+                (Goggles(content, glasses), "MOT.T1.E02"),
+                (Gloves(content, gloves), "MOT.T1.E03"),
+                (Wearable(boots, Unseen(content, "Botas puestas")), "MOT.T1.E04")
             };
             (ToolItem item, string id, bool required)[] tools =
             {
@@ -64,7 +68,7 @@ namespace Sena.Modulo.Diesel.Editor
             HandAccessory ring = Accessory(content, "anillo", "Anillo", _right, _left, new Vector3(0f, 0.01f, 0.05f), new Vector3(90f, 0f, 0f), OnTable(0.64f, 0.58f));
 
             RunningButton(task, "closeButton", content, "Cerrar carro", new Vector3(1.0f, 1.3f, -0.2f), 90f);
-            Set(task, "protection", protection.Select(p => new ProtectionEntry { wearable = Wearable(p.item, p.worn), eventId = p.id }).ToArray());
+            Set(task, "protection", protection.Select(p => new ProtectionEntry { wearable = p.wearable, eventId = p.id }).ToArray());
             Set(task, "sequenceEventId", "MOT.T1.E10");
             Set(task, "accessories", new[] { watch, ring });
             Set(task, "personalTray", personalTray);

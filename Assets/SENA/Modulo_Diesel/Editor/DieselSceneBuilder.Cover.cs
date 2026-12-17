@@ -17,6 +17,8 @@ namespace Sena.Modulo.Diesel.Editor
         private const float BlockTilt = -20f;
         // Pasar la llave por encima de un perno no es apoyarla.
         private const float ContactSettleSeconds = 0.3f;
+        // La copa encaja bajando la llave sobre el perno, de arriba hacia abajo, como en el taller.
+        private const float BoltSeatDepth = 0.03f;
 
         private static ValveCoverTask BuildCover(Transform station)
         {
@@ -131,7 +133,9 @@ namespace Sena.Modulo.Diesel.Editor
             Panel(canvas, "CM_marcador_numero_base", Vector2.zero, new Vector2(80, 80));
             Label(canvas, "", Vector2.zero, new Vector2(70, 70), 50, TextAlignmentOptions.Center, true, UiAtlas.Theme.attention);
 
-            HoldTarget target = Contact(node, wrench, Vector3.one * 0.08f, tipRadius);
+            // La zona sube por encima del perno para ver llegar la llave desde arriba.
+            HoldTarget target = Contact(node, wrench, new Vector3(0.08f, 0.13f, 0.08f), tipRadius, Vector3.up * 0.035f);
+            Set(target, "seatDepth", BoltSeatDepth);
             Set(target, "seconds", settings.secondsPerBolt);
             Set(target, "requireVertical", true);
             Set(target, "maxTilt", settings.maxTilt);
@@ -140,11 +144,12 @@ namespace Sena.Modulo.Diesel.Editor
             return target;
         }
 
-        private static HoldTarget Contact(Transform node, ToolItem tool, Vector3 size, float tipRadius)
+        private static HoldTarget Contact(Transform node, ToolItem tool, Vector3 size, float tipRadius, Vector3 center = default)
         {
             BoxCollider trigger = node.gameObject.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
             trigger.size = size;
+            trigger.center = center;
             HoldTarget target = node.gameObject.AddComponent<HoldTarget>();
             Set(target, "tool", tool);
             Set(target, "tipRadius", tipRadius);
@@ -152,11 +157,13 @@ namespace Sena.Modulo.Diesel.Editor
             return target;
         }
 
-        /// <summary>Silueta de la llave sobre el perno que sigue, girando en el sentido en que se afloja.</summary>
+        /// <summary>Silueta de la llave sobre el perno que sigue: baja hasta encajar y gira en el sentido en que se afloja.</summary>
         private static Transform WrenchGuide(Transform block, ToolItem wrench)
         {
             Transform guide = Node(block, "Guia de la llave", Vector3.zero);
-            Transform turn = Node(guide, "Giro", Vector3.zero);
+            Transform lowering = Node(guide, "Bajada", Vector3.zero);
+            Set(lowering.gameObject.AddComponent<Plunge>(), "height", BoltSeatDepth + 0.03f);
+            Transform turn = Node(lowering, "Giro", Vector3.zero);
             Set(turn.gameObject.AddComponent<Spin>(), "degreesPerSecond", -60f);
             Silhouette(wrench, Node(turn, "Llave", -wrench.transform.InverseTransformPoint(wrench.Tip.position)));
             return guide;

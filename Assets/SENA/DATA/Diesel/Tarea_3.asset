@@ -16,10 +16,11 @@ MonoBehaviour:
   moment: "Detecci\xF3n de anomal\xEDa"
   place: Bloque del motor
   placeDetail: desmonte
-  instruction: "Ahora desmontar\xE1s la tapa de v\xE1lvulas para la inspecci\xF3n
-    interna. Limpia la superficie para que no caiga mugre al interior del motor,
-    suelta los pernos en el orden indicado y asegura que las piezas no se pierdan.\n\nMant\xE9n
-    la herramienta vertical mientras giras.\n\n<b>Meta: 100 segundos</b>"
+  instruction: "Quita la tapa de v\xE1lvulas, la cubierta de arriba del motor, para
+    revisarlo por dentro.\n\n1. Usa la llave en mil\xEDmetros (mm).\n2. Limpia la
+    tapa para que no caiga mugre al motor.\n3. Baja la llave sobre cada perno, en
+    el orden de los n\xFAmeros, y sostenla derecha hasta que salga.\n4. Revisa la
+    junta y guarda las piezas en la bandeja.\n\n<b>Meta: 100 segundos</b>"
   goalSeconds: 100
   steps:
   - Elige la llave correcta
@@ -52,7 +53,7 @@ MonoBehaviour:
     errorType: 3
     blocking: 0
     actionKey: 
-    hint: Apoya la llave en el perno que sigue y espera a que salga.
+    hint: Baja la llave sobre el perno que sigue y sostenla derecha hasta que salga.
   - id: MOT.T3.E04
     label: Mantiene vertical la herramienta
     step: 2
@@ -68,7 +69,7 @@ MonoBehaviour:
     errorType: 4
     blocking: 0
     actionKey: 
-    hint: "Se\xF1ala la zona de la junta con la marca roja."
+    hint: "La junta es el empaque bajo la tapa: se\xF1ala la zona con la marca roja."
   - id: MOT.T3.E06
     label: Guarda la tapa y los pernos en la bandeja
     step: 4

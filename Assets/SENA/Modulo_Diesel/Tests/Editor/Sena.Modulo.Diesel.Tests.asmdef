@@ -1,7 +1,7 @@
 {
     "name": "Sena.Modulo.Diesel.Tests",
     "rootNamespace": "Sena.Modulo.Diesel.Tests",
-    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Sena.Modulo.Diesel", "Sena.Modulo.Diesel.Editor", "Sena.EditorTools", "Sena.Tests.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Sena.Modulo.Diesel", "Sena.Modulo.Diesel.Editor", "Sena.EditorTools", "Sena.Tests.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

@@ -173,20 +173,36 @@ namespace Sena.Modulo.Diesel.PlayTests
             }
         }
 
-        /// <summary>Apoya la punta sobre el objetivo, en su eje o inclinada, hasta que termine o se acabe el tiempo.</summary>
+        /// <summary>
+        /// Apoya la punta sobre el objetivo, en su eje o inclinada, hasta que termine o se acabe el tiempo.
+        /// Si el objetivo pide encajar, la punta llega desde arriba y baja por el eje; si se sale, la persona
+        /// levanta la herramienta y vuelve a bajarla.
+        /// </summary>
         public IEnumerator Hold(Hand hand, ToolItem tool, HoldTarget target, float tiltDegrees, Func<bool> done, float gameSeconds)
         {
+            const int lowerSteps = 20;
+            const int settleSteps = 30;
+            float drop = target.SeatDepth > 0f ? target.SeatDepth + 0.02f : 0f;
             if (!tool.IsHeld) yield return Grab(hand, tool);
             // Inclinarla es levantar el mango, como cuando el brazo queda alto.
             Vector3 handle = tool.transform.position - tool.Tip.position;
             Vector3 up = Quaternion.AngleAxis(tiltDegrees, Vector3.Cross(handle, target.transform.up)) * target.transform.up;
             float end = Time.time + gameSeconds;
             float realEnd = Time.realtimeSinceStartup + RealTimeout;
+            int lowering = 0;
             while (!done() && Time.time < end)
             {
                 if (Time.realtimeSinceStartup > realEnd) Assert.Fail($"Sin respuesta en {target.name}.");
                 Quaternion upright = Quaternion.FromToRotation(tool.Tip.up, up) * tool.Tip.rotation;
-                Aim(hand, tool.Tip, target.transform.position, upright);
+                // Primero la deja derecha encima del punto; desde ahí baja. Llegar de lado no encaja.
+                if (drop > 0f && (lowering == 0 || lowering > lowerSteps + settleSteps && !target.IsSeated))
+                {
+                    yield return MoveHeld(hand, tool.Tip, target.transform.position + target.Axis * drop, upright, 0.01f);
+                    lowering = 0;
+                }
+                float lift = drop * Mathf.Clamp01(1f - lowering / (float)lowerSteps);
+                Aim(hand, tool.Tip, target.transform.position + target.Axis * lift, upright);
+                lowering++;
                 yield return new WaitForFixedUpdate();
             }
         }

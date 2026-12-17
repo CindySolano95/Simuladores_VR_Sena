@@ -16,10 +16,10 @@ MonoBehaviour:
   moment: "Gesti\xF3n de presi\xF3n"
   place: "Estaci\xF3n de emisiones"
   placeDetail: escape
-  instruction: "Vamos a medir la calidad de la combusti\xF3n. Mant\xE9n la sonda
-    dentro del escape y sost\xE9n el gatillo para hacer dos capturas de 10 segundos.\n\nSi
-    la barra se pone roja hay una interferencia: suelta el gatillo, espera a que
-    se estabilice y vuelve a empezar.\n\n<b>Meta: 60 segundos</b>"
+  instruction: "Mide el humo del escape para saber si el motor quema bien el combustible.\n\n1.
+    Mete la sonda en el tubo de escape.\n2. Sost\xE9n el gatillo hasta llenar la
+    barra. Hazlo dos veces.\n3. Si la barra se pone roja, algo interfiere: suelta
+    el gatillo, espera y vuelve a empezar.\n\n<b>Meta: 60 segundos</b>"
   goalSeconds: 60
   steps:
   - Responde a la interferencia

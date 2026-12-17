@@ -22,9 +22,9 @@ namespace Sena.Bienvenida.Editor
         /// </summary>
         private static readonly string[] AcceptedPlaceholders =
         {
-            "Torquímetro", "Manual de servicio", "MOT_amoladora", "MOT_motor_diesel", "MOT_acople_manometro", "MOT_puerto_obd2",
-            "MOT_junta_tapa", "Tapa de válvulas", "MOT_perno_tapa", "Aire comprimido", "MOT_bandeja_piezas", "MOT_tubo_escape",
-            "Sonda de emisiones", "MOT_soporte_analizador", "MOT_monitor_emisiones", "MOT_tapa_valvulas", "MOT_escritorio_cajon",
+            "Torquímetro", "Manual de servicio", "MOT_amoladora", "MOT_acople_manometro", "MOT_puerto_obd2",
+            "MOT_junta_tapa", "Aire comprimido", "MOT_bandeja_piezas", "MOT_tubo_escape",
+            "Sonda de emisiones", "MOT_soporte_analizador", "MOT_monitor_emisiones", "MOT_escritorio_cajon",
             "MOT_base_carga_escaner"
         };
 

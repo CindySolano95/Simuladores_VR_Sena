@@ -24,6 +24,11 @@ namespace Sena.Modulo.Diesel.Editor
         private static Hand _right;
         private static GameObject _workshop;
 
+        // Las estaciones son de pie. Con los ojos más abajo (sentado o con el piso mal leído), la mesa y el motor
+        // quedan a la altura de la cara y tapan los paneles: la persona sube hasta la altura cómoda.
+        private const float SeatedEyesBelow = 1.4f;
+        private static readonly Vector3 HudBesideEngine = new Vector3(-1.05f, 1.53f, 0.9f);
+
         [MenuItem("SENA/Diésel/2. Actualizar módulo en el garaje")]
         private static void BuildFromMenu()
         {
@@ -52,6 +57,11 @@ namespace Sena.Modulo.Diesel.Editor
             _rig = Player(flow, out ScreenFader fader);
             AutoHandPlayer player = Object.FindAnyObjectByType<AutoHandPlayer>();
             (_left, _right) = (player.handLeft, player.handRight);
+            Set(_rig, "lowestCredibleEyes", SeatedEyesBelow);
+            // Sin desplazamiento, el cuerpo no cae ni lo empujan.
+            Rigidbody body = player.GetComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
 
             Transform tasks = Node(null, "Tareas", Vector3.zero);
             TaskController[] controllers =
@@ -80,7 +90,7 @@ namespace Sena.Modulo.Diesel.Editor
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
         }
 
-        private static T Setup<T>(Transform station, int number, out Transform content, float panelDistance = 0.62f, Vector3? notices = null) where T : TaskController
+        private static T Setup<T>(Transform station, int number, out Transform content, float panelDistance = 0.62f, Vector3? notices = null, Vector3? hud = null, float hudYaw = -49f) where T : TaskController
         {
             content = Node(station, "Contenido", Vector3.zero);
             T task = station.gameObject.AddComponent<T>();
@@ -88,7 +98,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(task, "playerSpot", Node(station, "Persona", Vector3.zero));
             Set(task, "panelSpot", Node(station, "Panel", new Vector3(0f, 0f, panelDistance)));
             Set(task, "noticeSpot", Node(station, "Avisos", notices ?? new Vector3(0f, 1.6f, 1f)));
-            Set(task, "hudSpot", Node(station, "Tablero", new Vector3(-1.05f, 1.53f, 0.9f), new Vector3(0f, -49f, 0f)));
+            Set(task, "hudSpot", Node(station, "Tablero", hud ?? HudBesideEngine, new Vector3(0f, hudYaw, 0f)));
             Set(task, "content", new[] { _workshop, content.gameObject });
             return task;
         }

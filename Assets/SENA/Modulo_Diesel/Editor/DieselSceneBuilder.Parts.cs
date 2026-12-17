@@ -85,20 +85,27 @@ namespace Sena.Modulo.Diesel.Editor
 
         // ---------- Protección ----------
 
-        private static WearableItem Wearable(ToolItem item, GameObject wornVisual)
+        private static WearableItem Wearable(ToolItem item, GameObject wornVisual, WearPlace place = WearPlace.OtherHand, bool attachToWearer = true)
         {
             WearableItem wearable = item.gameObject.AddComponent<WearableItem>();
             Set(wearable, "rig", _rig);
             Set(wearable, "wornVisual", wornVisual);
+            Set(wearable, "place", (int)place);
+            Set(wearable, "attachToWearer", attachToWearer);
             return wearable;
         }
 
-        /// <summary>Lo que se ve al ponerse los guantes: un puño en la muñeca.</summary>
-        private static GameObject GloveCuff(Transform content)
+        /// <summary>Gafas: se ponen acercándolas a la cara.</summary>
+        private static WearableItem Goggles(Transform content, ToolItem item) =>
+            Wearable(item, Unseen(content, "Gafas puestas"), WearPlace.Face);
+
+        /// <summary>Guantes: las manos toman su material y siguen moviendo los dedos. Se retiran al terminar la tarea.</summary>
+        private static WearableItem Gloves(Transform content, ToolItem item)
         {
-            Transform node = Node(content, "Guantes puestos", Vector3.zero);
-            Shape(node, "Puño", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.075f, 0.03f, 0.075f), Color("Guante", "#4A4742"), new Vector3(90f, 0f, 0f));
-            return node.gameObject;
+            GlovedHands gloved = Node(content, "Guantes puestos", Vector3.zero).gameObject.AddComponent<GlovedHands>();
+            Set(gloved, "hands", new[] { _left, _right });
+            Set(gloved, "glove", Color("Guante", "#4A4742"));
+            return Wearable(item, gloved.gameObject, WearPlace.OtherHand, false);
         }
 
         /// <summary>Prenda que la persona no alcanza a verse puesta.</summary>

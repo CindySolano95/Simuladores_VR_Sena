@@ -16,10 +16,11 @@ MonoBehaviour:
   moment: Refinamiento y cierre
   place: Mesa de trabajo
   placeDetail: cierre
-  instruction: "La reparaci\xF3n ha terminado. Asegura la integridad de los equipos,
-    deja la estaci\xF3n lista para el siguiente servicio y completa la orden de trabajo.\n\nPuedes
-    hacerlo en el orden que quieras. El orden y la limpieza son la firma de un buen
-    t\xE9cnico.\n\n<b>Meta: 60 segundos</b>"
+  instruction: "El trabajo termin\xF3. Deja todo limpio y en su lugar, en el orden
+    que quieras.\n\n1. Lleva los pernos usados a la caja de desechos.\n2. Limpia
+    el micr\xF3metro y el esc\xE1ner con el pa\xF1o, y gu\xE1rdalos.\n3. Guarda el
+    manual y revisa que no quede nada sobre el motor.\n4. Completa la orden de trabajo.\n\n<b>Meta:
+    60 segundos</b>"
   goalSeconds: 60
   steps:
   - Desecha los pernos usados

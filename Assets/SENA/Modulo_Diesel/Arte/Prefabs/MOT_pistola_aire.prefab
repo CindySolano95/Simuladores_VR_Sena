@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &834764929798406217
+--- !u!1 &310976525804321193
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7528724992232064888}
-  - component: {fileID: 8347540768795082464}
-  - component: {fileID: 1399763037817377475}
+  - component: {fileID: 3182599051138877548}
+  - component: {fileID: 1373097710832159406}
+  - component: {fileID: 3042825049234868161}
   m_Layer: 0
   m_Name: Caja
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7528724992232064888
+--- !u!4 &3182599051138877548
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 834764929798406217}
+  m_GameObject: {fileID: 310976525804321193}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.1, z: -0.015}
@@ -33,21 +33,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2457884735161483779}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &8347540768795082464
+--- !u!33 &1373097710832159406
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 834764929798406217}
+  m_GameObject: {fileID: 310976525804321193}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &1399763037817377475
+--- !u!23 &3042825049234868161
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 834764929798406217}
+  m_GameObject: {fileID: 310976525804321193}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -180,7 +180,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5193607810148066505
+--- !u!1 &4700530347564471188
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -188,9 +188,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4268811957495540288}
-  - component: {fileID: 6953619164274237628}
-  - component: {fileID: 7560666224133857960}
+  - component: {fileID: 8870852892188122199}
+  - component: {fileID: 4117024143941973414}
+  - component: {fileID: 8696400028736063142}
   m_Layer: 0
   m_Name: Caja
   m_TagString: Untagged
@@ -198,13 +198,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4268811957495540288
+--- !u!4 &8870852892188122199
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5193607810148066505}
+  m_GameObject: {fileID: 4700530347564471188}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.13, z: -0.01}
@@ -213,21 +213,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2457884735161483779}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6953619164274237628
+--- !u!33 &4117024143941973414
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5193607810148066505}
+  m_GameObject: {fileID: 4700530347564471188}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!23 &7560666224133857960
+--- !u!23 &8696400028736063142
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5193607810148066505}
+  m_GameObject: {fileID: 4700530347564471188}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 1
@@ -452,9 +452,9 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 311234781414233049}
-  - {fileID: 4268811957495540288}
+  - {fileID: 8870852892188122199}
   - {fileID: 4243408161966239109}
-  - {fileID: 7528724992232064888}
+  - {fileID: 3182599051138877548}
   - {fileID: 5048946369646711431}
   - {fileID: 949757832069513983}
   m_Father: {fileID: 0}

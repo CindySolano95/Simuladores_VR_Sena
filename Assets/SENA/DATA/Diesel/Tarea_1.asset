@@ -16,10 +16,11 @@ MonoBehaviour:
   moment: Alistamiento
   place: Taller
   placeDetail: alistar
-  instruction: "Te damos la bienvenida al taller. Primero asegura tu integridad y
-    prepara el carro de herramientas.\n\nPonte la protecci\xF3n personal acerc\xE1ndola
-    a la otra mano. Luego lleva al carro los equipos de medici\xF3n y desarmado.
-    Verifica que est\xE9n en buenas condiciones y que el \xE1rea de trabajo sea segura.\n\n<b>Meta:
+  instruction: "Te damos la bienvenida al taller. Antes de tocar el motor, prot\xE9gete
+    y alista tus herramientas.\n\n1. Ponte cada prenda acerc\xE1ndola a tu otra mano.
+    Las gafas, ll\xE9valas a tu cara.\n2. Deja el reloj y el anillo en la bandeja:
+    se pueden enganchar.\n3. Aleja el limpiador de frenos de las chispas: es inflamable.\n4.
+    Lleva al carro lo que sirve para medir y desarmar, y ci\xE9rralo.\n\n<b>Meta:
     60 segundos</b>"
   goalSeconds: 60
   steps:

@@ -82,7 +82,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(task, "points", points);
             Set(task, "zonesRoot", zones.gameObject);
             Set(task, "zones", workZones);
-            Set(task, "protection", new[] { Wearable(glasses, Unseen(content, "Gafas puestas")), Wearable(gloves, GloveCuff(content)) });
+            Set(task, "protection", new[] { Goggles(content, glasses), Gloves(content, gloves) });
             Set(task, "cap", cap);
             Set(task, "capRest", Node(content, "Lugar del tapon", OnSide(0.68f, -0.33f)));
             Set(task, "gauge", gauge);

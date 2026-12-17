@@ -20,7 +20,7 @@ namespace Sena.Interaction
         [SerializeField] private float comfortableEyes = 1.4f;
         [Tooltip("Segundos que se sostienen los botones A y X para calibrar.")]
         [SerializeField] private float calibrationHold = 3f;
-        [Tooltip("Por debajo de esta altura de ojos, el piso que reporta el visor no es creíble ni para alguien sentado.")]
+        [Tooltip("Por debajo de esta altura de ojos se sube a la persona hasta la altura cómoda: el piso del visor no es creíble o, en estaciones de pie, la persona está sentada.")]
         [SerializeField] private float lowestCredibleEyes = 1f;
         [Tooltip("Cuánto debe subir la altura reportada para retirar el ajuste; evita saltos por movimientos normales.")]
         [SerializeField] private float recoveryRise = 0.15f;
@@ -38,6 +38,7 @@ namespace Sena.Interaction
         public override event Action Calibrated;
 
         public override float EyeHeight => ReportedEyes + _lift;
+        public Transform Head => player.headCamera.transform;
 
         private static bool IsCalibrated => VisitSession.HeightOffset.HasValue;
 
