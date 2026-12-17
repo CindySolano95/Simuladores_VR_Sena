@@ -16,11 +16,17 @@ namespace Sena.Modulo.Diesel.Editor
 
         private const string Wrenches = "assets 3d/Combination wrench set/Combination Wrench.fbx";
         private const string Lift = "WorkShop/interior parts/truck/truck.FBX";
-        private const string Engine = "WorkShop/interior parts/engine/engine.FBX";
+        private const string Engine = "Motor diesel/motor diesel.fbx";
+        // Medidas en el archivo del motor: su lado más largo y el de cada pieza que se usa suelta.
+        private const float EngineLongest = 0.615f, CoverLongest = 0.404f, BoltLongest = 0.016f, GasketLongest = 0.398f;
+        // El motor mide 0,8 m de largo; sus piezas sueltas conservan la misma escala.
+        private const float EngineScale = 0.8f / EngineLongest;
+        // El múltiple de escape (+X del archivo) queda hacia la persona y el riel de inyección, arriba.
+        private static readonly Vector3 EngineFront = Vector3.right;
 
         private static readonly Dictionary<string, ArtPiece[]> Table = new Dictionary<string, ArtPiece[]>
         {
-            ["motor_diesel"] = One(new ArtPiece(Engine, 0.8f) { Front = Vector3.left, Parts = new[] { "Cylinder437" } }),
+            ["motor_diesel"] = One(new ArtPiece(Engine, EngineLongest * EngineScale) { Front = EngineFront }),
             ["carro_herramientas"] = One(new ArtPiece("assets 3d/Tool car/Tool cart.fbx", 0.9f) { Front = Vector3.back }),
             ["escaner_obd2"] = One(new ArtPiece(Scanner, 0.22f) { Front = Vector3.up, Top = Vector3.forward, Parts = new[] { "Escáner_de_diagnóstico_OBD" } }),
 
@@ -56,7 +62,10 @@ namespace Sena.Modulo.Diesel.Editor
             ["llave_mm"] = One(new ArtPiece(Wrenches, 0.2f) { Front = Vector3.left, Parts = new[] { "defaultMaterial.002" } }),
             ["llave_pulgadas"] = One(new ArtPiece(Wrenches, 0.2f) { Front = Vector3.left, Parts = new[] { "defaultMaterial.005" } }),
             ["pano_taller"] = One(new ArtPiece("assets 3d/pañol/paño.fbx", 0.2f) { Parts = new[] { "azul" } }),
-            ["junta_tapa"] = One(new ArtPiece(Engine, 0.52f) { Parts = new[] { "Plane002" } }),
+            ["junta_tapa"] = One(new ArtPiece(Engine, GasketLongest * EngineScale) { Front = EngineFront, Parts = new[] { "Empaque_de_la_tapa_de_válvulas_" } }),
+            // La tapa sale con su tapón de llenado de aceite.
+            ["tapa_valvulas"] = One(new ArtPiece(Engine, CoverLongest * EngineScale) { Front = EngineFront, Parts = new[] { "Tapa_de_válvulas_independiente", "tapa" } }),
+            ["perno_tapa"] = One(new ArtPiece(Engine, BoltLongest * EngineScale) { Parts = new[] { "perno" } }),
             ["bandeja_piezas"] = One(new ArtPiece("assets 3d/Bolt tray/Bolt tray.fbx", 0.6f)),
 
             ["sonda_emisiones"] = One(new ArtPiece("assets 3d/analizador de gases/analisador de gases.fbx", 0.22f)

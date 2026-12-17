@@ -82,6 +82,7 @@ namespace Sena.Modulo.Diesel
         protected override void OnBegin()
         {
             cover.SetGrabbable(false);
+            LetWrenchesReachBolts(true);
             wrench.Grabbed += OnWrenchGrabbed;
             wrongContact.Gate = RejectWrench;
             dirt.Cleaned += OnCleaned;
@@ -104,6 +105,7 @@ namespace Sena.Modulo.Diesel
 
         protected override void OnEnd(bool timeUp)
         {
+            LetWrenchesReachBolts(false);
             wrench.Grabbed -= OnWrenchGrabbed;
             wrongContact.Gate = null;
             dirt.Cleaned -= OnCleaned;
@@ -124,6 +126,19 @@ namespace Sena.Modulo.Diesel
         }
 
         public override void ShowHint(string eventId) => hints.Show(eventId);
+
+        /// <summary>
+        /// Las cabezas de los pernos quedan por debajo del punto más alto de la tapa, dentro de su colisionador:
+        /// mientras dura la tarea las llaves lo atraviesan para que el dado asiente sobre el perno.
+        /// </summary>
+        private void LetWrenchesReachBolts(bool reach)
+        {
+            Collider[] coverColliders = cover.GetComponentsInChildren<Collider>(true);
+            foreach (ToolItem tool in new[] { wrench, wrongWrench })
+                foreach (Collider own in tool.GetComponentsInChildren<Collider>(true))
+                    foreach (Collider blocker in coverColliders)
+                        Physics.IgnoreCollision(own, blocker, reach);
+        }
 
         private void Advance()
         {

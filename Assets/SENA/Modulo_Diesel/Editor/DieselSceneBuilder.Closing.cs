@@ -88,8 +88,7 @@ namespace Sena.Modulo.Diesel.Editor
         {
             ArtModel bench = Furniture(content, "banco_bajo", new Vector3(0f, 0f, 0.82f));
             ArtModel engine = Furniture(content, "motor_diesel", PlaceOf(content, bench.Anchor("SLOT_MOTOR")));
-            Fixed(content, "tapa_valvulas", PlaceOf(content, engine.Anchor("SLOT_TAPA_VALVULAS")));
-            foreach (Transform anchor in Anchors(engine, "SLOT_PERNO_", 8)) Fixed(content, "perno_tapa", PlaceOf(content, anchor) + Vector3.down * 0.03f);
+            CloseCover(content, engine);
             return Tool(content, "llave_mm", "Llave 13 mm", PlaceOf(content, engine.Anchor("SLOT_OLVIDO")), 90f);
         }
 

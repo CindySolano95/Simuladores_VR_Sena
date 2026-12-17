@@ -38,7 +38,8 @@ namespace Sena.Modulo.Diesel
 
         [Header("Señales")]
         [SerializeField] private EmissionsMonitor monitor;
-        [SerializeField] private ParticleSystem denseSmoke;
+        [Tooltip("Humo del escape: se pone negro con la interferencia de hollín y se aclara al despejarse.")]
+        [SerializeField] private ExhaustSmoke exhaustSmoke;
         [SerializeField] private AudioSource smokePuff;
 
         private TimedCaptureSession _session;
@@ -56,6 +57,8 @@ namespace Sena.Modulo.Diesel
             monitor.ShowCause(null);
             monitor.ShowProgress(0, 0f, (float)parameters.emissions.capture.durationSeconds);
             monitor.ShowMessage("Introduce la sonda en el escape");
+            // Solo se actualiza cada cuadro mientras hay una medición en curso.
+            enabled = _session != null;
         }
 
         protected override void OnBegin()
@@ -63,6 +66,7 @@ namespace Sena.Modulo.Diesel
             _session = new TimedCaptureSession(parameters.emissions.capture, Plan(SeededRandom.NewSeed()));
             _session.Raised += OnCaptureEvent;
             probe.Grabbed += OnProbeGrabbed;
+            enabled = true;
         }
 
         protected override void OnEnd(bool timeUp)
@@ -71,6 +75,7 @@ namespace Sena.Modulo.Diesel
             _session = null;
             probe.Grabbed -= OnProbeGrabbed;
             ShowInterference(null);
+            enabled = false;
         }
 
         public override void ShowHint(string eventId) => hints.Show(eventId);
@@ -90,7 +95,6 @@ namespace Sena.Modulo.Diesel
 
         private void Update()
         {
-            if (_session == null) return;
             if (!IsRunning)
             {
                 _session.Pause();
@@ -136,6 +140,8 @@ namespace Sena.Modulo.Diesel
                     ShowInterference(item.InterferenceId);
                     break;
                 case CaptureEventKind.InterferenceReleased:
+                    // Soltar a tiempo es la reacción correcta: el humo empieza a aclararse mientras se espera.
+                    exhaustSmoke.Clear();
                     Context.Complete(RespondToInterference);
                     break;
                 case CaptureEventKind.InterferenceCleared:
@@ -167,10 +173,10 @@ namespace Sena.Modulo.Diesel
             monitor.ShowCause(id);
             if (id == SmokeVariant)
             {
-                denseSmoke.Play();
+                exhaustSmoke.Thicken();
                 smokePuff.Play();
             }
-            else denseSmoke.Stop();
+            else exhaustSmoke.Clear();
         }
 
         /// <summary>El motor encendido se siente en la mano de la sonda; una interferencia, con más fuerza.</summary>

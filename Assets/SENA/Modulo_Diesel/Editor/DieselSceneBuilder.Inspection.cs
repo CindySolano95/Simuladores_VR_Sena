@@ -20,6 +20,7 @@ namespace Sena.Modulo.Diesel.Editor
             TechnicalInspectionTask task = Setup<TechnicalInspectionTask>(station, 2, out Transform content, 0.5f, new Vector3(0f, 1.72f, 1f));
             ArtModel bench = Furniture(content, "banco_pruebas", new Vector3(0f, 0f, 0.95f));
             ArtModel engine = Furniture(content, "motor_diesel", PlaceOf(content, bench.Anchor("SLOT_MOTOR")));
+            CloseCover(content, engine);
             // Los materiales esperan sobre el carro que se preparó en la estación anterior.
             ArtModel cart = Furniture(content, "carro_herramientas", new Vector3(0.82f, 0f, 0f), 90f);
             float cartTop = PlaceOf(content, cart.Anchor("ANC_ZONA_CARGA")).y;
@@ -37,11 +38,9 @@ namespace Sena.Modulo.Diesel.Editor
                 Area(zones, engine.Anchor("ANC_ZONA_ESCAPE"), "Escape", "¡Alto! El escape está caliente y puede quemarte. Elige otra zona."),
                 Area(zones, railAnchor, "Riel de inyección", string.Empty)
             };
-            // Funda del riel: se ilumina al elegir la zona correcta.
-            GameObject rail = Shape(content, "Funda del riel", PrimitiveType.Cylinder, PlaceOf(content, railAnchor) + Vector3.forward * 0.03f,
-                new Vector3(0.037f, 0.25f, 0.037f), Color("Riel", "#B9BEC2"), new Vector3(0f, 0f, 90f));
+            // El riel de inyección del motor se ilumina al elegir la zona correcta.
             Set(workZones[2], "safe", true);
-            Set(workZones[2], "highlight", Glow(rail));
+            Set(workZones[2], "highlight", Glow(PartOfModel(engine, "injeccion")));
 
             // Materiales, en el borde cercano del carro.
             Vector3 OnSide(float x, float z) => new Vector3(x, cartTop, z);

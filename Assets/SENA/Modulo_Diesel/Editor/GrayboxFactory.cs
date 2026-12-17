@@ -15,7 +15,6 @@ namespace Sena.Modulo.Diesel.Editor
     {
         private static readonly Dictionary<string, Action<Transform>> Recipes = new Dictionary<string, Action<Transform>>
         {
-            ["motor_diesel"] = Engine,
             ["manual_servicio"] = root =>
             {
                 Box(root, 0f, 0.015f, 0f, 0.21f, 0.03f, 0.28f, Blue);
@@ -54,24 +53,11 @@ namespace Sena.Modulo.Diesel.Editor
                 Rod(root, 0f, 0.13f, 0.085f, 0.012f, 0.07f, Metal);
                 Box(root, 0f, 0.1f, -0.015f, 0.01f, 0.035f, 0.01f, Dark);
             },
-            ["tapa_valvulas"] = root =>
-            {
-                Box(root, 0f, 0.006f, 0f, 0.5f, 0.012f, 0.2f, Dark);
-                Box(root, 0f, 0.036f, 0f, 0.48f, 0.05f, 0.18f, Blue);
-                for (int i = -2; i <= 2; i++) Box(root, i * 0.065f, 0.063f, 0f, 0.012f, 0.006f, 0.07f, Dark);
-                Cyl(root, -0.19f, 0.068f, 0f, 0.05f, 0.02f, Dark);
-            },
             // La junta entregada no trae la marca de desgaste.
             ["junta_tapa"] = root =>
             {
                 Transform mark = Node(root, "PZ_marca_desgaste", new Vector3(-0.17f, 0.002f, 0.075f));
                 Shape(mark, "Desgaste", PrimitiveType.Cube, Vector3.zero, new Vector3(0.07f, 0.004f, 0.022f), Color(Red));
-            },
-            ["perno_tapa"] = root =>
-            {
-                Cyl(root, 0f, 0.0125f, 0f, 0.01f, 0.025f, Metal);
-                Cyl(root, 0f, 0.029f, 0f, 0.018f, 0.01f, Metal);
-                Box(root, 0f, 0.0345f, 0f, 0.012f, 0.001f, 0.003f, Dark);
             },
             // La bandeja entregada no trae tapa. Gira sobre el borde posterior.
             ["bandeja_piezas"] = root =>
@@ -138,34 +124,15 @@ namespace Sena.Modulo.Diesel.Editor
             Transform root = Node(null, Path.GetFileNameWithoutExtension(spec.file), Vector3.zero);
             Vector3 size = spec.placeholderSize;
             foreach (ArtPiece piece in delivered ?? Array.Empty<ArtPiece>()) ArtAdapter.Place(root, piece);
-            bool hasRecipe = Recipes.TryGetValue(DieselArtContract.IdOf(spec), out Action<Transform> recipe);
+            string id = DieselArtContract.IdOf(spec);
+            if (delivered != null && ArtFittings.TryGet(id, out Action<Transform> fit)) fit(root);
+            bool hasRecipe = Recipes.TryGetValue(id, out Action<Transform> recipe);
             if (hasRecipe) recipe(root);
             else if (delivered == null) Box(root, 0f, size.y / 2f, 0f, size.x, size.y, size.z, Metal);
             if (hasRecipe || delivered == null) Node(root, ModelKit.PlaceholderMarker, Vector3.zero);
             foreach (AnchorSpec anchor in spec.anchors)
                 if (root.Find(anchor.name) == null) Node(root, anchor.name, anchor.position, anchor.euler);
             return root.gameObject;
-        }
-
-        /// <summary>Lo que el bloque entregado no trae: poleas con correa, múltiple de escape y riel de inyección.</summary>
-        private static void Engine(Transform root)
-        {
-            // Poleas y correa, a la izquierda de la persona.
-            foreach ((float y, float size) in new[] { (0.16f, 0.18f), (0.38f, 0.13f) })
-            {
-                Transform pulley = Node(root, $"PZ_polea_{(y < 0.3f ? "01" : "02")}", new Vector3(0.3f, y, 0.3f), Along);
-                Shape(pulley, "Disco", PrimitiveType.Cylinder, Vector3.zero, new Vector3(size, 0.02f, size), Color(Metal));
-                Shape(pulley, "Radio", PrimitiveType.Cube, new Vector3(0f, 0.021f, 0f), new Vector3(size * 0.9f, 0.004f, 0.02f), Color(Dark));
-                Rod(root, 0.3f, y, 0.22f, 0.03f, 0.16f, Dark);
-            }
-            foreach (float x in new[] { 0.236f, 0.364f }) Box(root, x, 0.27f, 0.3f, 0.012f, 0.22f, 0.02f, Dark);
-            // Múltiple de escape, a la derecha.
-            Rod(root, -0.3f, 0.36f, 0.28f, 0.08f, 0.12f, Rust);
-            Cyl(root, -0.3f, 0.22f, 0.3f, 0.06f, 0.28f, Rust);
-            // Riel de inyección, al frente, con mangueras y válvula de prueba.
-            Cyl(root, 0f, 0.5f, 0.24f, 0.035f, 0.5f, Metal, new Vector3(0f, 0f, 90f));
-            foreach (float x in new[] { -0.2f, 0f, 0.2f }) Cyl(root, x, 0.54f, 0.19f, 0.018f, 0.12f, Dark, new Vector3(-50f, 0f, 0f));
-            Rod(root, 0f, 0.5f, 0.275f, 0.016f, 0.04f, Metal);
         }
 
         private static void Box(Transform root, float x, float y, float z, float width, float height, float depth, string color, Vector3 euler = default) =>

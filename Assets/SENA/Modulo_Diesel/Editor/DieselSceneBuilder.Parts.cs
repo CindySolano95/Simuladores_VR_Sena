@@ -56,6 +56,17 @@ namespace Sena.Modulo.Diesel.Editor
 
         private static Vector3 PlaceOf(Transform content, Transform anchor) => content.InverseTransformPoint(anchor.position);
 
+        /// <summary>Tapa de válvulas y sus ocho pernos puestos: el motor completo, como llega al taller.</summary>
+        private static void CloseCover(Transform content, ArtModel engine)
+        {
+            Fixed(content, "tapa_valvulas", PlaceOf(content, engine.Anchor("SLOT_TAPA_VALVULAS")));
+            foreach (Transform anchor in Anchors(engine, "SLOT_PERNO_", 8)) Fixed(content, "perno_tapa", PlaceOf(content, anchor) + Vector3.down * 0.03f);
+        }
+
+        /// <summary>Pieza del modelo entregado, buscada por su nombre.</summary>
+        private static GameObject PartOfModel(ArtModel model, string name) =>
+            model.Node.GetComponentsInChildren<Transform>(true).First(t => t.name == name).gameObject;
+
         private static Transform[] Anchors(ArtModel model, string prefix, int count) =>
             Enumerable.Range(1, count).Select(i => model.Anchor($"{prefix}{i:00}")).ToArray();
 

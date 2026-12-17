@@ -22,6 +22,7 @@ namespace Sena.Modulo.Diesel.Editor
             EmissionsTestTask task = Setup<EmissionsTestTask>(station, 4, out Transform content, 0.5f, new Vector3(0f, 1.78f, 1f));
             ArtModel bench = Furniture(content, "banco_bajo", new Vector3(0f, 0f, 0.85f));
             ArtModel engine = Furniture(content, "motor_diesel", PlaceOf(content, bench.Anchor("SLOT_MOTOR")));
+            CloseCover(content, engine);
             foreach (Transform pulley in engine.Node.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("PZ_polea_")))
                 pulley.gameObject.AddComponent<Spin>();
             ArtModel pipe = Exhaust(content, PlaceOf(content, engine.Anchor("ANC_ZONA_ESCAPE")));
@@ -39,7 +40,8 @@ namespace Sena.Modulo.Diesel.Editor
             Cable(content, "Cable de la sonda", monitor.Anchor("ANC_CABLE"), probe, PartOf(probe, "ANC_CABLE"), 0.25f, cartTop * 0.8f);
 
             Transform mouth = pipe.Anchor("ANC_VFX_HUMO");
-            Smoke(mouth, "Humo del motor", new Color(0.75f, 0.75f, 0.75f, 0.18f), 5f, 0.12f, true);
+            // Un solo humo: ExhaustSmoke lo oscurece con el hollín y lo aclara al despejarse.
+            ExhaustSmoke smoke = Smoke(mouth, "Humo del motor", new Color(0.75f, 0.75f, 0.75f, 0.18f), 5f, 0.12f, true).gameObject.AddComponent<ExhaustSmoke>();
             AudioSource engineSound = Sound(mouth, "Motor encendido", "MOT_motor_diesel.wav", 0.5f);
             engineSound.loop = true;
             engineSound.playOnAwake = true;
@@ -50,7 +52,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(task, "exhaust", inside);
             Set(task, "probeGuide", guide);
             Set(task, "monitor", Monitor(monitor.Anchor("ANC_PANTALLA")));
-            Set(task, "denseSmoke", Smoke(mouth, "Humo negro", new Color(0.04f, 0.04f, 0.04f, 0.85f), 22f, 0.22f, false));
+            Set(task, "exhaustSmoke", smoke);
             Set(task, "smokePuff", Sound(mouth, "Golpe de humo", "MOT_golpe_escape.wav", 0.7f));
             SetHints(task, Hint("MOT.T4.E02", probe), Hint("MOT.T4.E03", probe));
             return task;

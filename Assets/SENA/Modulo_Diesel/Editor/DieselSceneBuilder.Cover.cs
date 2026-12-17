@@ -46,8 +46,10 @@ namespace Sena.Modulo.Diesel.Editor
             GameObject[] dirt = Grime(cover.transform, new Vector2(0.44f, 0.16f), 0.066f, 14);
             RubSurface cleaning = Rub(block, "Suciedad", new Vector3(0f, top + 0.02f, seat.z), new Vector3(0.54f, 0.12f, 0.28f), new[] { cloth, airGun }, 1f, dirt);
 
-            HoldTarget[] bolts = Anchors(engine, "SLOT_PERNO_", 8).Select(a => Bolt(block, PlaceOf(block, a), wrench)).ToArray();
-            HoldTarget wrongContact = Contact(Node(block, "Llave de otra medida", new Vector3(0f, top, seat.z)), wrongWrench, new Vector3(0.48f, 0.05f, 0.22f), 0.26f);
+            Vector3[] boltPlaces = Anchors(engine, "SLOT_PERNO_", 8).Select(a => PlaceOf(block, a)).ToArray();
+            float tipRadius = BoltTipRadius(boltPlaces);
+            HoldTarget[] bolts = boltPlaces.Select(p => Bolt(block, p, wrench, tipRadius)).ToArray();
+            HoldTarget wrongContact = WrongWrenchContact(block, boltPlaces, wrongWrench);
 
             ArtModel trayCart = Furniture(content, "carro_herramientas", new Vector3(0.82f, 0f, 0f), 90f);
             Vector3 trayPlace = new Vector3(0.74f, PlaceOf(content, trayCart.Anchor("ANC_ZONA_CARGA")).y, 0f);
@@ -103,7 +105,23 @@ namespace Sena.Modulo.Diesel.Editor
             return block;
         }
 
-        private static HoldTarget Bolt(Transform block, Vector3 position, ToolItem wrench)
+        // La punta de la llave solo cuenta sobre un perno si está más cerca de él que de su vecino.
+        private static float BoltTipRadius(Vector3[] places)
+        {
+            float spacing = places.SelectMany((a, i) => places.Skip(i + 1).Select(b => Vector3.Distance(a, b))).Min();
+            return Mathf.Min(0.06f, spacing * 0.45f);
+        }
+
+        // La llave de otra medida se detecta en cualquiera de los pernos: una caja que los abarca a todos.
+        private static HoldTarget WrongWrenchContact(Transform block, Vector3[] boltPlaces, ToolItem wrongWrench)
+        {
+            var area = new Bounds(boltPlaces[0], Vector3.zero);
+            foreach (Vector3 place in boltPlaces) area.Encapsulate(place);
+            Vector3 size = area.size + Vector3.one * 0.08f;
+            return Contact(Node(block, "Llave de otra medida", area.center), wrongWrench, size, size.magnitude * 0.5f);
+        }
+
+        private static HoldTarget Bolt(Transform block, Vector3 position, ToolItem wrench, float tipRadius)
         {
             CoverParameters settings = DieselData.Parameters.cover;
             Transform node = Node(block, "Perno", position);
@@ -113,7 +131,7 @@ namespace Sena.Modulo.Diesel.Editor
             Panel(canvas, "CM_marcador_numero_base", Vector2.zero, new Vector2(80, 80));
             Label(canvas, "", Vector2.zero, new Vector2(70, 70), 50, TextAlignmentOptions.Center, true, UiAtlas.Theme.attention);
 
-            HoldTarget target = Contact(node, wrench, Vector3.one * 0.08f, 0.06f);
+            HoldTarget target = Contact(node, wrench, Vector3.one * 0.08f, tipRadius);
             Set(target, "seconds", settings.secondsPerBolt);
             Set(target, "requireVertical", true);
             Set(target, "maxTilt", settings.maxTilt);
