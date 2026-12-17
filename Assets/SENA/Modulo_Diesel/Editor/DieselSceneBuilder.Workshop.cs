@@ -45,13 +45,9 @@ namespace Sena.Modulo.Diesel.Editor
 
         private static void BuildSurroundings()
         {
+            // Sin luces propias: una luz añadida se sumaría a la iluminación calculada por el modelado y la lavaría.
             BoxCollider floor = Node(null, "Piso", Vector3.down * 0.05f).gameObject.AddComponent<BoxCollider>();
             floor.size = new Vector3(8f, 0.1f, 11f);
-            // La iluminación calculada es tenue y los objetos que se mueven no la reciben completa: una luz suave los aclara.
-            Light fill = Node(null, "Luz de relleno", Vector3.up * 3f, new Vector3(50f, 20f, 0f)).gameObject.AddComponent<Light>();
-            fill.type = LightType.Directional;
-            fill.intensity = 0.7f;
-            fill.shadows = LightShadows.None;
         }
 
         /// <summary>

@@ -41,6 +41,8 @@ namespace Sena.Modulo.Diesel.PlayTests
             yield return _d.Rub(_d.Right, cloth, dirt);
             yield return _d.Release(_d.Right);
 
+            // La llave que soltó vuelve sola a su lugar; tomarla mientras cae da una trayectoria distinta cada vez.
+            yield return Until(() => wrench.GetComponent<Rigidbody>().isKinematic, "llave en su lugar");
             yield return _d.Grab(_d.Right, wrench);
             if (Corrected)
             {

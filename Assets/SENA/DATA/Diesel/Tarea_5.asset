@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_5
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Cierre del servicio
+  moment: Refinamiento y cierre
+  place: Mesa de trabajo
+  placeDetail: cierre
+  instruction: "La reparaci\xF3n ha terminado. Asegura la integridad de los equipos,
+    deja la estaci\xF3n lista para el siguiente servicio y completa la orden de trabajo.\n\nPuedes
+    hacerlo en el orden que quieras. El orden y la limpieza son la firma de un buen
+    t\xE9cnico.\n\n<b>Meta: 60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Desecha los pernos usados
+  - "Limpia los equipos de precisi\xF3n"
+  - Guarda cada equipo en su lugar
+  - Revisa que no quede nada en el motor
+  - Completa la orden de trabajo
+  events:
+  - id: MOT.T5.E01
+    label: "Lleva los pernos usados a desechos t\xE9cnicos"
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Lleva los pernos a la caja de desechos t\xE9cnicos."
+  - id: MOT.T5.E02
+    label: "Limpia el micr\xF3metro"
+    step: 1
+    variable: 8
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Pasa el pa\xF1o de microfibra por el micr\xF3metro."
+  - id: MOT.T5.E03
+    label: "Limpia el esc\xE1ner"
+    step: 1
+    variable: 8
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Pasa el pa\xF1o de microfibra por el esc\xE1ner."
+  - id: MOT.T5.E04
+    label: "Guarda el micr\xF3metro en su estuche"
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Lleva el micr\xF3metro a su estuche."
+  - id: MOT.T5.E05
+    label: "Deja el esc\xE1ner en su base de carga"
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Lleva el esc\xE1ner a su base de carga."
+  - id: MOT.T5.E06
+    label: "Guarda el manual en el caj\xF3n"
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Lleva el manual al caj\xF3n del escritorio."
+  - id: MOT.T5.E07
+    label: Retira la herramienta olvidada en el motor
+    step: 3
+    variable: 8
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "Mira sobre el motor: qued\xF3 una herramienta."
+  - id: MOT.T5.E08
+    label: Completa la orden de trabajo
+    step: 4
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Elige una opci\xF3n en cada campo de la orden de trabajo."

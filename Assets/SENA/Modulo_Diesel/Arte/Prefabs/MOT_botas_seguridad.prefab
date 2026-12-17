@@ -32,7 +32,7 @@ Transform:
   - {fileID: 868945610730512171}
   m_Father: {fileID: 8758021451253900679}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1247957937890888266
+--- !u!1 &2797880964518489172
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -40,9 +40,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2153481043516755105}
-  - component: {fileID: 7606124027006118177}
-  - component: {fileID: 7148744963892434664}
+  - component: {fileID: 4136630199058868355}
+  - component: {fileID: 5247735842780882864}
+  - component: {fileID: 8899373676654299254}
   m_Layer: 0
   m_Name: Malla
   m_TagString: Untagged
@@ -50,36 +50,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2153481043516755105
+--- !u!4 &4136630199058868355
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1247957937890888266}
+  m_GameObject: {fileID: 2797880964518489172}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4380287924968860776}
+  m_Father: {fileID: 6999080731300990332}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7606124027006118177
+--- !u!33 &5247735842780882864
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1247957937890888266}
+  m_GameObject: {fileID: 2797880964518489172}
   m_Mesh: {fileID: -7798212050879206903, guid: 3f31635e529ab794a8ef949111ddf56e, type: 3}
---- !u!23 &7148744963892434664
+--- !u!23 &8899373676654299254
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1247957937890888266}
+  m_GameObject: {fileID: 2797880964518489172}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -152,10 +152,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 286620703101359271}
-  - {fileID: 3508202150896511033}
+  - {fileID: 6374110186841861801}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3366818852287664217
+--- !u!1 &3233829652137792286
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -163,7 +163,39 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4380287924968860776}
+  - component: {fileID: 6374110186841861801}
+  m_Layer: 0
+  m_Name: zapatos de seguridad
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6374110186841861801
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3233829652137792286}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.06876815, y: -0.0033727288, z: -0.000042557716}
+  m_LocalScale: {x: -0.2731271, y: 0.2731271, z: 0.2731271}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6999080731300990332}
+  m_Father: {fileID: 8758021451253900679}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3410860291447864586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6999080731300990332}
   m_Layer: 0
   m_Name: Giro
   m_TagString: Untagged
@@ -171,21 +203,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4380287924968860776
+--- !u!4 &6999080731300990332
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3366818852287664217}
+  m_GameObject: {fileID: 3410860291447864586}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2153481043516755105}
-  m_Father: {fileID: 3508202150896511033}
+  - {fileID: 4136630199058868355}
+  m_Father: {fileID: 6374110186841861801}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3627557960574672706
 GameObject:
@@ -308,36 +340,4 @@ Transform:
   m_Children:
   - {fileID: 569235405743988546}
   m_Father: {fileID: 286620703101359271}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6653449985108626867
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3508202150896511033}
-  m_Layer: 0
-  m_Name: zapatos de seguridad
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3508202150896511033
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6653449985108626867}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.06876815, y: -0.0033727288, z: -0.000042557716}
-  m_LocalScale: {x: -0.2731271, y: 0.2731271, z: 0.2731271}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4380287924968860776}
-  m_Father: {fileID: 8758021451253900679}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

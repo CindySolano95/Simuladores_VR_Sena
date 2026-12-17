@@ -59,7 +59,8 @@ namespace Sena.Modulo.Diesel.Editor
                 BuildPreparation(Node(tasks, "T1 Alistamiento", AtBench)),
                 BuildInspection(Node(tasks, "T2 Inspeccion", AtEngine)),
                 BuildCover(Node(tasks, "T3 Desmonte", AtEngine)),
-                BuildEmissions(Node(tasks, "T4 Emisiones", AtEngine))
+                BuildEmissions(Node(tasks, "T4 Emisiones", AtEngine)),
+                BuildClosing(Node(tasks, "T5 Cierre", AtEngine))
             };
 
             ModuleRunner runner = flow.gameObject.AddComponent<ModuleRunner>();
@@ -75,7 +76,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(runner, "fader", fader);
 
             GroupGenerated(before);
-            AssetDatabase.SaveAssets();
+            DieselArt.SaveOwnAssets();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
         }
 

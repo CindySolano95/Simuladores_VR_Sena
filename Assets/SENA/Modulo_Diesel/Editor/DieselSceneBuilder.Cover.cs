@@ -160,7 +160,7 @@ namespace Sena.Modulo.Diesel.Editor
         }
 
         /// <summary>Manchas de polvo y aceite repartidas siempre igual sobre una superficie.</summary>
-        private static GameObject[] Grime(Transform parent, Vector2 area, float height, int count)
+        private static GameObject[] Grime(Transform parent, Vector2 area, float height, int count, float smallest = 0.03f)
         {
             Transform node = Node(parent, "Manchas", Vector3.zero);
             Material dust = Color("Polvo", "#8A7758C0"), oil = Color("Aceite", "#2A2118D0");
@@ -169,7 +169,7 @@ namespace Sena.Modulo.Diesel.Editor
                 // Una fila a cada lado, con un corrimiento fijo para que no se vean alineadas.
                 float x = ((i / 2 + 0.5f) / (count / 2f) - 0.5f) * area.x;
                 float z = (i % 2 == 0 ? -0.5f : 0.5f) * area.y * (0.6f + 0.35f * Mathf.Abs(Mathf.Sin(i * 2.4f)));
-                float size = 0.03f + 0.025f * Mathf.Abs(Mathf.Sin(i * 1.7f));
+                float size = smallest * (1f + 0.83f * Mathf.Abs(Mathf.Sin(i * 1.7f)));
                 return Shape(node, "Mancha", PrimitiveType.Cylinder, new Vector3(x, height, z), new Vector3(size * 1.4f, 0.001f, size), i % 3 == 0 ? oil : dust, new Vector3(0f, i * 40f, 0f));
             }).ToArray();
         }

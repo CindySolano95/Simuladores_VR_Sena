@@ -105,11 +105,13 @@ namespace Sena.Modulo.Diesel.Editor
         }
 
         /// <summary>Botón suelto que solo se ve con la tarea en curso.</summary>
-        private static void RunningButton(TaskController task, string field, Transform content, string text, Vector3 position, float yaw)
+        private static SafeButton RunningButton(TaskController task, string field, Transform content, string text, Vector3 position, float yaw)
         {
             RectTransform canvas = Canvas(content, "Boton " + text, position, new Vector2(330, 110), new Vector3(0f, yaw, 0f));
-            Set(task, field, Button(canvas, text, Vector2.zero, new Vector2(320, 96), ButtonStyle.Primary, 38));
+            SafeButton button = Button(canvas, text, Vector2.zero, new Vector2(320, 96), ButtonStyle.Primary, 38);
+            Set(task, field, button);
             Set(task, "runningOnly", new[] { canvas.gameObject });
+            return button;
         }
 
         private static HintLight Hint(string eventId, Component target) =>

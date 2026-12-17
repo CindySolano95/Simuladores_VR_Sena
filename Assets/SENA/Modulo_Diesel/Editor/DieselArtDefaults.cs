@@ -13,6 +13,7 @@ namespace Sena.Modulo.Diesel.Editor
         // Hacia dónde apunta el eje Y del anclaje.
         private static readonly Vector3 Up = Vector3.zero;
         private static readonly Vector3 Front = new Vector3(90f, 0f, 0f);
+        private static readonly Vector3 Turned = new Vector3(0f, 180f, 0f);
 
         public static IEnumerable<ModelSpec> All()
         {
@@ -27,7 +28,8 @@ namespace Sena.Modulo.Diesel.Editor
                 At("SLOT_PERNO_01", 0.19f, 0.69f, 0.07f, Up), At("SLOT_PERNO_02", 0.065f, 0.69f, 0.07f, Up),
                 At("SLOT_PERNO_03", -0.065f, 0.69f, 0.07f, Up), At("SLOT_PERNO_04", -0.19f, 0.69f, 0.07f, Up),
                 At("SLOT_PERNO_05", 0.19f, 0.69f, -0.07f, Up), At("SLOT_PERNO_06", 0.065f, 0.69f, -0.07f, Up),
-                At("SLOT_PERNO_07", -0.065f, 0.69f, -0.07f, Up), At("SLOT_PERNO_08", -0.19f, 0.69f, -0.07f, Up));
+                At("SLOT_PERNO_07", -0.065f, 0.69f, -0.07f, Up), At("SLOT_PERNO_08", -0.19f, 0.69f, -0.07f, Up),
+                At("SLOT_OLVIDO", 0.02f, 0.677f, 0f, new Vector3(0f, 90f, 0f)));
             yield return Model("carro_herramientas", 0.89f, 0.9f, 0.6f,
                 At("ANC_ZONA_CARGA", 0f, 0.9f, 0f, Up),
                 At("SLOT_HERR_01", -0.25f, 0.9f, 0.13f, Up), At("SLOT_HERR_02", 0f, 0.9f, 0.13f, Up), At("SLOT_HERR_03", 0.25f, 0.9f, 0.13f, Up),
@@ -80,6 +82,15 @@ namespace Sena.Modulo.Diesel.Editor
             yield return Model("tubo_escape", 0.08f, 0.08f, 0.3f, At("SLOT_SONDA", 0f, 0.04f, 0.22f, Front), At("ANC_VFX_HUMO", 0f, 0.04f, 0.3f, Up));
             yield return Model("monitor_emisiones", 0.68f, 0.45f, 0.06f, At("ANC_PANTALLA", 0f, 0.225f, 0.031f, Front), At("ANC_CABLE", 0f, 0.02f, 0f, -Front));
             yield return Model("soporte_analizador", 0.6f, 1.2f, 0.4f, At("SLOT_MONITOR", 0f, 1.2f, 0.16f, Up));
+
+            // Tarea 5. En los lugares de guardado, el objeto queda derecho para quien está al frente.
+            yield return Model("micrometro", 0.13f, 0.02f, 0.05f);
+            yield return Model("pano_microfibra", 0.15f, 0.01f, 0.15f, At("TIP", 0f, 0f, 0f, Up));
+            yield return Model("estuche_micrometro", 0.22f, 0.12f, 0.18f, At("SLOT_MICROMETRO", 0f, 0.024f, 0.03f, Turned));
+            yield return Model("base_carga_escaner", 0.15f, 0.12f, 0.12f, At("SLOT_ESCANER", 0f, 0.128f, -0.028f, new Vector3(-70f, 180f, 0f)));
+            yield return Model("caja_desechos", 0.42f, 1f, 0.38f, At("ANC_ZONA_DEPOSITO", 0f, 0.5f, 0.02f, Up), At("ANC_ROTULO", 0f, 1.06f, -0.1f, Up));
+            yield return Model("escritorio_cajon", 1.2f, 0.75f, 0.6f, At("PZ_cajon", 0f, 0.6f, 0.3f, Up), At("SLOT_MANUAL", 0f, 0.612f, 0.43f, Turned));
+            yield return Model("tableta", 0.18f, 0.01f, 0.25f, At("ANC_PANTALLA", 0f, 0.007f, 0f, Up));
         }
 
         private static ModelSpec Model(string id, float width, float height, float depth, params AnchorSpec[] anchors) =>

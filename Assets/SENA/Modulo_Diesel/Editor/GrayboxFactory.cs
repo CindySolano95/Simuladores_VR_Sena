@@ -102,6 +102,28 @@ namespace Sena.Modulo.Diesel.Editor
                 Box(root, 0f, 0.03f, 0f, 0.6f, 0.06f, 0.4f, Dark);
                 Cyl(root, 0f, 0.62f, 0f, 0.06f, 1.16f, Metal);
                 Box(root, 0f, 1.19f, 0.08f, 0.3f, 0.02f, 0.2f, Metal);
+            },
+            // Respaldo, apoyo y luz de carga: el escáner queda de pie, recostado hacia atrás.
+            ["base_carga_escaner"] = root =>
+            {
+                Box(root, 0f, 0.01f, 0f, 0.15f, 0.02f, 0.12f, Dark);
+                Box(root, 0f, 0.07f, -0.045f, 0.1f, 0.12f, 0.012f, Dark, new Vector3(-20f, 0f, 0f));
+                Box(root, 0f, 0.028f, 0.048f, 0.12f, 0.02f, 0.01f, Dark);
+                Box(root, 0.055f, 0.021f, 0.052f, 0.012f, 0.003f, 0.008f, Green);
+            },
+            // El cajón sale por el frente: su nodo está en el borde del frente, a la altura del fondo.
+            ["escritorio_cajon"] = root =>
+            {
+                Box(root, 0f, 0.735f, 0f, 1.2f, 0.03f, 0.6f, Light);
+                foreach (float x in new[] { -0.585f, 0.585f }) Box(root, x, 0.36f, 0f, 0.03f, 0.72f, 0.56f, Dark);
+                Box(root, 0f, 0.5f, -0.27f, 1.14f, 0.4f, 0.02f, Dark);
+                foreach (float x in new[] { -0.205f, 0.205f }) Box(root, x, 0.655f, 0f, 0.02f, 0.13f, 0.56f, Dark);
+                Transform drawer = Node(root, "PZ_cajon", new Vector3(0f, 0.6f, 0.3f));
+                Box(drawer, 0f, 0.005f, -0.17f, 0.36f, 0.01f, 0.32f, Metal);
+                Box(drawer, 0f, 0.05f, -0.33f, 0.36f, 0.09f, 0.01f, Metal);
+                foreach (float x in new[] { -0.178f, 0.178f }) Box(drawer, x, 0.045f, -0.17f, 0.008f, 0.08f, 0.32f, Metal);
+                Box(drawer, 0f, 0.055f, -0.005f, 0.39f, 0.12f, 0.015f, Blue);
+                Box(drawer, 0f, 0.06f, 0.012f, 0.12f, 0.014f, 0.02f, Metal);
             }
         };
 

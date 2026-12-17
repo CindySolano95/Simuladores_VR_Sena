@@ -22,7 +22,7 @@ namespace Sena.Modulo.Diesel.Editor
             Transform model = Object.Instantiate(asset, turn).transform;
             model.name = "Malla";
             KeepOnly(model, piece.Parts);
-            Dress(model, piece.Tint);
+            Dress(model);
 
             float scale = piece.Size / Longest(SceneKit.BoundsOf(pivot).size);
             pivot.localScale = new Vector3(piece.Mirror ? -scale : scale, scale * piece.Flatten, scale);
@@ -46,14 +46,12 @@ namespace Sena.Modulo.Diesel.Editor
         }
 
         /// <summary>Los modelos del garaje llevan sus materiales en el prefab, no en el archivo: se toman de ahí.</summary>
-        private static void Dress(Transform model, string tint)
+        private static void Dress(Transform model)
         {
             foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
             {
-                var renderer = filter.GetComponent<MeshRenderer>();
-                if (tint != null)
-                    renderer.sharedMaterials = Enumerable.Repeat(SceneKit.Color("Tinte " + tint.Substring(1), tint), filter.sharedMesh.subMeshCount).ToArray();
-                else if (WorkshopMaterials().TryGetValue(filter.sharedMesh, out Material[] materials)) renderer.sharedMaterials = materials;
+                if (WorkshopMaterials().TryGetValue(filter.sharedMesh, out Material[] materials))
+                    filter.GetComponent<MeshRenderer>().sharedMaterials = materials;
             }
         }
 

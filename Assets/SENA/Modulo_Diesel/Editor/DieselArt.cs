@@ -51,7 +51,14 @@ namespace Sena.Modulo.Diesel.Editor
                 PrefabUtility.SaveAsPrefabAsset(model, path);
                 Object.DestroyImmediate(model);
             }
-            AssetDatabase.SaveAssets();
+            SaveOwnAssets();
+        }
+
+        /// <summary>Guarda solo lo que genera el módulo. Guardar todo el proyecto reescribiría los materiales del modelado.</summary>
+        public static void SaveOwnAssets()
+        {
+            string[] folders = { "Assets/SENA/DATA/Diesel", "Assets/SENA/Modulo_Diesel/Arte", DieselSceneBuilder.OutputFolder };
+            foreach (string guid in AssetDatabase.FindAssets(string.Empty, folders)) AssetDatabase.SaveAssetIfDirty(new GUID(guid));
         }
 
         /// <summary>Lo que falta para entregar: modelos provisionales o sin sus anclajes.</summary>

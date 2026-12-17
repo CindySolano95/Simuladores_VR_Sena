@@ -24,8 +24,6 @@ namespace Sena.Modulo.Diesel.Editor
         public bool Mirror;
         /// <summary>Aplasta la altura: sirve para ropa extendida sobre una mesa.</summary>
         public float Flatten = 1f;
-        /// <summary>Color que reemplaza el material, o vacío para conservarlo.</summary>
-        public string Tint;
 
         public ArtPiece(string file, float size)
         {

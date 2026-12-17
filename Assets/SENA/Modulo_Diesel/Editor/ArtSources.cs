@@ -43,7 +43,7 @@ namespace Sena.Modulo.Diesel.Editor
             ["reloj_pulsera"] = One(new ArtPiece("assets 3d/reloj/DigitalWristwatch.fbx", 0.075f) { Front = Vector3.up, Top = Vector3.left }),
             ["anillo"] = One(new ArtPiece("assets 3d/ring/Gold_Band_Ring_FBX.fbx", 0.024f)),
             ["bandeja_personal"] = One(new ArtPiece("assets 3d/Bandeja para objetos/model.fbx", 0.3f) { Front = Vector3.right }),
-            ["estante_inflamables"] = One(new ArtPiece(Cabinet, 1.8f) { Front = Vector3.right, Tint = "#E0A800" }),
+            ["estante_inflamables"] = One(new ArtPiece(Cabinet, 1.8f) { Front = Vector3.right }),
 
             ["banco_pruebas"] = One(new ArtPiece(Lift, 1f)),
             ["tapon_schrader"] = One(new ArtPiece("assets 3d/Schrader valve/Schrader-ventiel.fbx", 0.024f) { Front = Vector3.up, Top = Vector3.forward, Parts = new[] { "Mesh" } }),
@@ -60,7 +60,13 @@ namespace Sena.Modulo.Diesel.Editor
             ["bandeja_piezas"] = One(new ArtPiece("assets 3d/Bolt tray/Bolt tray.fbx", 0.6f)),
 
             ["sonda_emisiones"] = One(new ArtPiece("assets 3d/analizador de gases/analisador de gases.fbx", 0.22f)
-                { Front = Vector3.up, Top = Vector3.forward, Position = new Vector3(0f, 0f, -0.09f) })
+                { Front = Vector3.up, Top = Vector3.forward, Position = new Vector3(0f, 0f, -0.09f) }),
+
+            ["micrometro"] = One(new ArtPiece("assets 3d/micrometro/micrometro.fbx", 0.13f) { Front = Vector3.up, Top = Vector3.forward }),
+            ["pano_microfibra"] = One(new ArtPiece("assets 3d/pañol/paño.fbx", 0.15f) { Parts = new[] { "verde" } }),
+            ["estuche_micrometro"] = One(new ArtPiece("assets 3d/estuche/case.fbx", 0.22f) { Front = Vector3.right }),
+            ["caja_desechos"] = One(new ArtPiece("assets 3d/Caneca/SciFi Dumpster HP.fbx", 1f)),
+            ["tableta"] = One(new ArtPiece("assets 3d/tableta/tableta.fbx", 0.25f))
         };
 
         public static bool Find(string id, out ArtPiece[] pieces) => Table.TryGetValue(id, out pieces);

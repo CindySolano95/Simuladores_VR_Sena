@@ -45,18 +45,22 @@ namespace Sena.Bienvenida.Editor
             data.finishedText = "Completaste los módulos disponibles.\nMuy pronto habrá más.";
         });
 
-        /// <summary>El módulo disponible va al centro, al frente de la persona.</summary>
+        /// <summary>El primer módulo del recorrido va al centro, al frente de la persona. Orden M4, M5: cuarta fila del cuadrado latino del anexo técnico.</summary>
         public static RouteDefinition Route => Load<RouteDefinition>("Recorrido", route =>
         {
             Add(route, "MON", 1, "Monitoreo Ambiental", "#007832");
             Add(route, "PRO", 2, "Producción Agropecuaria", "#39A900");
+            PortalDefinition engines = Add(route, "MOT", 4, "Motores Diesel", "#00304D");
+            engines.role = "Auxiliar técnico";
+            engines.minutes = 8;
+            engines.scene = "Modulo4_Diesel_Garaje";
+            engines.preview = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/SENA/Modulo_Diesel/Generado/Portal_M4.png");
+            Add(route, "COC", 3, "Cocina", "#FDC300");
             PortalDefinition systems = Add(route, "SIS", 5, "Sistemas Teleinformáticos", "#71277A");
             systems.role = "Auxiliar técnico";
             systems.minutes = 8;
             systems.scene = "Modulo5_Sistemas";
             systems.preview = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/SENA/Modulo_Sistemas/Generado/Portal_M5.png");
-            Add(route, "COC", 3, "Cocina", "#FDC300");
-            Add(route, "MOT", 4, "Motores Diesel", "#00304D");
         });
 
         private static void Add(InductionDefinition data, string title, string instruction, string button, string use, Vector2 highlight) =>

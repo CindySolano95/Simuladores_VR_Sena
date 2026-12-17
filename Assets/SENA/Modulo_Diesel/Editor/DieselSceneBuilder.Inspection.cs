@@ -165,10 +165,7 @@ namespace Sena.Modulo.Diesel.Editor
             model = _art.Model(content, _contract.Find("escaner_obd2"), position + Vector3.up * 0.11f);
             // El lado largo del equipo queda vertical y la pantalla (+Y) mira a la persona.
             model.Node.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.up, toPerson), toPerson);
-            Transform anchor = model.Anchor("ANC_PANTALLA");
-            RectTransform canvas = Canvas(anchor, "Pantalla", Vector3.up * 0.002f, new Vector2(240, 160), default, 0.0004f, false);
-            canvas.rotation = Quaternion.LookRotation(-anchor.up, anchor.forward);
-            Panel(canvas, "M4_pantalla_escaner_obd", Vector2.zero, canvas.sizeDelta);
+            RectTransform canvas = ScannerDisplay(model.Anchor("ANC_PANTALLA"));
             ScannerScreen screen = canvas.gameObject.AddComponent<ScannerScreen>();
             Set(screen, "message", Label(canvas, "", Vector2.zero, new Vector2(200, 130), 40, TextAlignmentOptions.Center, true, UiAtlas.Theme.ink));
             GameObject spinner = Icon(canvas, "CM_spinner_estabilizando", new Vector2(0, -48), 34).gameObject;
@@ -176,6 +173,14 @@ namespace Sena.Modulo.Diesel.Editor
             Set(spinner.AddComponent<Spin>(), "axis", Vector3.back);
             Cable(content, "Cable del escaner", model.Anchor("ANC_CABLE"), connector, PartOf(connector, "ANC_CABLE"), 0.12f, position.y * 0.75f);
             return screen;
+        }
+
+        private static RectTransform ScannerDisplay(Transform anchor)
+        {
+            RectTransform canvas = Canvas(anchor, "Pantalla", Vector3.up * 0.002f, new Vector2(240, 160), default, 0.0004f, false);
+            canvas.rotation = Quaternion.LookRotation(-anchor.up, anchor.forward);
+            Panel(canvas, "M4_pantalla_escaner_obd", Vector2.zero, canvas.sizeDelta);
+            return canvas;
         }
     }
 }
