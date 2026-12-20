@@ -56,7 +56,7 @@ namespace Sena.Modulo.Diesel.Editor
             yield return Model("banco_pruebas", 1f, 0.75f, 0.58f, At("SLOT_MOTOR", 0f, 0.75f, 0f, Up), At("SLOT_PUERTO_OBD2", -0.3f, 0.705f, 0.29f, Up));
             yield return Model("tapon_schrader", 0.012f, 0.015f, 0.012f);
             yield return Model("manometro_combustible", 0.08f, 0.08f, 0.05f);
-            yield return Model("acople_manometro", 0.03f, 0.03f, 0.08f, At("TIP", 0f, 0.015f, 0.08f, Front), At("ANC_EJE_ROSCA", 0f, 0.015f, 0.05f, -Front), At("PZ_rosca_seguridad", 0f, 0.015f, 0.05f, -Front));
+            yield return Model("acople_manometro", 0.07f, 0.07f, 0.17f, At("TIP", 0f, 0.035f, 0.08f, Front), At("ANC_EJE_ROSCA", 0f, 0.035f, -0.075f, -Front), At("PZ_rosca_seguridad", 0f, 0.035f, -0.075f, -Front));
             yield return Model("conector_obd2", 0.045f, 0.02f, 0.06f, At("TIP", 0f, 0.01f, 0.06f, Front), At("ANC_CABLE", 0f, 0.01f, 0f, -Front));
             yield return Model("puerto_obd2", 0.05f, 0.025f, 0.03f, At("SLOT_CONECTOR", 0f, 0.0125f, 0.03f, Front));
             yield return Model("estante_limpieza", 0.43f, 1.8f, 0.49f, At("SLOT_MANOMETRO", 0f, 1.06f, 0.05f, Up));

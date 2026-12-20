@@ -13,6 +13,10 @@ namespace Sena.Modulo.Diesel.PlayTests
     /// <summary>Tareas 3 y 4: trabajo sobre el motor.</summary>
     internal sealed partial class DieselWalkthrough
     {
+        // Una mano sin obstáculos alcanza el control con menos de este retraso.
+        private const float FreeHandGap = 0.01f;
+        private const float FreeHandAngle = 6f;
+
         // ---------- Tarea 3: desmontaje de la tapa de válvulas ----------
 
         private IEnumerator ValveCover()
@@ -28,6 +32,7 @@ namespace Sena.Modulo.Diesel.PlayTests
             int worn = Field<int>(task, "wornSpot");
             HoldTarget[] bolts = Field<HoldTarget[]>(task, "_sequence");
 
+            yield return ReachAll(bolts);
             if (Corrected)
             {
                 // Prueba la llave de pulgadas y luego apoya la correcta sin haber limpiado.
@@ -55,6 +60,7 @@ namespace Sena.Modulo.Diesel.PlayTests
             foreach (HoldTarget bolt in bolts)
             {
                 yield return _d.Hold(_d.Right, wrench, bolt, 0f, () => bolt.IsComplete, 10f);
+                Assert.Less(Vector3.Distance(_d.Right.transform.position, _d.Right.follow.position), FreeHandGap, $"Algo frena la mano que sostiene la llave sobre {bolt.name} {Array.IndexOf(bolts, bolt) + 1}.");
                 yield return Until(() => bolt.IsComplete, $"{bolt.name} suelto", 1f);
                 yield return _d.Lift(_d.Right, wrench, 0.08f);
             }
@@ -75,9 +81,22 @@ namespace Sena.Modulo.Diesel.PlayTests
                 yield return Click(finish);
                 yield return Failed("MOT.T3.E07");
             }
-            yield return _d.Touch(_d.Right, Field<TouchTarget>(task, "lid"));
+            // Con la tapa guardada ya se puede etiquetar: la bandeja se cierra sola.
             yield return Click(Field<SafeButton>(task, "labelButton"));
             yield return Click(finish);
+        }
+
+        /// <summary>La mano trabaja pegada a los pernos: la caja del motor, más grande que lo que se ve, no debe frenarla.</summary>
+        private IEnumerator ReachAll(HoldTarget[] bolts)
+        {
+            Vector3 front = _d.Right.follow.position;
+            for (int i = 0; i < bolts.Length; i++)
+            {
+                yield return _d.Reach(_d.Right, bolts[i].transform.position);
+                yield return Physics(20);
+                AssertFree(_d.Right, $"{bolts[i].name} {i + 1}");
+            }
+            yield return _d.Reach(_d.Right, front);
         }
 
         // ---------- Tarea 4: prueba de emisiones ----------
@@ -94,18 +113,23 @@ namespace Sena.Modulo.Diesel.PlayTests
                 yield return _d.Grab(_d.Right, probe);
                 yield return _d.MoveHeld(_d.Right, probe.Tip, exhaust.position, exhaust.rotation);
 
-                // Primera captura: aparece la interferencia. La persona suelta, o se equivoca y sostiene hasta el final.
-                trigger.Set(true);
-                yield return HoldProbe(probe, exhaust, () => task.State == CaptureState.Interfered, "interferencia");
-                if (Corrected) yield return HoldProbe(probe, exhaust, () => Failures("MOT.T4.E01") == 1, "captura en rojo");
-                trigger.Set(false);
-
+                // Cada captura trae su interferencia. La persona suelta y repite; si se equivoca, sostiene la primera hasta el final.
+                bool mistaken = Corrected;
                 foreach (string capture in new[] { "MOT.T4.E02", "MOT.T4.E03" })
                 {
+                    Assert.IsFalse(Resolved("MOT.T4.E01"), "La respuesta se acredita al atender todas las interferencias.");
+                    trigger.Set(true);
+                    yield return HoldProbe(probe, exhaust, () => task.State == CaptureState.Interfered, $"interferencia de {capture}");
+                    if (mistaken) yield return HoldProbe(probe, exhaust, () => Failures("MOT.T4.E01") == 1, "captura en rojo");
+                    mistaken = false;
+                    trigger.Set(false);
+
                     yield return HoldProbe(probe, exhaust, () => task.State == CaptureState.Ready, "señal estable");
                     trigger.Set(true);
                     yield return HoldProbe(probe, exhaust, () => Resolved(capture), $"captura {capture}");
                     trigger.Set(false);
+                    // Soltar y volver a apretar toma varios cuadros: en el mismo, la tarea no vería que se soltó.
+                    yield return HoldProbe(probe, exhaust, () => !trigger.IsPressed, "gatillo suelto");
                 }
                 yield return HoldProbe(probe, exhaust, () => Resolved(time), "fin de la prueba");
             }

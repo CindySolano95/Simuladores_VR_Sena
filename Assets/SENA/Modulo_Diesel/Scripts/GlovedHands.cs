@@ -1,6 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
-using Autohand;
+using System;
 using UnityEngine;
 
 namespace Sena.Modulo.Diesel
@@ -11,26 +9,20 @@ namespace Sena.Modulo.Diesel
     /// </summary>
     public sealed class GlovedHands : MonoBehaviour
     {
-        [SerializeField] private Hand[] hands;
+        [Tooltip("El material sin guante se guarda aquí: leerlo de la mano falla si otra estación ya le puso el suyo.")]
+        [SerializeField] private HandSkin[] skins = Array.Empty<HandSkin>();
         [SerializeField] private Material glove;
-
-        private readonly List<(Renderer renderer, Material[] bare)> _covered = new List<(Renderer, Material[])>();
 
         private void OnEnable()
         {
-            foreach (Hand hand in hands)
-                foreach (SkinnedMeshRenderer skin in hand.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                {
-                    _covered.Add((skin, skin.sharedMaterials));
-                    skin.sharedMaterials = Enumerable.Repeat(glove, skin.sharedMaterials.Length).ToArray();
-                }
+            foreach (HandSkin skin in skins) skin.renderer.sharedMaterial = glove;
         }
 
         private void OnDisable()
         {
-            foreach ((Renderer renderer, Material[] bare) in _covered)
-                if (renderer != null) renderer.sharedMaterials = bare;
-            _covered.Clear();
+            // Al cerrar la escena, la mano puede haberse destruido antes.
+            foreach (HandSkin skin in skins)
+                if (skin.renderer != null) skin.renderer.sharedMaterial = skin.bare;
         }
     }
 }

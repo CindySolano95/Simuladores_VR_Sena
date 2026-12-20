@@ -25,11 +25,16 @@ namespace Sena.Interaction
         [Tooltip("Cuánto debe subir la altura reportada para retirar el ajuste; evita saltos por movimientos normales.")]
         [SerializeField] private float recoveryRise = 0.15f;
 
+        [Header("Frente")]
+        [Tooltip("Todas las estaciones quedan hacia el mismo lado del cuarto real. Apagado: cada una queda hacia donde la persona esté mirando al llegar.")]
+        [SerializeField] private bool keepRealFront;
+
         private static readonly WaitForSeconds CheckInterval = new WaitForSeconds(0.5f);
         private static readonly WaitForSeconds SettleTime = new WaitForSeconds(1f);
         private readonly List<XRInputSubsystem> _tracking = new List<XRInputSubsystem>();
         private InputAction _menu;
         private Coroutine _check;
+        private Coroutine _arrival;
         private HeldChord _calibration;
         private Transform _spot;
         private float _lift;
@@ -42,6 +47,9 @@ namespace Sena.Interaction
 
         private static bool IsCalibrated => VisitSession.HeightOffset.HasValue;
 
+        /// <summary>Al abrir una escena el visor tarda en decir dónde está la cabeza: mientras tanto queda en el origen.</summary>
+        private bool IsTracked => Mathf.Abs(ReportedEyes) > 0.01f;
+
         private float ReportedEyes => player.headCamera.transform.position.y - player.trackingContainer.position.y;
 
         private void OnEnable()
@@ -52,6 +60,8 @@ namespace Sena.Interaction
             _calibration = new HeldChord(this, calibrationHold, "<XRController>{LeftHand}/primaryButton", "<XRController>{RightHand}/primaryButton");
             _calibration.Started += OnCalibrationStarted;
             _calibration.Completed += Calibrate;
+            SubsystemManager.GetSubsystems(_tracking);
+            foreach (XRInputSubsystem tracking in _tracking) tracking.trackingOriginUpdated += OnRecentered;
         }
 
         private void OnDisable()
@@ -59,7 +69,9 @@ namespace Sena.Interaction
             _menu.performed -= OnMenu;
             _menu.Dispose();
             _calibration.Dispose();
+            foreach (XRInputSubsystem tracking in _tracking) tracking.trackingOriginUpdated -= OnRecentered;
             _check = null;
+            _arrival = null;
         }
 
         /// <summary>Al volver a ponerse el visor, el origen o el piso pueden haber cambiado.</summary>
@@ -82,9 +94,17 @@ namespace Sena.Interaction
         {
             if (_spot == null) return;
             VisitSession.HeightOffset = comfortableEyes - ReportedEyes;
+            VisitSession.RealFront = null;
             MoveTo(_spot);
             Vibrate(0.3f, 0.8f);
             Calibrated?.Invoke();
+        }
+
+        /// <summary>La persona centró la vista con el botón del visor: su frente es el nuevo.</summary>
+        private void OnRecentered(XRInputSubsystem tracking)
+        {
+            VisitSession.RealFront = null;
+            if (keepRealFront && _spot != null) _arrival ??= StartCoroutine(PlaceWhenTracked());
         }
 
         private void OnMenu(InputAction.CallbackContext context) => MenuPressed?.Invoke();
@@ -99,16 +119,37 @@ namespace Sena.Interaction
                 if (canvas.renderMode == RenderMode.WorldSpace) canvas.worldCamera = HandCanvasPointer.UICamera;
         }
 
-        /// <summary>Ubica a la persona mirando al frente de la estación, con su altura real y sin importar hacia dónde incline la cabeza.</summary>
+        /// <summary>Ubica a la persona en la estación, con su altura real y sin importar hacia dónde incline la cabeza.</summary>
         public override void MoveTo(Transform target)
         {
             Transform head = player.headCamera.transform;
             // Sin desplazamiento artificial, el cuerpo físico no debe caer ni ser empujado.
             player.body.isKinematic = true;
             player.SetPosition(target.position, head.rotation);
-            player.AddRotation(Quaternion.Euler(0f, target.eulerAngles.y - HeadYaw(head), 0f));
+            player.AddRotation(Quaternion.Euler(0f, TurnTo(target), 0f));
             _spot = target;
+            if (IsTracked) VisitSession.RealFront = Mathf.DeltaAngle(player.trackingContainer.eulerAngles.y, target.eulerAngles.y);
+            else if (keepRealFront) _arrival ??= StartCoroutine(PlaceWhenTracked());
             AdjustHeight();
+        }
+
+        /// <summary>Giro que deja la estación al frente: el frente real ya conocido o, si no hay, hacia donde mira la persona.</summary>
+        private float TurnTo(Transform target)
+        {
+            float front = keepRealFront && VisitSession.RealFront.HasValue
+                ? player.trackingContainer.eulerAngles.y + VisitSession.RealFront.Value
+                : HeadYaw(player.headCamera.transform);
+            return target.eulerAngles.y - front;
+        }
+
+        private IEnumerator PlaceWhenTracked()
+        {
+            // Un cuadro de espera deja que el visor entregue la postura que corresponde al nuevo origen.
+            do yield return null; while (!IsTracked);
+            _arrival = null;
+            MoveTo(_spot);
+            // Los paneles se ubican con la altura de la persona, que recién ahora se conoce.
+            Calibrated?.Invoke();
         }
 
         private void AdjustHeight()

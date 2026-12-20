@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using Autohand;
 using Sena.Core;
 using Sena.Interaction;
 using Sena.Runtime;
@@ -22,9 +23,15 @@ namespace Sena.Modulo.Diesel
         private const string CheckGasket = "MOT.T3.E05";
         private const string StoreParts = "MOT.T3.E06";
         private const string LabelParts = "MOT.T3.E07";
+        private const float PullOutHeight = 0.08f;
+        private const float PullOutSeconds = 0.4f;
 
         [SerializeField] private DieselParameters parameters;
         [SerializeField] private HintLights hints;
+        [Tooltip("Manos que sostienen la llave mientras se sueltan los pernos.")]
+        [SerializeField] private Hand[] hands = Array.Empty<Hand>();
+        [Tooltip("Motor sobre el que se trabaja: su caja no frena las manos durante la tarea.")]
+        [SerializeField] private Transform engine;
 
         [Header("Llaves y limpieza")]
         [SerializeField] private ToolItem wrench;
@@ -32,12 +39,15 @@ namespace Sena.Modulo.Diesel
         [Tooltip("Contacto de la llave de otra medida con los pernos. Nunca avanza.")]
         [SerializeField] private HoldTarget wrongContact;
         [SerializeField] private RubSurface dirt;
+        [SerializeField] private ToolItem cloth;
         [SerializeField] private ToolItem airGun;
         [SerializeField] private GameObject airJet;
 
         [Header("Pernos")]
         [Tooltip("Por posición: fila del frente de izquierda a derecha y luego la de atrás.")]
         [SerializeField] private HoldTarget[] bolts = Array.Empty<HoldTarget>();
+        [Tooltip("Pieza que gira y sale, en el mismo orden de los pernos.")]
+        [SerializeField] private Transform[] boltHeads = Array.Empty<Transform>();
         [SerializeField] private TextMeshProUGUI[] numbers = Array.Empty<TextMeshProUGUI>();
         [SerializeField] private GameObject[] storedBolts = Array.Empty<GameObject>();
         [Tooltip("Silueta de la llave que marca el perno que sigue y el giro.")]
@@ -51,7 +61,6 @@ namespace Sena.Modulo.Diesel
         [SerializeField, Min(0)] private int wornSpot;
 
         [Header("Cierre")]
-        [SerializeField] private TouchTarget lid;
         [SerializeField] private Transform lidHinge;
         [SerializeField] private GameObject closingRoot;
         [SerializeField] private SafeButton labelButton;
@@ -61,7 +70,6 @@ namespace Sena.Modulo.Diesel
         private HoldTarget[] _sequence = Array.Empty<HoldTarget>();
         private Action[] _pointed = Array.Empty<Action>();
         private bool _coverLifted;
-        private bool _lidClosed;
 
         /// <summary>Perno que sigue en el orden indicado, o nada si ya salieron todos.</summary>
         private HoldTarget Next => Array.Find(_sequence, b => !b.IsComplete);
@@ -82,10 +90,14 @@ namespace Sena.Modulo.Diesel
         protected override void OnBegin()
         {
             cover.SetGrabbable(false);
+            LetHandsReachEngine(true);
             LetWrenchesReachBolts(true);
+            LetHandsReachBolts(true);
             wrench.Grabbed += OnWrenchGrabbed;
             wrongContact.Gate = RejectWrench;
             dirt.Cleaned += OnCleaned;
+            cloth.Released += ClearFromEngine;
+            airGun.Released += ClearFromEngine;
             airGun.Grabbed += OnAirGrabbed;
             airGun.Released += OnAirReleased;
             foreach (HoldTarget bolt in bolts)
@@ -98,17 +110,20 @@ namespace Sena.Modulo.Diesel
             tray.Placed += OnCoverStored;
             _pointed = gasketSpots.Select((_, i) => (Action)(() => OnGasketPointed(i))).ToArray();
             for (int i = 0; i < gasketSpots.Length; i++) gasketSpots[i].Clicked += _pointed[i];
-            lid.Touched += OnLidTouched;
             labelButton.Clicked += OnLabelPressed;
             finishButton.Clicked += OnFinishPressed;
         }
 
         protected override void OnEnd(bool timeUp)
         {
+            LetHandsReachEngine(false);
             LetWrenchesReachBolts(false);
+            LetHandsReachBolts(false);
             wrench.Grabbed -= OnWrenchGrabbed;
             wrongContact.Gate = null;
             dirt.Cleaned -= OnCleaned;
+            cloth.Released -= ClearFromEngine;
+            airGun.Released -= ClearFromEngine;
             airGun.Grabbed -= OnAirGrabbed;
             airGun.Released -= OnAirReleased;
             foreach (HoldTarget bolt in bolts)
@@ -120,25 +135,23 @@ namespace Sena.Modulo.Diesel
             cover.Grabbed -= OnCoverGrabbed;
             tray.Placed -= OnCoverStored;
             for (int i = 0; i < gasketSpots.Length; i++) gasketSpots[i].Clicked -= _pointed[i];
-            lid.Touched -= OnLidTouched;
             labelButton.Clicked -= OnLabelPressed;
             finishButton.Clicked -= OnFinishPressed;
         }
 
         public override void ShowHint(string eventId) => hints.Show(eventId);
 
+        /// <summary>Los dedos que sostienen la llave rozan la caja del motor, y la mano quedaría fuera de su sitio.</summary>
+        private void LetHandsReachEngine(bool reach) => Clearance.Set(hands, new[] { engine }, reach);
+
         /// <summary>
         /// Las cabezas de los pernos quedan por debajo del punto más alto de la tapa, dentro de su colisionador:
         /// mientras dura la tarea las llaves lo atraviesan para que el dado asiente sobre el perno.
         /// </summary>
-        private void LetWrenchesReachBolts(bool reach)
-        {
-            Collider[] coverColliders = cover.GetComponentsInChildren<Collider>(true);
-            foreach (ToolItem tool in new[] { wrench, wrongWrench })
-                foreach (Collider own in tool.GetComponentsInChildren<Collider>(true))
-                    foreach (Collider blocker in coverColliders)
-                        Physics.IgnoreCollision(own, blocker, reach);
-        }
+        private void LetWrenchesReachBolts(bool reach) => Clearance.Set(new Component[] { wrench, wrongWrench }, new[] { cover }, reach);
+
+        /// <summary>La mano baja junto con la llave: si chocara con la tapa, la copa no alcanzaría a encajar.</summary>
+        private void LetHandsReachBolts(bool reach) => Clearance.Set(hands, new[] { cover }, reach);
 
         private void Advance()
         {
@@ -174,6 +187,12 @@ namespace Sena.Modulo.Diesel
             item.GoHome();
         }
 
+        /// <summary>Lo que se usó para limpiar vuelve enseguida a su lugar: encima del motor le estorbaría a la llave.</summary>
+        private void ClearFromEngine(ToolItem item)
+        {
+            if (IsRunning) StartCoroutine(TakeBack(item));
+        }
+
         private void OnAirGrabbed(ToolItem item) => airJet.SetActive(true);
         private void OnAirReleased(ToolItem item) => airJet.SetActive(false);
 
@@ -202,16 +221,29 @@ namespace Sena.Modulo.Diesel
         private void OnLoosened(HoldTarget bolt)
         {
             Advance();
-            bolt.gameObject.SetActive(false);
-            storedBolts[Array.IndexOf(bolts, bolt)].SetActive(true);
+            StartCoroutine(PullOut(Array.IndexOf(bolts, bolt)));
             ShowNext();
             if (Next != null) return;
 
             Context.Complete(Order);
             Context.Complete(KeepVertical);
+            LetHandsReachBolts(false);
             cover.SetGrabbable(true);
             tray.IsOpen = true;
             Context.Notify("Retira la tapa con cuidado y llévala a la bandeja de piezas.");
+        }
+
+        /// <summary>El perno ya suelto se ve salir completo, con su rosca, antes de pasar a la bandeja.</summary>
+        private IEnumerator PullOut(int index)
+        {
+            numbers[index].canvas.gameObject.SetActive(false);
+            for (float t = 0f; t < PullOutSeconds; t += Time.deltaTime)
+            {
+                boltHeads[index].Translate(0f, PullOutHeight * Time.deltaTime / PullOutSeconds, 0f, Space.Self);
+                yield return null;
+            }
+            bolts[index].gameObject.SetActive(false);
+            storedBolts[index].SetActive(true);
         }
 
         private void ShowNext()
@@ -245,21 +277,13 @@ namespace Sena.Modulo.Diesel
             Advance();
             Context.Complete(StoreParts);
             closingRoot.SetActive(true);
-            labelButton.Interactable = false;
-            Context.Notify("Baja la tapa de la bandeja con la mano para que las piezas no se mezclen.");
+            Context.Notify("Pulsa «Etiquetado de piezas»: la bandeja se cierra y queda marcada.");
         }
 
         // ---------- Cierre ----------
 
-        private void OnLidTouched()
-        {
-            if (_lidClosed || !tray.Contains(cover)) return;
-            _lidClosed = true;
-            Advance();
-            StartCoroutine(CloseLid());
-        }
-
-        private IEnumerator CloseLid()
+        /// <summary>La bandeja se cierra y recién entonces aparece su etiqueta.</summary>
+        private IEnumerator CloseAndLabel()
         {
             Quaternion open = lidHinge.localRotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.5f)
@@ -268,21 +292,21 @@ namespace Sena.Modulo.Diesel
                 yield return null;
             }
             lidHinge.localRotation = Quaternion.identity;
-            labelButton.Interactable = true;
+            label.SetActive(true);
         }
 
         private void OnLabelPressed()
         {
             Advance();
             labelButton.Interactable = false;
-            label.SetActive(true);
+            StartCoroutine(CloseAndLabel());
             Context.Complete(LabelParts);
         }
 
         private void OnFinishPressed()
         {
             if (MustCorrect(CheckGasket, "Falta verificar el estado de la junta: señala la marca roja.")) return;
-            if (MustCorrect(LabelParts, "Falta el etiquetado: cierra la bandeja y etiqueta las piezas para no perder la trazabilidad.")) return;
+            if (MustCorrect(LabelParts, "Falta el etiquetado: pulsa «Etiquetado de piezas» para no perder la trazabilidad.")) return;
             Finish();
         }
     }

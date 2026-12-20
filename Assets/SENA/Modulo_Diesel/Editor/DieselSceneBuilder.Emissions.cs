@@ -16,10 +16,13 @@ namespace Sena.Modulo.Diesel.Editor
     {
         private const string ModuleFolder = "Assets/SENA/Modulo_Diesel/";
         private const float ExhaustHeight = 1.1f;
+        /// <summary>El humo se aleja hacia arriba y al lado del monitor: se ve mientras se mide y no tapa la pantalla.</summary>
+        private static readonly Vector3 SmokeDrift = new Vector3(0.5f, 1f, 0.9f);
 
         private static EmissionsTestTask BuildEmissions(Transform station)
         {
-            EmissionsTestTask task = Setup<EmissionsTestTask>(station, 4, out Transform content, 0.5f, new Vector3(0f, 1.78f, 1f));
+            EmissionsTestTask task = Setup<EmissionsTestTask>(station, 4, out Transform content, 0.5f, new Vector3(NoticeOffset, 1.78f, 1f));
+            GlovesOn(content);
             ArtModel bench = Furniture(content, "banco_bajo", new Vector3(0f, 0f, 0.85f));
             ArtModel engine = Furniture(content, "motor_diesel", PlaceOf(content, bench.Anchor("SLOT_MOTOR")));
             CloseCover(content, engine);
@@ -41,7 +44,8 @@ namespace Sena.Modulo.Diesel.Editor
 
             Transform mouth = pipe.Anchor("ANC_VFX_HUMO");
             // Un solo humo: ExhaustSmoke lo oscurece con el hollín y lo aclara al despejarse.
-            ExhaustSmoke smoke = Smoke(mouth, "Humo del motor", new Color(0.75f, 0.75f, 0.75f, 0.18f), 5f, 0.12f, true).gameObject.AddComponent<ExhaustSmoke>();
+            ExhaustSmoke smoke = Smoke(mouth, "Humo del motor", content.TransformDirection(SmokeDrift)).gameObject.AddComponent<ExhaustSmoke>();
+            smoke.ResetToNormal();
             AudioSource engineSound = Sound(mouth, "Motor encendido", "MOT_motor_diesel.wav", 0.5f);
             engineSound.loop = true;
             engineSound.playOnAwake = true;
@@ -109,29 +113,54 @@ namespace Sena.Modulo.Diesel.Editor
         private static InterferenceCause Cause(string id, string text) =>
             new InterferenceCause { id = id, icon = UiAtlas.Sprite("M4_icono_causa_" + id), text = text };
 
-        /// <summary>Humo entregado por el modelado, a la escala y con el color de la estación. El original no cambia.</summary>
-        private static ParticleSystem Smoke(Transform mouth, string name, Color color, float rate, float size, bool always)
+        /// <summary>Humo entregado por el modelado, a la escala de la estación; su color y su cantidad los lleva ExhaustSmoke. El original no cambia.</summary>
+        private static ParticleSystem Smoke(Transform mouth, string name, Vector3 drift)
         {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(ModuleFolder + "vfx/Steam.prefab");
             GameObject instance = Object.Instantiate(source, mouth);
             instance.name = name;
             instance.transform.localPosition = Vector3.zero;
-            instance.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            instance.transform.rotation = Quaternion.LookRotation(drift);
             ParticleSystem smoke = instance.GetComponentInChildren<ParticleSystem>();
+            var view = smoke.GetComponent<ParticleSystemRenderer>();
+            view.sharedMaterial = HeadsetSmoke(view.sharedMaterial);
             ParticleSystem.MainModule main = smoke.main;
-            main.startColor = color;
-            main.startSize = size;
-            main.startLifetime = 1.6f;
-            main.startSpeed = 0.35f;
+            main.startLifetime = 2.2f;
+            main.startSpeed = 0.5f;
             main.gravityModifier = -0.02f;
-            main.maxParticles = 60;
-            main.playOnAwake = always;
-            main.prewarm = always;
-            ParticleSystem.EmissionModule emission = smoke.emission;
-            emission.rateOverTime = rate;
+            main.maxParticles = 100;
+            main.playOnAwake = true;
+            main.prewarm = true;
+            ParticleSystem.NoiseModule noise = smoke.noise;
+            noise.strength = 0.12f;
             ParticleSystem.ShapeModule shape = smoke.shape;
             shape.radius = 0.025f;
             return smoke;
+        }
+
+        /// <summary>
+        /// El material entregado se desvanece con la textura de profundidad, que el visor no calcula: allí el humo saldría invisible.
+        /// Además brilla por sí mismo, y el hollín se vería blanco; y calcular la luz en cada capa de humo es costoso para el visor.
+        /// Se usa una copia sin esas tres cosas; el original no cambia.
+        /// </summary>
+        private static Material HeadsetSmoke(Material original)
+        {
+            const string path = ModuleFolder + "Arte/Humo_escape.mat";
+            var copy = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (copy == null) AssetDatabase.CreateAsset(copy = new Material(original), path);
+            else copy.CopyPropertiesFromMaterial(original);
+            copy.shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            copy.SetFloat("_SoftParticlesEnabled", 0f);
+            copy.SetFloat("_CameraFadingEnabled", 0f);
+            copy.DisableKeyword("_SOFTPARTICLES_ON");
+            copy.DisableKeyword("_FADING_ON");
+            // URP vuelve a encender el brillo al importar si esta marca no dice que es negro.
+            copy.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            copy.SetFloat("_EmissionEnabled", 0f);
+            copy.SetColor("_EmissionColor", UnityEngine.Color.black);
+            copy.DisableKeyword("_EMISSION");
+            EditorUtility.SetDirty(copy);
+            return copy;
         }
 
         /// <summary>Sonido que sale del escape y se atenúa al alejarse.</summary>

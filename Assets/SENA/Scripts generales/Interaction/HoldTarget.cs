@@ -24,6 +24,8 @@ namespace Sena.Interaction
         [SerializeField] private Transform axis;
         [SerializeField] private Transform spinner;
         [SerializeField] private float spinDegreesPerSecond = -540f;
+        [Tooltip("Cuánto sale la pieza por su eje mientras gira. Cero: gira en su sitio.")]
+        [SerializeField, Min(0f)] private float spinnerRise;
         [Tooltip("Cuánto debe bajar la punta sobre el punto, siguiendo el eje, para encajar. Cero: basta con llegar.")]
         [SerializeField, Min(0f)] private float seatDepth;
 
@@ -109,7 +111,11 @@ namespace Sena.Interaction
             }
 
             _held += deltaSeconds;
-            if (spinner != null) spinner.Rotate(0f, spinDegreesPerSecond * deltaSeconds, 0f, Space.Self);
+            if (spinner != null)
+            {
+                spinner.Rotate(0f, spinDegreesPerSecond * deltaSeconds, 0f, Space.Self);
+                spinner.Translate(0f, spinnerRise * deltaSeconds / seconds, 0f, Space.Self);
+            }
             if (_held < seconds) return;
             IsComplete = true;
             Completed?.Invoke(this);

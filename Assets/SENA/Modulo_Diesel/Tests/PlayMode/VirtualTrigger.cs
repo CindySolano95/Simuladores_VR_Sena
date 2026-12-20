@@ -22,6 +22,8 @@ namespace Sena.Modulo.Diesel.PlayTests
             InputSystem.SetDeviceUsage(_device, CommonUsages.RightHand);
         }
 
+        public bool IsPressed => _device.GetChildControl<AxisControl>("trigger").ReadValue() > 0f;
+
         public void Set(bool pressed) =>
             InputSystem.QueueDeltaStateEvent(_device.GetChildControl<AxisControl>("trigger"), pressed ? 1f : 0f);
 

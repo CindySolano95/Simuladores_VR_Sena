@@ -184,6 +184,26 @@ namespace Sena.Core.Tests
         }
 
         [Test]
+        public void InterferenciaDeLaSegundaCaptura_NoSaleAlRepetirLaPrimera()
+        {
+            TimedCaptureSession session = Session(
+                new PlannedInterference("A", 2, 1), new PlannedInterference("B", 3, 1, validBefore: 1));
+            session.Press();
+            session.Tick(2);
+            session.Release();
+            session.Tick(1);
+
+            session.Press();
+            session.Tick(10);
+            Assert.AreEqual(1, session.ValidCount, "La repetición de la primera captura queda limpia.");
+
+            session.Press();
+            session.Tick(3);
+            Assert.AreEqual("B", Last(Kind.InterferenceShown).InterferenceId);
+            Assert.AreEqual(0, session.PendingInterferences);
+        }
+
+        [Test]
         public void InterferenciaAlInicio_ApareceEnElPrimerInstante()
         {
             TimedCaptureSession session = Session(Soot(onset: 0));
@@ -421,6 +441,8 @@ namespace Sena.Core.Tests
                 .SetName("InterferenciaQueNuncaAparece");
             yield return new TestCaseData(new TimedCaptureSettings(), new[] { new PlannedInterference("A", 1, 0) })
                 .SetName("InterferenciaSinDuracionVisible");
+            yield return new TestCaseData(new TimedCaptureSettings(), new[] { new PlannedInterference("A", 1, 1, 2) })
+                .SetName("InterferenciaDespuesDeLaUltimaCaptura");
         }
 
         [TestCaseSource(nameof(InvalidSetups))]

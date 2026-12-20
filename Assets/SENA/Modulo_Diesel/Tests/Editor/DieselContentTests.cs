@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Sena.Core;
 using Sena.EditorTools;
 using Sena.Modulo.Diesel.Editor;
 using UnityEditor;
@@ -34,6 +36,43 @@ namespace Sena.Modulo.Diesel.Tests
         [Test]
         public void ElOrdenDeAflojado_IncluyeLosOchoPernosUnaVez() =>
             CollectionAssert.AreEquivalent(Enumerable.Range(0, 8), Parameters.cover.looseningOrder);
+
+        /// <summary>Anexo técnico, §8: un evento por captura, el mismo número en todas las ejecuciones y solo los del guion.</summary>
+        [Test]
+        public void CadaCaptura_TieneSuInterferencia_YSalenTodasLasDelGuion()
+        {
+            EmissionsParameters emissions = Parameters.emissions;
+            Assert.AreEqual(emissions.capture.requiredValid, emissions.interferences.perRun);
+            CollectionAssert.AreEquivalent(new[] { "humo", "desconexion", "gota" }, emissions.interferences.variants);
+
+            var deck = new AnomalyDeck(emissions.interferences);
+            var seen = new HashSet<string>();
+            AnomalyDraw previous = null;
+            for (int seed = 0; seed < 300; seed++)
+            {
+                AnomalyDraw draw = deck.Draw(seed, previous?.Variants);
+                CollectionAssert.AllItemsAreUnique(draw.Variants);
+                Assert.IsFalse(draw.RepeatsPrevious, "Dos partidas seguidas no presentan lo mismo.");
+                seen.Add(string.Join(">", draw.Variants));
+                previous = draw;
+            }
+            Assert.AreEqual(6, seen.Count, "Salen todas las combinaciones de dos interferencias.");
+        }
+
+        [Test]
+        public void LasUltimasInterferencias_SeRecuerdanEntrePartidas()
+        {
+            IReadOnlyList<string> before = LastInterferences.Load();
+            try
+            {
+                LastInterferences.Save(new[] { "gota", "humo" });
+                CollectionAssert.AreEqual(new[] { "gota", "humo" }, LastInterferences.Load());
+            }
+            finally
+            {
+                LastInterferences.Save(before);
+            }
+        }
 
         [Test]
         public void CadaModeloDelContrato_ExisteConSusAnclajes()

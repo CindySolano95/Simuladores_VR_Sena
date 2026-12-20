@@ -24,6 +24,8 @@ namespace Sena.Modulo.Diesel.PlayTests
     /// <summary>Recorre las tareas de M04 como lo haría una persona.</summary>
     internal sealed partial class DieselWalkthrough
     {
+        private const int FirstGlovedTask = 2;
+
         private readonly DieselDriver _d;
         private readonly ModuleRunner _runner;
         private readonly Plan _plan;
@@ -48,6 +50,8 @@ namespace Sena.Modulo.Diesel.PlayTests
             if (_plan == Plan.Idle) yield break;
             Func<IEnumerator>[] tasks = { Preparation, Inspection, ValveCover, Emissions, Closing };
             yield return RestHands();
+            // Los guantes se ponen en la estación 2 y siguen puestos hasta terminar el servicio.
+            if (index >= FirstGlovedTask) AssertGloved();
             yield return tasks[index]();
             yield return _d.Release(_d.Right);
             yield return _d.Release(_d.Left);
@@ -81,10 +85,14 @@ namespace Sena.Modulo.Diesel.PlayTests
             }
             else yield return _d.Reach(_d.Left, item.transform.position + Vector3.left * 0.05f);
             yield return Until(() => wearable.IsWorn, $"{item.name} puesto");
-            if (item.name.StartsWith("Guantes"))
-                foreach (Hand hand in new[] { _d.Left, _d.Right })
-                    Assert.AreEqual("Guante", hand.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.name, "Con los guantes puestos, la mano se ve enguantada.");
+            if (item.name.StartsWith("Guantes")) AssertGloved();
             yield return RestHands();
+        }
+
+        private void AssertGloved()
+        {
+            foreach (Hand hand in new[] { _d.Left, _d.Right })
+                Assert.AreEqual("Guante", hand.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial.name, "Con los guantes puestos, la mano se ve enguantada.");
         }
 
         private IEnumerator TakeOff(HandAccessory accessory, Hand remover, DropZone tray)
@@ -112,6 +120,7 @@ namespace Sena.Modulo.Diesel.PlayTests
             var tray = Field<DropZone>(task, "personalTray");
             var close = Field<SafeButton>(task, "closeButton");
             ToolItem[] tools = Field<KitEntry[]>(task, "entries").Where(e => e.required).Select(e => e.item).ToArray();
+            ToolItem[] gear = Field<KitEntry[]>(task, "packedProtection").Select(e => e.item).ToArray();
             HandAccessory[] accessories = Field<HandAccessory[]>(task, "accessories");
 
             // Error de secuencia: carga una herramienta antes de protegerse.
@@ -120,9 +129,19 @@ namespace Sena.Modulo.Diesel.PlayTests
             yield return TakeOff(accessories[1], _d.Left, tray);
             foreach (ProtectionEntry entry in Field<ProtectionEntry[]>(task, "protection")) yield return Wear(entry.wearable);
             yield return Store(Field<ToolItem>(task, "cleaner"), Field<DropZone>(task, "flammablesShelf"));
+            yield return Store(gear[0], cart);
+            if (!Corrected) yield return Store(gear[1], cart);
             for (int i = Corrected ? 1 : 0; i < tools.Length - 1; i++) yield return Store(tools[i], cart);
-            // Cierra con un pendiente: el primer cierre avisa; luego lo completa y cierra de nuevo.
-            if (Corrected) yield return Click(close);
+            if (Corrected)
+            {
+                // Cierra con pendientes: el primer cierre avisa; luego los completa y cierra de nuevo.
+                yield return Click(close);
+                string notice = Find<TaskHud>().LastNotice;
+                StringAssert.Contains("guantes", notice, "El aviso debe nombrar la protección que falta.");
+                StringAssert.DoesNotContain("gafas", notice, "Las gafas ya están en el carro.");
+                StringAssert.DoesNotContain(tools[tools.Length - 1].DisplayName.ToLowerInvariant(), notice, "El aviso no revela qué herramienta falta.");
+                yield return Store(gear[1], cart);
+            }
             yield return Store(tools[tools.Length - 1], cart);
             yield return Click(close);
         }
@@ -184,6 +203,8 @@ namespace Sena.Modulo.Diesel.PlayTests
             }
             foreach (ChoiceGroup field in fields) yield return Choose(field, true);
             yield return Click(record);
+            yield return Until(() => Resolved("MOT.T2.E07"), "medición registrada");
+            AssertShowsWhereToStore(gauge, Field<Highlighter>(task, "shelfHighlight"), zones);
 
             if (Corrected)
             {
@@ -193,16 +214,43 @@ namespace Sena.Modulo.Diesel.PlayTests
             yield return _d.Place(_d.Right, gauge, Field<DropZone>(task, "shelf"));
         }
 
+        /// <summary>Al terminar de medir, brillan solo el objeto y su destino, y un aviso nombra los dos.</summary>
+        private static void AssertShowsWhereToStore(ToolItem gauge, Highlighter shelf, WorkZone[] zones)
+        {
+            Assert.IsTrue(IsGlowing(gauge.GetComponent<Highlighter>()), "El manómetro debe brillar: es lo que falta guardar.");
+            Assert.IsTrue(IsGlowing(shelf), "El estante debe brillar: ahí se guarda el manómetro.");
+            Assert.IsFalse(IsGlowing(Field<Highlighter>(zones.First(z => z.IsSafe), "highlight")), "El riel ya no se usa: no debe brillar.");
+            string notice = Find<TaskHud>().LastNotice;
+            StringAssert.Contains("manómetro", notice);
+            StringAssert.Contains("estante de limpieza", notice);
+        }
+
+        private static bool IsGlowing(Highlighter highlight)
+        {
+            GameObject[] copies = Field<GameObject[]>(highlight, "_copies");
+            return copies != null && copies.Any(c => c.activeSelf);
+        }
+
         /// <summary>Acerca la mano de frente, para no cruzar las otras zonas, y la retira.</summary>
         private IEnumerator Approach(WorkZone zone)
         {
             // Las zonas recién aparecidas no cuentan el contacto del primer medio segundo.
             yield return new WaitForSeconds(0.6f);
-            Vector3 target = zone.transform.position;
+            // Se toca la marca que se ve.
+            Vector3 target = zone.transform.TransformPoint(zone.GetComponent<SphereCollider>().center);
             Vector3 front = target + Vector3.back * 0.35f;
             yield return _d.Reach(_d.Right, front);
             yield return _d.Reach(_d.Right, target);
+            yield return Physics(20);
+            AssertFree(_d.Right, zone.name);
             yield return _d.Reach(_d.Right, front);
+        }
+
+        /// <summary>La mano llega a donde está el control y gira con él: ningún colisionador la frena.</summary>
+        private static void AssertFree(Hand hand, string place)
+        {
+            Assert.Less(Vector3.Distance(hand.transform.position, hand.follow.position), FreeHandGap, $"Algo frena la mano en {place}.");
+            Assert.Less(Quaternion.Angle(hand.transform.rotation, hand.follow.rotation), FreeHandAngle, $"Algo impide girar la mano en {place}.");
         }
 
         /// <summary>Gira la rosca en dos tandas, soltando y volviendo a tomar, como con una muñeca real.</summary>
@@ -214,6 +262,7 @@ namespace Sena.Modulo.Diesel.PlayTests
             {
                 yield return _d.Grip(_d.Right, grip);
                 yield return _d.Twist(_d.Right, ring.transform.up, 45f);
+                AssertFree(_d.Right, "la perilla");
                 yield return _d.Release(_d.Right);
                 _d.Right.follow.rotation = rest;
                 yield return Physics(20);

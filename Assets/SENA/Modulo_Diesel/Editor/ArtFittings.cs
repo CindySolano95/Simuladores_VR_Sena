@@ -17,8 +17,10 @@ namespace Sena.Modulo.Diesel.Editor
         // Hacia dónde apunta el eje Y del anclaje.
         private static readonly Vector3 Up = Vector3.zero;
         private static readonly Vector3 Front = new Vector3(90f, 0f, 0f);
-        // Los pernos se ubican por encima de su asiento, como en el contrato.
-        private const float BoltLift = 0.03f;
+        /// <summary>El anclaje de cada perno queda a media altura de su cabeza, donde abraza la llave.</summary>
+        public const float BoltHeadMiddle = 0.007f;
+        // En el motor, la cabeza de los pernos está hundida: la superficie de la tapa queda por encima de su base.
+        private const float CoverAboveBolt = 0.011f;
         private const float InspectionSpread = 0.2f;
 
         private static readonly Dictionary<string, Action<Transform>> Fittings = new Dictionary<string, Action<Transform>>
@@ -42,9 +44,11 @@ namespace Sena.Modulo.Diesel.Editor
             Bounds rail = PartBounds(root, "injeccion");
             Vector3 railFront = new Vector3(rail.center.x, rail.max.y - 0.03f, rail.max.z);
             Anchor(root, "ANC_ZONA_INYECTORES", railFront, Front);
-            Anchor(root, "SLOT_TAPON_SCHRADER", railFront, Front);
-            Anchor(root, "SLOT_ACOPLE", railFront, Front);
-            Anchor(root, "ANC_VFX_GOTEO", railFront + Vector3.down * 0.02f, Up);
+            // La válvula de prueba va sobre el tubo del riel: más abajo, la perilla del manómetro se hunde en la tapa.
+            Vector3 valve = new Vector3(railFront.x, rail.max.y - 0.01f, railFront.z);
+            Anchor(root, "SLOT_TAPON_SCHRADER", valve, Front);
+            Anchor(root, "SLOT_ACOPLE", valve, Front);
+            Anchor(root, "ANC_VFX_GOTEO", valve + Vector3.down * 0.02f, Up);
             float reach = Mathf.Min(InspectionSpread, rail.extents.x * 0.8f);
             for (int i = 0; i < 3; i++)
                 Anchor(root, $"ANC_INSP_{i + 1:00}", new Vector3(rail.center.x + reach * (1 - i), rail.max.y + 0.02f, rail.max.z), Front);
@@ -66,7 +70,7 @@ namespace Sena.Modulo.Diesel.Editor
             IEnumerable<Bounds> Row(bool front) => bolts.Where(b => b.center.z > middle == front).OrderByDescending(b => b.center.x);
             Bounds[] ordered = Row(true).Concat(Row(false)).ToArray();
             for (int i = 0; i < ordered.Length; i++)
-                Anchor(root, $"SLOT_PERNO_{i + 1:00}", new Vector3(ordered[i].center.x, ordered[i].min.y + BoltLift, ordered[i].center.z), Up);
+                Anchor(root, $"SLOT_PERNO_{i + 1:00}", new Vector3(ordered[i].center.x, ordered[i].min.y + CoverAboveBolt + BoltHeadMiddle, ordered[i].center.z), Up);
         }
 
         /// <summary>La polea gira sobre su propio centro: queda dentro de PZ_polea_01, cuyo eje Y es el de giro.</summary>

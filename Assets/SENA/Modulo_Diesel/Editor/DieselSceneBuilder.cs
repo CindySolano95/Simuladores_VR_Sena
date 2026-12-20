@@ -27,7 +27,9 @@ namespace Sena.Modulo.Diesel.Editor
         // Las estaciones son de pie. Con los ojos más abajo (sentado o con el piso mal leído), la mesa y el motor
         // quedan a la altura de la cara y tapan los paneles: la persona sube hasta la altura cómoda.
         private const float SeatedEyesBelow = 1.4f;
-        private static readonly Vector3 HudBesideEngine = new Vector3(-1.05f, 1.53f, 0.9f);
+        // La lista de pasos se ve sin apartar la mirada del motor. Los avisos salen corridos a la derecha para no taparla.
+        private static readonly Vector3 HudBesideEngine = new Vector3(-0.69f, 1.5f, 1.1f);
+        private const float NoticeOffset = 0.2f;
 
         [MenuItem("SENA/Diésel/2. Actualizar módulo en el garaje")]
         private static void BuildFromMenu()
@@ -58,6 +60,8 @@ namespace Sena.Modulo.Diesel.Editor
             AutoHandPlayer player = Object.FindAnyObjectByType<AutoHandPlayer>();
             (_left, _right) = (player.handLeft, player.handRight);
             Set(_rig, "lowestCredibleEyes", SeatedEyesBelow);
+            // La persona despeja un solo lado de su cuarto: todas las estaciones quedan hacia ahí.
+            Set(_rig, "keepRealFront", true);
             // Sin desplazamiento, el cuerpo no cae ni lo empujan.
             Rigidbody body = player.GetComponent<Rigidbody>();
             body.isKinematic = true;
@@ -90,14 +94,14 @@ namespace Sena.Modulo.Diesel.Editor
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
         }
 
-        private static T Setup<T>(Transform station, int number, out Transform content, float panelDistance = 0.62f, Vector3? notices = null, Vector3? hud = null, float hudYaw = -49f) where T : TaskController
+        private static T Setup<T>(Transform station, int number, out Transform content, float panelDistance = 0.62f, Vector3? notices = null, Vector3? hud = null, float hudYaw = -32f) where T : TaskController
         {
             content = Node(station, "Contenido", Vector3.zero);
             T task = station.gameObject.AddComponent<T>();
             Set(task, "definition", DieselData.Task(number));
             Set(task, "playerSpot", Node(station, "Persona", Vector3.zero));
             Set(task, "panelSpot", Node(station, "Panel", new Vector3(0f, 0f, panelDistance)));
-            Set(task, "noticeSpot", Node(station, "Avisos", notices ?? new Vector3(0f, 1.6f, 1f)));
+            Set(task, "noticeSpot", Node(station, "Avisos", notices ?? new Vector3(NoticeOffset, 1.72f, 1f)));
             Set(task, "hudSpot", Node(station, "Tablero", hud ?? HudBesideEngine, new Vector3(0f, hudYaw, 0f)));
             Set(task, "content", new[] { _workshop, content.gameObject });
             return task;

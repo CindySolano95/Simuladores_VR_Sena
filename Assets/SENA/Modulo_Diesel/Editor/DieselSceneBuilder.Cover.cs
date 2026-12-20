@@ -19,10 +19,13 @@ namespace Sena.Modulo.Diesel.Editor
         private const float ContactSettleSeconds = 0.3f;
         // La copa encaja bajando la llave sobre el perno, de arriba hacia abajo, como en el taller.
         private const float BoltSeatDepth = 0.03f;
+        // Mientras gira, el perno va saliendo.
+        private const float BoltRise = 0.012f;
 
         private static ValveCoverTask BuildCover(Transform station)
         {
-            ValveCoverTask task = Setup<ValveCoverTask>(station, 3, out Transform content, 0.5f, new Vector3(0f, 1.72f, 1f));
+            ValveCoverTask task = Setup<ValveCoverTask>(station, 3, out Transform content, 0.5f);
+            GlovesOn(content);
             Transform block = TiltedEngine(content, out ArtModel engine);
             Vector3 seat = PlaceOf(block, engine.Anchor("SLOT_TAPA_VALVULAS"));
             Fixed(block, "junta_tapa", seat);
@@ -50,7 +53,7 @@ namespace Sena.Modulo.Diesel.Editor
 
             Vector3[] boltPlaces = Anchors(engine, "SLOT_PERNO_", 8).Select(a => PlaceOf(block, a)).ToArray();
             float tipRadius = BoltTipRadius(boltPlaces);
-            HoldTarget[] bolts = boltPlaces.Select(p => Bolt(block, p, wrench, tipRadius)).ToArray();
+            HoldTarget[] bolts = boltPlaces.Select(p => Bolt(block, p, NumberPlace(p, boltPlaces), wrench, tipRadius)).ToArray();
             HoldTarget wrongContact = WrongWrenchContact(block, boltPlaces, wrongWrench);
 
             ArtModel trayCart = Furniture(content, "carro_herramientas", new Vector3(0.82f, 0f, 0f), 90f);
@@ -64,17 +67,22 @@ namespace Sena.Modulo.Diesel.Editor
             hinge.localEulerAngles = new Vector3(-100f, 0f, 0f);
 
             Transform spots = Node(block, "Revisar la junta", seat);
-            RectTransform closing = Canvas(content, "Cierre", trayPlace + new Vector3(0.1f, 0.56f, 0f), new Vector2(520, 250), new Vector3(0f, 90f, 0f), 0.0008f);
+            RectTransform closing = Canvas(content, "Cierre", trayPlace + new Vector3(0.1f, 0.56f, 0f), new Vector2(560, 280), new Vector3(0f, 90f, 0f), 0.0008f);
+            Panel(closing, "CM_pnl_tablero_9s", Vector2.zero, closing.sizeDelta);
 
             Set(task, "parameters", DieselData.Parameters);
+            Set(task, "hands", new[] { _left, _right });
+            Set(task, "engine", engine.Node);
             Set(task, "wrench", wrench);
             Set(task, "wrongWrench", wrongWrench);
             Set(task, "wrongContact", wrongContact);
             Set(task, "dirt", cleaning);
+            Set(task, "cloth", cloth);
             Set(task, "airGun", airGun);
             Set(task, "airJet", airJet.gameObject);
             Set(task, "bolts", bolts);
             Set(task, "numbers", bolts.Select(b => b.GetComponentInChildren<TextMeshProUGUI>(true)).ToArray());
+            Set(task, "boltHeads", bolts.Select(b => b.transform.Find("Cabeza")).ToArray());
             Set(task, "storedBolts", stored);
             Set(task, "guide", WrenchGuide(block, wrench));
             Set(task, "cover", cover);
@@ -83,11 +91,10 @@ namespace Sena.Modulo.Diesel.Editor
             // La marca roja está a la derecha de la persona.
             Set(task, "gasketSpots", new[] { -0.17f, 0f, 0.17f }.Select(x => Spot(spots, new Vector3(x, 0.05f, -0.1f))).ToArray());
             Set(task, "wornSpot", 2);
-            Set(task, "lid", Lid(hinge));
             Set(task, "lidHinge", hinge);
             Set(task, "closingRoot", closing.gameObject);
             Set(task, "labelButton", Button(closing, "Etiquetado de piezas", new Vector2(0, 62), new Vector2(500, 104), ButtonStyle.Primary, 36));
-            Set(task, "finishButton", Button(closing, "Finalizar", new Vector2(0, -62), new Vector2(500, 104), ButtonStyle.Primary, 36));
+            Set(task, "finishButton", Button(closing, "Finalizar", new Vector2(0, -62), new Vector2(500, 104), ButtonStyle.Secondary, 36));
             Set(task, "label", Tag(content, "Motor diésel · Tapa y 8 pernos", trayPlace + new Vector3(-0.17f, 0.06f, 0f), new Vector3(30f, 90f, 0f), 0.0007f).gameObject);
             SetHints(task,
                 Hint("MOT.T3.E01", wrench), Hint("MOT.T3.E02", cloth), Hint("MOT.T3.E02", airGun),
@@ -123,13 +130,20 @@ namespace Sena.Modulo.Diesel.Editor
             return Contact(Node(block, "Llave de otra medida", area.center), wrongWrench, size, size.magnitude * 0.5f);
         }
 
-        private static HoldTarget Bolt(Transform block, Vector3 position, ToolItem wrench, float tipRadius)
+        // Los pernos van por parejas muy juntas: cada número se aparta del vecino y queda por encima de la tapa.
+        private static Vector3 NumberPlace(Vector3 bolt, Vector3[] places)
+        {
+            Vector3 neighbour = places.Where(p => p != bolt).OrderBy(p => (p - bolt).sqrMagnitude).First();
+            return new Vector3(0.034f, 0.042f, 0.01f * Mathf.Sign(bolt.z - neighbour.z));
+        }
+
+        private static HoldTarget Bolt(Transform block, Vector3 position, Vector3 numberPlace, ToolItem wrench, float tipRadius)
         {
             CoverParameters settings = DieselData.Parameters.cover;
             Transform node = Node(block, "Perno", position);
-            Transform head = Node(node, "Cabeza", Vector3.down * 0.03f);
+            Transform head = Node(node, "Cabeza", Vector3.down * ArtFittings.BoltHeadMiddle);
             _art.Model(head, _contract.Find("perno_tapa"), Vector3.zero);
-            RectTransform canvas = Canvas(node, "Numero", new Vector3(0.028f, 0.004f, 0f), new Vector2(80, 80), new Vector3(75f, 0f, 0f), 0.00045f, false);
+            RectTransform canvas = Canvas(node, "Numero", numberPlace, new Vector2(80, 80), new Vector3(75f, 0f, 0f), 0.00045f, false);
             Panel(canvas, "CM_marcador_numero_base", Vector2.zero, new Vector2(80, 80));
             Label(canvas, "", Vector2.zero, new Vector2(70, 70), 50, TextAlignmentOptions.Center, true, UiAtlas.Theme.attention);
 
@@ -141,6 +155,7 @@ namespace Sena.Modulo.Diesel.Editor
             Set(target, "maxTilt", settings.maxTilt);
             Set(target, "axis", node);
             Set(target, "spinner", head);
+            Set(target, "spinnerRise", BoltRise);
             return target;
         }
 
@@ -173,15 +188,6 @@ namespace Sena.Modulo.Diesel.Editor
         {
             RectTransform canvas = Canvas(parent, "Zona de la junta", position, new Vector2(240, 80), new Vector3(35f, 0f, 0f), 0.0005f);
             return Button(canvas, "Señalar", Vector2.zero, new Vector2(230, 76), ButtonStyle.Primary, 32);
-        }
-
-        private static TouchTarget Lid(Transform hinge)
-        {
-            BoxCollider trigger = hinge.gameObject.AddComponent<BoxCollider>();
-            trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, 0f, 0.2f);
-            trigger.size = new Vector3(0.6f, 0.08f, 0.22f);
-            return hinge.gameObject.AddComponent<TouchTarget>();
         }
 
         /// <summary>Manchas de polvo y aceite repartidas siempre igual sobre una superficie.</summary>

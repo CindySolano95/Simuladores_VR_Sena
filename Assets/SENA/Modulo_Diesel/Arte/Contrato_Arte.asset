@@ -179,16 +179,16 @@ MonoBehaviour:
     placeholderSize: {x: 0.08, y: 0.08, z: 0.05}
     anchors: []
   - file: MOT_acople_manometro.prefab
-    placeholderSize: {x: 0.03, y: 0.03, z: 0.08}
+    placeholderSize: {x: 0.07, y: 0.07, z: 0.17}
     anchors:
     - name: TIP
-      position: {x: 0, y: 0.015, z: 0.08}
+      position: {x: 0, y: 0.035, z: 0.08}
       euler: {x: 90, y: 0, z: 0}
     - name: ANC_EJE_ROSCA
-      position: {x: 0, y: 0.015, z: 0.05}
+      position: {x: 0, y: 0.035, z: -0.075}
       euler: {x: -90, y: -0, z: -0}
     - name: PZ_rosca_seguridad
-      position: {x: 0, y: 0.015, z: 0.05}
+      position: {x: 0, y: 0.035, z: -0.075}
       euler: {x: -90, y: -0, z: -0}
   - file: MOT_conector_obd2.prefab
     placeholderSize: {x: 0.045, y: 0.02, z: 0.06}

@@ -65,7 +65,8 @@ namespace Sena.Modulo.Diesel.Editor
             ["junta_tapa"] = One(new ArtPiece(Engine, GasketLongest * EngineScale) { Front = EngineFront, Parts = new[] { "Empaque_de_la_tapa_de_válvulas_" } }),
             // La tapa sale con su tapón de llenado de aceite.
             ["tapa_valvulas"] = One(new ArtPiece(Engine, CoverLongest * EngineScale) { Front = EngineFront, Parts = new[] { "Tapa_de_válvulas_independiente", "tapa" } }),
-            ["perno_tapa"] = One(new ArtPiece(Engine, BoltLongest * EngineScale) { Parts = new[] { "perno" } }),
+            // Solo trae la tapita de la cabeza; el cuerpo lo completa BoltShape.
+            ["perno_tapa"] = One(new ArtPiece(Engine, BoltLongest * EngineScale) { Parts = new[] { "perno" }, Position = Vector3.up * BoltShape.HeadHeight }),
             ["bandeja_piezas"] = One(new ArtPiece("assets 3d/Bolt tray/Bolt tray.fbx", 0.6f)),
 
             ["sonda_emisiones"] = One(new ArtPiece("assets 3d/analizador de gases/analisador de gases.fbx", 0.22f)

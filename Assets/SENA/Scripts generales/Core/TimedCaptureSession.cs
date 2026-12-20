@@ -20,16 +20,19 @@ namespace Sena.Core
     /// </summary>
     public readonly struct PlannedInterference
     {
-        public PlannedInterference(string id, double onsetSeconds, double visibleSeconds)
+        /// <param name="validBefore">Capturas válidas que deben llevarse para que aparezca; con 0 puede salir desde la primera.</param>
+        public PlannedInterference(string id, double onsetSeconds, double visibleSeconds, int validBefore = 0)
         {
             Id = id;
             OnsetSeconds = onsetSeconds;
             VisibleSeconds = visibleSeconds;
+            ValidBefore = validBefore;
         }
 
         public string Id { get; }
         public double OnsetSeconds { get; }
         public double VisibleSeconds { get; }
+        public int ValidBefore { get; }
     }
 
     public enum CaptureState
@@ -170,6 +173,8 @@ namespace Sena.Core
                 if (string.IsNullOrWhiteSpace(item.Id)) problems.Add($"{name} no tiene identificador.");
                 if (!(item.OnsetSeconds >= 0.0) || !(item.OnsetSeconds < duration))
                     problems.Add($"{name} debe aparecer entre 0 y {duration} s de la captura (indicado: {item.OnsetSeconds}).");
+                if (item.ValidBefore < 0 || item.ValidBefore >= settings.requiredValid)
+                    problems.Add($"{name} nunca aparecería: pide {item.ValidBefore} capturas válidas antes y la serie termina con {settings.requiredValid}.");
                 if (!(item.VisibleSeconds > 0.0) || double.IsInfinity(item.VisibleSeconds))
                     problems.Add($"{name} debe permanecer visible un tiempo positivo (indicado: {item.VisibleSeconds}).");
             }
@@ -263,7 +268,8 @@ namespace Sena.Core
         private void AdvanceCapture(double delta, double at)
         {
             double toEnd = _duration - Progress;
-            double toOnset = _pending.Count > 0 ? _pending.Peek().OnsetSeconds - Progress : double.PositiveInfinity;
+            bool isDue = _pending.Count > 0 && _pending.Peek().ValidBefore <= ValidCount;
+            double toOnset = isDue ? _pending.Peek().OnsetSeconds - Progress : double.PositiveInfinity;
 
             if (toOnset <= toEnd && toOnset <= delta + Tolerance)
             {

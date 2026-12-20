@@ -40,7 +40,7 @@ namespace Sena.Modulo.Diesel
         [Tooltip("Segundos de «Estabilizando…» antes de que el valor quede fijo.")]
         [Range(1f, 15f)] public float stabilizeSeconds = 4f;
         [Tooltip("Grados que se gira la rosca de seguridad para que el acople no fugue.")]
-        [Range(20f, 180f)] public float threadDegrees = 60f;
+        [Range(20f, 180f)] public float threadDegrees = 40f;
         [Tooltip("Componente evaluado. Si cambian los textos, hay que reconstruir la escena.")]
         public FormField component = new FormField();
         [Tooltip("Opciones de presión de la planilla. La correcta debe coincidir con la del escáner.")]

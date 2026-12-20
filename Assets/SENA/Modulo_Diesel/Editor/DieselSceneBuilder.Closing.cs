@@ -18,7 +18,8 @@ namespace Sena.Modulo.Diesel.Editor
 
         private static ServiceClosingTask BuildClosing(Transform station)
         {
-            ServiceClosingTask task = Setup<ServiceClosingTask>(station, 5, out Transform content, 0.5f, new Vector3(0f, 1.72f, 1f));
+            ServiceClosingTask task = Setup<ServiceClosingTask>(station, 5, out Transform content, 0.5f);
+            GlovesOn(content);
             ToolItem forgotten = ClosedEngine(content);
 
             // Lo que quedó del servicio.
@@ -97,7 +98,7 @@ namespace Sena.Modulo.Diesel.Editor
         {
             Transform node = Node(content, "Pernos", Vector3.zero);
             foreach (int i in Enumerable.Range(0, 8))
-                _art.Model(node, _contract.Find("perno_tapa"), new Vector3((i % 4 - 1.5f) * 0.026f, 0.009f, i / 4 * 0.045f - 0.04f), new Vector3(90f, (i * 37) % 30 - 15f, 0f));
+                _art.Model(node, _contract.Find("perno_tapa"), new Vector3((i % 4 - 1.5f) * 0.034f, 0.016f, i / 4 * 0.052f - 0.026f), new Vector3(90f, (i * 37) % 30 - 15f, 0f));
             return AsTool(node, "Pernos usados", rest, -90f, null);
         }
 

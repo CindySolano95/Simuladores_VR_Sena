@@ -22,12 +22,12 @@ MonoBehaviour:
     el gatillo, espera y vuelve a empezar.\n\n<b>Meta: 60 segundos</b>"
   goalSeconds: 60
   steps:
-  - Responde a la interferencia
+  - Responde a las interferencias
   - Completa la primera captura
   - Completa la segunda captura
   events:
   - id: MOT.T4.E01
-    label: Detecta la interferencia y suelta el gatillo
+    label: Detecta cada interferencia y suelta el gatillo
     step: 0
     variable: 4
     errorType: 4

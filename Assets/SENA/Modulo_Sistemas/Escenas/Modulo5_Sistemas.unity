@@ -31904,7 +31904,6 @@ GameObject:
   - component: {fileID: 815946043}
   - component: {fileID: 815946046}
   - component: {fileID: 815946045}
-  - component: {fileID: 815946044}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -31927,27 +31926,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1787519649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &815946044
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 815946042}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &815946045
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -70985,7 +70963,6 @@ GameObject:
   - component: {fileID: 1847263519}
   - component: {fileID: 1847263522}
   - component: {fileID: 1847263521}
-  - component: {fileID: 1847263520}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -71008,27 +70985,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1787519649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1847263520
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1847263518}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &1847263521
 MeshRenderer:
   m_ObjectHideFlags: 0

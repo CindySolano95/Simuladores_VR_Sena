@@ -85,4 +85,4 @@ MonoBehaviour:
     errorType: 5
     blocking: 0
     actionKey: 
-    hint: "Cierra la bandeja y pulsa \xABEtiquetado de piezas\xBB."
+    hint: "Pulsa \xABEtiquetado de piezas\xBB, sobre la bandeja de tu derecha."

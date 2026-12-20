@@ -13,6 +13,8 @@ namespace Sena.Modulo.Diesel
     public sealed class TwistRing : MonoBehaviour
     {
         [SerializeField] private Transform visual;
+        [Tooltip("Rótulo y estela que muestran qué girar y hacia dónde. Se ocultan al terminar.")]
+        [SerializeField] private GameObject guide;
 
         private GripPoint _grip;
         private float _turned;
@@ -59,6 +61,7 @@ namespace Sena.Modulo.Diesel
             visual.Rotate(0f, degrees, 0f, Space.Self);
             if (_turned < RequiredDegrees) return;
             IsComplete = true;
+            guide.SetActive(false);
             Completed?.Invoke();
         }
 

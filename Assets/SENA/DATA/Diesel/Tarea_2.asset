@@ -18,18 +18,19 @@ MonoBehaviour:
   placeDetail: "presi\xF3n"
   instruction: "Revisa el sistema que lleva el combustible al motor y mide su presi\xF3n.\n\n1.
     Se\xF1ala cada manguera y pulsa \xABRevisar\xBB.\n2. Acerca la mano al riel de
-    inyecci\xF3n: es la zona segura.\n3. Ponte gafas y guantes.\n4. Conecta el man\xF3metro
-    (el reloj que mide la presi\xF3n) y el esc\xE1ner.\n5. Anota lo que marca y guarda
-    el man\xF3metro.\n\n<b>Meta: 120 segundos</b>"
+    inyecci\xF3n: es la zona segura.\n3. Toma las gafas y los guantes del carro,
+    a tu derecha, y p\xF3ntelos.\n4. Conecta el man\xF3metro (el reloj que mide la
+    presi\xF3n) y el esc\xE1ner.\n5. Anota lo que marca y lleva el man\xF3metro al
+    estante de limpieza.\n\n<b>Meta: 120 segundos</b>"
   goalSeconds: 120
   steps:
   - Revisa mangueras y conexiones
   - Elige una zona segura
-  - "Prot\xE9gete antes de medir"
+  - Ponte las gafas y los guantes
   - "Acopla el man\xF3metro sin fugas"
   - "Conecta el esc\xE1ner"
   - "Anota la medici\xF3n"
-  - Guarda el material correctamente
+  - "Lleva el man\xF3metro al estante"
   events:
   - id: MOT.T2.E01
     label: Revisa mangueras y conexiones
@@ -63,8 +64,8 @@ MonoBehaviour:
     errorType: 2
     blocking: 0
     actionKey: acople
-    hint: "Quita el tap\xF3n, pon el man\xF3metro en la silueta y gira su rosca para
-      que no gotee."
+    hint: "Quita el tap\xF3n, pon el man\xF3metro en la silueta y gira su perilla
+      amarilla para que no gotee."
   - id: MOT.T2.E05
     label: Evita o corrige la fuga de combustible
     step: 3

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Sena.Core;
 using Sena.Interaction;
@@ -9,11 +8,14 @@ using UnityEngine;
 namespace Sena.Modulo.Diesel
 {
     /// <summary>
-    /// Tarea 4: dos capturas estables con la sonda dentro del escape. Siempre aparece una interferencia al azar:
-    /// hay que soltar el gatillo, esperar y repetir. El tiempo y los estados los lleva TimedCaptureSession.
+    /// Tarea 4: dos capturas estables con la sonda dentro del escape. En cada una aparece una interferencia distinta,
+    /// al azar: hay que soltar el gatillo, esperar y repetir. El tiempo y los estados los lleva TimedCaptureSession.
     /// </summary>
     public sealed class EmissionsTestTask : TaskController
     {
+        /// <summary>Cómo va la respuesta a las interferencias que ya aparecieron.</summary>
+        private enum ResponseState { None, Owed, Given }
+
         private const string RespondToInterference = "MOT.T4.E01";
         private static readonly string[] ValidCaptures = { "MOT.T4.E02", "MOT.T4.E03" };
 
@@ -21,9 +23,6 @@ namespace Sena.Modulo.Diesel
         private const float PulseSeconds = 0.2f;
         private const float EngineVibration = 0.12f;
         private const float InterferenceVibration = 0.6f;
-
-        // La última selección de esta visita, para no repetirla si el módulo se juega de nuevo.
-        private static IReadOnlyList<string> _previousDraw;
 
         [SerializeField] private DieselParameters parameters;
         [SerializeField] private HintLights hints;
@@ -43,6 +42,7 @@ namespace Sena.Modulo.Diesel
         [SerializeField] private AudioSource smokePuff;
 
         private TimedCaptureSession _session;
+        private ResponseState _response;
         private bool _pressed;
         private bool _wantsCapture;
         private bool _repeating;
@@ -65,12 +65,15 @@ namespace Sena.Modulo.Diesel
         {
             _session = new TimedCaptureSession(parameters.emissions.capture, Plan(SeededRandom.NewSeed()));
             _session.Raised += OnCaptureEvent;
+            _response = ResponseState.None;
             probe.Grabbed += OnProbeGrabbed;
             enabled = true;
         }
 
         protected override void OnEnd(bool timeUp)
         {
+            // Si el tiempo se acaba antes de la próxima interferencia, vale lo que sí se atendió.
+            if (timeUp && _response == ResponseState.Given) Context.Complete(RespondToInterference);
             _session.Raised -= OnCaptureEvent;
             _session = null;
             probe.Grabbed -= OnProbeGrabbed;
@@ -80,15 +83,15 @@ namespace Sena.Modulo.Diesel
 
         public override void ShowHint(string eventId) => hints.Show(eventId);
 
-        /// <summary>Elige las interferencias y el momento en que aparece cada una.</summary>
+        /// <summary>Elige la interferencia de cada captura y el momento en que aparece.</summary>
         private PlannedInterference[] Plan(int seed)
         {
             EmissionsParameters settings = parameters.emissions;
-            AnomalyDraw draw = new AnomalyDeck(settings.interferences).Draw(SeededRandom.Derive(seed, "MOT.T4"), _previousDraw);
-            _previousDraw = draw.Variants;
+            AnomalyDraw draw = new AnomalyDeck(settings.interferences).Draw(SeededRandom.Derive(seed, "MOT.T4"), LastInterferences.Load());
+            LastInterferences.Save(draw.Variants);
             var random = new SeededRandom(SeededRandom.Derive(seed, "MOT.T4.momento"));
-            return draw.Variants.Select(id => new PlannedInterference(id,
-                Mathf.Lerp(settings.onsetRange.x, settings.onsetRange.y, (float)random.NextDouble()), settings.visibleSeconds)).ToArray();
+            return draw.Variants.Select((id, capture) => new PlannedInterference(id,
+                Mathf.Lerp(settings.onsetRange.x, settings.onsetRange.y, (float)random.NextDouble()), settings.visibleSeconds, capture)).ToArray();
         }
 
         private void OnProbeGrabbed(ToolItem item) => hints.Hide();
@@ -137,12 +140,13 @@ namespace Sena.Modulo.Diesel
                     _repeating = false;
                     break;
                 case CaptureEventKind.InterferenceShown:
+                    _response = ResponseState.Owed;
                     ShowInterference(item.InterferenceId);
                     break;
                 case CaptureEventKind.InterferenceReleased:
                     // Soltar a tiempo es la reacción correcta: el humo empieza a aclararse mientras se espera.
                     exhaustSmoke.Clear();
-                    Context.Complete(RespondToInterference);
+                    Answer();
                     break;
                 case CaptureEventKind.InterferenceCleared:
                     ShowInterference(null);
@@ -162,10 +166,17 @@ namespace Sena.Modulo.Diesel
 
         private void OnValidated()
         {
-            // Repetir la captura que terminó en rojo es la corrección del primer aviso.
-            if (_session.PendingInterferences == 0) Context.Complete(RespondToInterference);
+            // Repetir la captura que terminó en rojo corrige ese aviso; otro rojo después ya es un error definitivo.
+            Answer();
             Context.Complete(ValidCaptures[Mathf.Min(_session.ValidCount, ValidCaptures.Length) - 1]);
             _repeating = true;
+        }
+
+        /// <summary>La respuesta se acredita cuando ya se atendieron las interferencias de todas las capturas.</summary>
+        private void Answer()
+        {
+            if (_response == ResponseState.Owed) _response = ResponseState.Given;
+            if (_session.PendingInterferences == 0) Context.Complete(RespondToInterference);
         }
 
         private void ShowInterference(string id)

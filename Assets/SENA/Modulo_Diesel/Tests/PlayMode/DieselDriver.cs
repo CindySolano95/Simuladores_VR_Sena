@@ -163,12 +163,17 @@ namespace Sena.Modulo.Diesel.PlayTests
             Vector3 center = area.bounds.center;
             Vector3 axis = surface.transform.right;
             float span = Mathf.Clamp(Vector3.Scale(area.bounds.size, new Vector3(Mathf.Abs(axis.x), Mathf.Abs(axis.y), Mathf.Abs(axis.z))).magnitude * 0.3f, 0.02f, 0.06f);
-            yield return MoveHeld(hand, tool.Tip, center);
+            // La persona mantiene derecha la herramienta: el roce no debe ir girando la mano.
+            Quaternion upright = tool.Tip.rotation;
+            // Llega desde arriba, para no arrastrarla contra lo que haya en la mesa.
+            yield return Lift(hand, tool);
+            yield return MoveHeld(hand, tool.Tip, center + Vector3.up * 0.15f, upright);
+            yield return MoveHeld(hand, tool.Tip, center, upright);
             float end = Time.realtimeSinceStartup + realSeconds;
             for (int step = 0; !surface.IsClean; step++)
             {
                 if (Time.realtimeSinceStartup > end) Assert.Fail($"No se limpió {surface.name}.");
-                Aim(hand, tool.Tip, center + axis * (span * Mathf.Sin(step * 0.35f)));
+                Aim(hand, tool.Tip, center + axis * (span * Mathf.Sin(step * 0.35f)), upright);
                 yield return new WaitForFixedUpdate();
             }
         }
@@ -212,14 +217,6 @@ namespace Sena.Modulo.Diesel.PlayTests
         {
             Vector3 above = tool.Tip.position + Vector3.up * height;
             yield return MoveHeld(hand, tool.Tip, above);
-        }
-
-        /// <summary>Toca con la mano libre un objetivo de contacto.</summary>
-        public IEnumerator Touch(Hand hand, TouchTarget target)
-        {
-            yield return Reach(hand, target.transform.position + Vector3.up * 0.15f, 0.05f);
-            yield return Reach(hand, target.GetComponent<Collider>().bounds.center, 0.01f);
-            yield return Physics(5);
         }
 
         /// <summary>Cierra la mano libre sobre un punto de agarre, como al apretar el botón lateral del control.</summary>

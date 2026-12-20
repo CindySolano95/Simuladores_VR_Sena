@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Autohand;
 using Sena.Core;
 using Sena.Interaction;
 using Sena.Runtime;
@@ -25,6 +26,8 @@ namespace Sena.Modulo.Diesel
 
         [SerializeField] private DieselParameters parameters;
         [SerializeField] private HintLights hints;
+        [Tooltip("Manos que trabajan sobre el riel y la perilla del manómetro.")]
+        [SerializeField] private Hand[] hands = Array.Empty<Hand>();
 
         [Header("Revisión y zona de trabajo")]
         [SerializeField] private InspectionPoint[] points = Array.Empty<InspectionPoint>();
@@ -39,6 +42,8 @@ namespace Sena.Modulo.Diesel
         [SerializeField] private ToolItem gauge;
         [SerializeField] private DropZone coupling;
         [SerializeField] private TwistRing thread;
+        [Tooltip("Su colisionador es más grande que lo que se ve: no debe frenar la mano.")]
+        [SerializeField] private Transform engine;
         [SerializeField] private GameObject leak;
         [SerializeField] private ToolItem connector;
         [SerializeField] private DropZone scannerPort;
@@ -48,6 +53,7 @@ namespace Sena.Modulo.Diesel
         [SerializeField] private RecordForm form;
         [SerializeField] private DropZone shelf;
         [SerializeField] private Highlighter shelfHighlight;
+        [SerializeField, TextArea] private string storeInstruction;
         [SerializeField] private SafeButton finishButton;
 
         private bool IsProtected => Array.TrueForAll(protection, p => p.IsWorn);
@@ -65,6 +71,7 @@ namespace Sena.Modulo.Diesel
 
         protected override void OnBegin()
         {
+            LetHandsReachRail(true);
             thread.RequiredDegrees = parameters.inspection.threadDegrees;
             cap.SetGrabbable(false);
             gauge.SetGrabbable(false);
@@ -84,6 +91,8 @@ namespace Sena.Modulo.Diesel
 
         protected override void OnEnd(bool timeUp)
         {
+            LetHandsReachRail(false);
+            LetHandsReachThread(false);
             foreach (InspectionPoint point in points) point.Checked -= OnPointChecked;
             foreach (WorkZone zone in zones) zone.Reached -= OnZoneReached;
             foreach (WearableItem item in protection) item.Worn -= OnWorn;
@@ -98,6 +107,11 @@ namespace Sena.Modulo.Diesel
         }
 
         public override void ShowHint(string eventId) => hints.Show(eventId);
+
+        /// <summary>El tapón está justo detrás de la marca del riel; que la mano lo atraviese no impide tomarlo.</summary>
+        private void LetHandsReachRail(bool reach) => Clearance.Set(hands, new Component[] { engine, cap }, reach);
+
+        private void LetHandsReachThread(bool reach) => Clearance.Set(hands, new[] { gauge }, reach);
 
         private void Advance()
         {
@@ -182,7 +196,9 @@ namespace Sena.Modulo.Diesel
         {
             Advance();
             item.SetGrabbable(false);
+            LetHandsReachThread(true);
             thread.gameObject.SetActive(true);
+            Context.Notify("Agarra la perilla amarilla y gírala hacia la derecha para que no gotee.");
             connector.SetGrabbable(true);
             scannerPort.IsOpen = true;
         }
@@ -202,7 +218,7 @@ namespace Sena.Modulo.Diesel
                 leak.SetActive(true);
                 Context.Fail(FixLeak, null);
                 FailOutcome outcome = Context.Fail(Couple,
-                    "Se observa goteo de combustible; esto altera la presión y genera riesgo de incendio. Gira la rosca de seguridad.");
+                    "Se observa goteo de combustible; esto altera la presión y genera riesgo de incendio. Gira la perilla amarilla.");
                 if (outcome == FailOutcome.Warned)
                 {
                     StartCoroutine(TakeBack(item));
@@ -234,9 +250,20 @@ namespace Sena.Modulo.Diesel
             form.gameObject.SetActive(false);
             Advance();
             thread.gameObject.SetActive(false);
+            LetHandsReachThread(false);
             gauge.SetGrabbable(true);
             shelf.IsOpen = true;
             finishButton.gameObject.SetActive(true);
+            ShowWhereToStore();
+        }
+
+        /// <summary>Solo queda iluminado lo que sigue: el manómetro y el estante donde se guarda.</summary>
+        private void ShowWhereToStore()
+        {
+            foreach (WorkZone zone in zones) zone.ShowGlow(false);
+            hints.Show(Store);
+            shelfHighlight.Show(true);
+            Context.Notify(storeInstruction);
         }
 
         private void OnStored(DropZone zone, ToolItem item)
@@ -248,8 +275,7 @@ namespace Sena.Modulo.Diesel
 
         private void OnFinishPressed()
         {
-            if (Context.Fail(Store, "Guarda el material correctamente.") == FailOutcome.Warned) shelfHighlight.Show(true);
-            else Finish();
+            if (Context.Fail(Store, storeInstruction) != FailOutcome.Warned) Finish();
         }
     }
 }

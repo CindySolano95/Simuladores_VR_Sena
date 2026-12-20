@@ -15,7 +15,7 @@ MonoBehaviour:
   inspection:
     pressurePsi: 58
     stabilizeSeconds: 4
-    threadDegrees: 60
+    threadDegrees: 40
     component:
       title: Componente evaluado
       options:
@@ -43,7 +43,7 @@ MonoBehaviour:
       - humo
       - desconexion
       - gota
-      perRun: 1
+      perRun: 2
       required: 1
     onsetRange: {x: 3, y: 6}
     visibleSeconds: 3

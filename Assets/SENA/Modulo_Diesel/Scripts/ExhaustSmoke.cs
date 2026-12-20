@@ -11,14 +11,14 @@ namespace Sena.Modulo.Diesel
     public sealed class ExhaustSmoke : MonoBehaviour
     {
         [Header("Humo normal")]
-        [SerializeField] private Color normalColor = new Color(0.75f, 0.75f, 0.75f, 0.18f);
-        [SerializeField, Min(0f)] private float normalRate = 5f;
+        [SerializeField] private Color normalColor = new Color(0.75f, 0.75f, 0.75f, 0.5f);
+        [SerializeField, Min(0f)] private float normalRate = 8f;
         [SerializeField, Min(0.01f)] private float normalSize = 0.12f;
 
         [Header("Humo negro por hollín")]
-        [SerializeField] private Color sootColor = new Color(0.04f, 0.04f, 0.04f, 0.85f);
-        [SerializeField, Min(0f)] private float sootRate = 22f;
-        [SerializeField, Min(0.01f)] private float sootSize = 0.22f;
+        [SerializeField] private Color sootColor = new Color(0.02f, 0.02f, 0.02f, 0.95f);
+        [SerializeField, Min(0f)] private float sootRate = 36f;
+        [SerializeField, Min(0.01f)] private float sootSize = 0.34f;
 
         [Header("Transición")]
         [Tooltip("Segundos en que el humo pasa de normal a negro.")]
@@ -34,15 +34,7 @@ namespace Sena.Modulo.Diesel
         /// <summary>0 es el humo normal y 1, el negro denso.</summary>
         public float Soot => _level?.Value ?? 0f;
 
-        private void Awake()
-        {
-            var particles = GetComponent<ParticleSystem>();
-            _main = particles.main;
-            _emission = particles.emission;
-            _level = new SmokeLevel(riseSeconds, clearSeconds);
-            Apply();
-            enabled = false;
-        }
+        private void Awake() => ResetToNormal();
 
         /// <summary>Aparece el hollín: el humo se vuelve negro.</summary>
         public void Thicken()
@@ -58,9 +50,13 @@ namespace Sena.Modulo.Diesel
             enabled = !_level.IsSettled;
         }
 
-        /// <summary>Vuelve al humo normal sin transición.</summary>
+        /// <summary>
+        /// Vuelve al humo normal sin transición. También se usa al armar la escena, para que el humo que ya está
+        /// en el aire al entrar a la estación nazca con su tamaño.
+        /// </summary>
         public void ResetToNormal()
         {
+            if (_level == null) Prepare();
             _level.Reset();
             Apply();
             enabled = false;
@@ -71,6 +67,14 @@ namespace Sena.Modulo.Diesel
             _level.Tick(Time.deltaTime);
             Apply();
             enabled = !_level.IsSettled;
+        }
+
+        private void Prepare()
+        {
+            var particles = GetComponent<ParticleSystem>();
+            _main = particles.main;
+            _emission = particles.emission;
+            _level = new SmokeLevel(riseSeconds, clearSeconds);
         }
 
         private void Apply()

@@ -35,12 +35,18 @@ namespace Sena.Modulo.Diesel.Editor
             },
             ["acople_manometro"] = root =>
             {
-                Rod(root, 0f, 0.015f, 0.04f, 0.016f, 0.08f, Metal);
-                Transform ring = Node(root, "PZ_rosca_seguridad", new Vector3(0f, 0.015f, 0.05f), -Along);
-                Shape(ring, "Anillo", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.036f, 0.01f, 0.036f), Color(Yellow));
+                // La perilla queda del lado de la persona, bajo el reloj, y llena la mano.
+                Rod(root, 0f, 0.035f, 0.005f, 0.016f, 0.15f, Metal);
+                Cyl(root, 0f, 0.055f, -0.02f, 0.014f, 0.04f, Metal);
+                Transform ring = Node(root, "PZ_rosca_seguridad", new Vector3(0f, 0.035f, -0.075f), -Along);
+                Shape(ring, "Perilla", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.06f, 0.012f, 0.06f), Color(Yellow));
                 for (int i = 0; i < 4; i++)
-                    Shape(ring, "Moleteado", PrimitiveType.Cube, Vector3.zero, new Vector3(0.042f, 0.016f, 0.005f), Color(Dark), new Vector3(0f, i * 45f, 0f));
+                    Shape(ring, "Moleteado", PrimitiveType.Cube, Vector3.zero, new Vector3(0.068f, 0.02f, 0.008f), Color(Dark), new Vector3(0f, i * 45f, 0f));
+                Shape(ring, "Centro", PrimitiveType.Cylinder, Vector3.up * 0.013f, new Vector3(0.044f, 0.001f, 0.044f), Color(Yellow));
             },
+            // Del perno entregado solo hay una tapita: faltan la cabeza hexagonal y la rosca.
+            ["perno_tapa"] = root =>
+                Shape(root, "Cuerpo", PrimitiveType.Cube, Vector3.zero, Vector3.one, Color(Metal)).GetComponent<MeshFilter>().sharedMesh = BoltShape.Build(),
             ["puerto_obd2"] = root =>
             {
                 Box(root, 0f, 0.0125f, 0.0125f, 0.05f, 0.025f, 0.025f, Light);

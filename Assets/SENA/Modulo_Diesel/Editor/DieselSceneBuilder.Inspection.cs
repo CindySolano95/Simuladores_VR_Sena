@@ -17,7 +17,7 @@ namespace Sena.Modulo.Diesel.Editor
         {
             InspectionParameters settings = DieselData.Parameters.inspection;
             // El motor es alto: el panel queda delante y los avisos, por encima.
-            TechnicalInspectionTask task = Setup<TechnicalInspectionTask>(station, 2, out Transform content, 0.5f, new Vector3(0f, 1.72f, 1f));
+            TechnicalInspectionTask task = Setup<TechnicalInspectionTask>(station, 2, out Transform content, 0.5f);
             ArtModel bench = Furniture(content, "banco_pruebas", new Vector3(0f, 0f, 0.95f));
             ArtModel engine = Furniture(content, "motor_diesel", PlaceOf(content, bench.Anchor("SLOT_MOTOR")));
             CloseCover(content, engine);
@@ -46,6 +46,8 @@ namespace Sena.Modulo.Diesel.Editor
             Vector3 OnSide(float x, float z) => new Vector3(x, cartTop, z);
             ToolItem glasses = Tool(content, "gafas_seguridad", "Gafas de seguridad", OnSide(0.66f, 0.33f), -90f);
             ToolItem gloves = Tool(content, "guantes_nitrilo", "Guantes de nitrilo", OnSide(0.72f, 0.1f), 90f);
+            Named(glasses, "Gafas", 0.11f);
+            Named(gloves, "Guantes", 0.09f);
             ToolItem gauge = Gauge(content, OnSide(0.72f, -0.12f), out Transform threadVisual);
             ToolItem connector = Tool(content, "conector_obd2", "Conector OBD-II", OnSide(0.68f, -0.24f), -90f);
 
@@ -69,13 +71,13 @@ namespace Sena.Modulo.Diesel.Editor
             Tag(content, "Puerto OBD-II", port.Node.localPosition + new Vector3(0f, 0.06f, 0f), new Vector3(0f, 35f, 0f), 0.0005f);
             ScannerScreen scanner = Scanner(content, OnSide(0.93f, 0.3f), connector, out ArtModel scannerModel);
 
-            ArtModel shelfModel = Furniture(content, "estante_limpieza", new Vector3(-0.95f, 0f, -0.12f), -90f, ShelfTop);
+            ArtModel shelfModel = Furniture(content, "estante_limpieza", new Vector3(-0.975f, 0f, 0.2f), -90f, ShelfTop);
             Transform shelfSlot = shelfModel.Anchor("SLOT_MANOMETRO");
-            DropZone shelf = Zone(content, "Zona estante", PlaceOf(content, shelfSlot) + Vector3.up * 0.1f, new Vector3(0.5f, 0.3f, 0.42f), new[] { gauge }, new[] { shelfSlot }, null, true);
+            DropZone shelf = Zone(content, "Zona estante", PlaceOf(content, shelfSlot) + Vector3.up * 0.1f, new Vector3(0.5f, 0.3f, 0.42f), new[] { gauge }, new[] { shelfSlot }, Silhouette(gauge, shelfSlot), true);
             Tag(content, "Estante de limpieza", PlaceOf(content, shelfSlot) + new Vector3(0.18f, 0.27f, 0f), new Vector3(0f, -90f, 0f), 0.0009f);
 
             FormField[] fields = { settings.component, settings.pressure };
-            RecordForm form = Form(content, "Registro de la medición", new Vector3(-0.55f, 1.12f, 0.38f), -50f, fields, true, "Registrar");
+            RecordForm form = Form(content, "Registro de la medición", new Vector3(-0.52f, 1.12f, 0.4f), -50f, fields, true, "Registrar");
 
             RunningButton(task, "finishButton", content, "Finalizar", new Vector3(0.62f, 1.32f, 0.62f), 45f);
             Set(task, "parameters", DieselData.Parameters);
@@ -88,12 +90,15 @@ namespace Sena.Modulo.Diesel.Editor
             Set(task, "gauge", gauge);
             Set(task, "coupling", coupling);
             Set(task, "thread", thread);
+            Set(task, "engine", engine.Node);
+            Set(task, "hands", new[] { _left, _right });
             Set(task, "leak", leak.gameObject);
             Set(task, "connector", connector);
             Set(task, "scannerPort", scannerPort);
             Set(task, "scanner", scanner);
             Set(task, "form", form);
             Set(task, "shelf", shelf);
+            Set(task, "storeInstruction", "Lleva el manómetro al estante de limpieza, a tu izquierda.");
             Set(task, "shelfHighlight", Glow(shelfModel.Node.gameObject));
             SetHints(task,
                 Hint("MOT.T2.E03", glasses), Hint("MOT.T2.E03", gloves),
@@ -122,11 +127,14 @@ namespace Sena.Modulo.Diesel.Editor
         private static WorkZone Area(Transform zones, Transform anchor, string name, string warning)
         {
             Transform node = Node(zones, "Zona " + name, PlaceOf(zones, anchor));
+            // La zona se toca en la marca que se ve: más adentro, el motor detiene la mano antes de llegar.
+            Vector3 mark = new Vector3(0f, 0f, -0.04f);
             SphereCollider trigger = node.gameObject.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
+            trigger.center = mark;
             trigger.radius = 0.09f;
             Tag(node, name, new Vector3(0f, 0.07f, -0.05f), default, 0.0005f);
-            Shape(node, "Marca", PrimitiveType.Sphere, new Vector3(0f, 0f, -0.04f), Vector3.one * 0.04f, Ghost);
+            Shape(node, "Marca", PrimitiveType.Sphere, mark, Vector3.one * 0.04f, Ghost);
             WorkZone zone = node.gameObject.AddComponent<WorkZone>();
             Set(zone, "warning", warning);
             return zone;
@@ -137,7 +145,7 @@ namespace Sena.Modulo.Diesel.Editor
         {
             Transform node = Node(content, "Manometro", Vector3.zero);
             ArtModel coupler = _art.Model(node, _contract.Find("acople_manometro"), Vector3.zero);
-            _art.Model(node, _contract.Find("manometro_combustible"), new Vector3(0f, 0f, -0.026f));
+            _art.Model(node, _contract.Find("manometro_combustible"), new Vector3(0f, 0.065f, -0.02f));
             threadVisual = coupler.Anchor("PZ_rosca_seguridad");
             return AsTool(node, "Manómetro con acople", rest, -90f, coupler.Anchor("TIP"));
         }
@@ -151,10 +159,25 @@ namespace Sena.Modulo.Diesel.Editor
             Set(grip, "radius", 0.13f);
             TwistRing ring = node.gameObject.AddComponent<TwistRing>();
             Set(ring, "visual", visual);
-            // Acoplado, el manómetro queda sin giro: el rótulo mira a la persona.
-            RectTransform help = Tag(node, "Cierra la mano aquí y gira", Vector3.zero, default, 0.0005f);
-            help.SetPositionAndRotation(gauge.TransformPoint(new Vector3(0f, 0.12f, -0.06f)), gauge.rotation);
+            Set(ring, "guide", TurnGuide(node, gauge));
             return ring;
+        }
+
+        /// <summary>Rótulo junto a la perilla y estela que da vueltas a su alrededor hacia donde se gira.</summary>
+        private static GameObject TurnGuide(Transform ring, Transform gauge)
+        {
+            const float edge = 0.045f;
+            Transform guide = Node(ring, "Guia de giro", Vector3.zero);
+            // Acoplado, el manómetro queda sin giro: el rótulo mira a la persona.
+            RectTransform sign = Tag(guide, "Agarra y gira", Vector3.zero, default, 0.0005f);
+            float half = sign.sizeDelta.x * sign.localScale.x / 2f;
+            sign.SetPositionAndRotation(ring.position + gauge.rotation * new Vector3(edge + 0.015f + half, 0f, -0.02f), gauge.rotation);
+
+            Transform orbit = Node(guide, "Sentido", Vector3.up * 0.014f);
+            Set(orbit.gameObject.AddComponent<Spin>(), "degreesPerSecond", 120f);
+            for (int i = 0; i < 7; i++)
+                Shape(orbit, "Estela", PrimitiveType.Sphere, Quaternion.Euler(0f, -14f * i, 0f) * Vector3.forward * edge, Vector3.one * (0.013f - 0.0014f * i), Ghost);
+            return guide.gameObject;
         }
 
         /// <summary>Escáner de pie sobre el carro, con la pantalla hacia la persona y el conector con su cable.</summary>

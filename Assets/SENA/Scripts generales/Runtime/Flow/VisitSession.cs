@@ -17,6 +17,11 @@ namespace Sena.Runtime
         /// <summary>Ajuste de altura calibrado por la persona; vacío si no ha calibrado.</summary>
         public static float? HeightOffset { get; set; }
 
+        /// <summary>
+        /// Hacia qué lado del cuarto trabaja la persona, en grados desde el frente del visor; vacío si aún no se sabe.
+        /// </summary>
+        public static float? RealFront { get; set; }
+
         public static bool HasCompletedModules => Completed.Count > 0;
         public static void Complete(string moduleCode) => Completed.Add(moduleCode);
         public static bool IsCompleted(string moduleCode) => Completed.Contains(moduleCode);
@@ -28,6 +33,7 @@ namespace Sena.Runtime
             _code = null;
             InductionDone = false;
             HeightOffset = null;
+            RealFront = null;
         }
     }
 }

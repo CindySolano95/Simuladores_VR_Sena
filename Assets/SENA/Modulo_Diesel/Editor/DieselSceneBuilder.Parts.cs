@@ -60,7 +60,7 @@ namespace Sena.Modulo.Diesel.Editor
         private static void CloseCover(Transform content, ArtModel engine)
         {
             Fixed(content, "tapa_valvulas", PlaceOf(content, engine.Anchor("SLOT_TAPA_VALVULAS")));
-            foreach (Transform anchor in Anchors(engine, "SLOT_PERNO_", 8)) Fixed(content, "perno_tapa", PlaceOf(content, anchor) + Vector3.down * 0.03f);
+            foreach (Transform anchor in Anchors(engine, "SLOT_PERNO_", 8)) Fixed(content, "perno_tapa", PlaceOf(content, anchor) + Vector3.down * ArtFittings.BoltHeadMiddle);
         }
 
         /// <summary>Pieza del modelo entregado, buscada por su nombre.</summary>
@@ -99,19 +99,26 @@ namespace Sena.Modulo.Diesel.Editor
         private static WearableItem Goggles(Transform content, ToolItem item) =>
             Wearable(item, Unseen(content, "Gafas puestas"), WearPlace.Face);
 
-        /// <summary>Guantes: las manos toman su material y siguen moviendo los dedos. Se retiran al terminar la tarea.</summary>
-        private static WearableItem Gloves(Transform content, ToolItem item)
+        /// <summary>Guantes por ponerse: se ven en las manos desde que se acercan a la otra mano.</summary>
+        private static WearableItem Gloves(Transform content, ToolItem item) =>
+            Wearable(item, GlovesOn(content).gameObject, WearPlace.OtherHand, false);
+
+        /// <summary>Guantes puestos mientras dura la estación: las manos toman su material y siguen moviendo los dedos.</summary>
+        private static GlovedHands GlovesOn(Transform content)
         {
             GlovedHands gloved = Node(content, "Guantes puestos", Vector3.zero).gameObject.AddComponent<GlovedHands>();
-            Set(gloved, "hands", new[] { _left, _right });
+            Set(gloved, "skins", new[] { _left, _right }.SelectMany(h => h.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                .Select(r => new HandSkin { renderer = r, bare = r.sharedMaterial }).ToArray());
             Set(gloved, "glove", Color("Guante", "#4A4742"));
-            return Wearable(item, gloved.gameObject, WearPlace.OtherHand, false);
+            return gloved;
         }
 
         /// <summary>Prenda que la persona no alcanza a verse puesta.</summary>
         private static GameObject Unseen(Transform content, string name) => Node(content, name, Vector3.zero).gameObject;
 
         // ---------- Interfaz ----------
+
+        private const float NameScale = 0.00045f;
 
         /// <summary>Rótulo del taller sobre un anclaje: +Y sale de la superficie.</summary>
         private static void Sign(Transform anchor, string sprite, string text, float textOffset, Color color, float scale)
@@ -121,6 +128,18 @@ namespace Sena.Modulo.Diesel.Editor
             Panel(canvas, sprite, Vector2.zero, canvas.sizeDelta);
             Label(canvas, text, new Vector2(textOffset, 0f), new Vector2(216f - 2f * textOffset, 60), 28, TextAlignmentOptions.Center, true, color);
         }
+
+        /// <summary>Nombre corto sobre un objeto: siempre mira a la persona, a la altura indicada desde su base.</summary>
+        private static RectTransform FloatingName(Transform node, string text, float height)
+        {
+            RectTransform canvas = Tag(node, text, Vector3.up * height, default, NameScale);
+            Set(canvas.gameObject.AddComponent<CaptionBillboard>(), "height", height);
+            return canvas;
+        }
+
+        /// <summary>Nombre que se lee mientras el objeto no está en la mano.</summary>
+        private static void Named(ToolItem item, string text, float height) =>
+            Set(FloatingName(item.transform, text, height).gameObject.AddComponent<NamePlate>(), "item", item);
 
         /// <summary>Botón suelto que solo se ve con la tarea en curso.</summary>
         private static SafeButton RunningButton(TaskController task, string field, Transform content, string text, Vector3 position, float yaw)

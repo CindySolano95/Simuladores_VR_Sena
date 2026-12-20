@@ -17,16 +17,18 @@ MonoBehaviour:
   place: Taller
   placeDetail: alistar
   instruction: "Te damos la bienvenida al taller. Antes de tocar el motor, prot\xE9gete
-    y alista tus herramientas.\n\n1. Ponte cada prenda acerc\xE1ndola a tu otra mano.
-    Las gafas, ll\xE9valas a tu cara.\n2. Deja el reloj y el anillo en la bandeja:
-    se pueden enganchar.\n3. Aleja el limpiador de frenos de las chispas: es inflamable.\n4.
-    Lleva al carro lo que sirve para medir y desarmar, y ci\xE9rralo.\n\n<b>Meta:
-    60 segundos</b>"
+    y alista tus herramientas.\n\n1. Ponte el overol y las botas acerc\xE1ndolos
+    a tu otra mano.\n2. Deja el reloj y el anillo en la bandeja: se pueden enganchar.\n3.
+    Lleva el limpiador de frenos al estante de inflamables, a tu izquierda.\n4. Guarda
+    en el carro, a tu derecha, las gafas, los guantes y lo que sirve para medir y
+    desarmar.\n5. Cierra el carro.\n\n<b>Meta: 60 segundos</b>"
   goalSeconds: 60
   steps:
-  - "Asegura tu protecci\xF3n personal"
-  - "Equipos de medici\xF3n y desarmado"
-  - Cierra el carro
+  - Ponte el overol y las botas
+  - Deja reloj y anillo en la bandeja
+  - Aleja el limpiador de las chispas
+  - Guarda gafas y guantes en el carro
+  - Carga las herramientas y cierra
   events:
   - id: MOT.T1.E01
     label: Se pone el overol
@@ -35,23 +37,23 @@ MonoBehaviour:
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: Ponte el overol, las gafas, los guantes y las botas.
+    hint: "Toma el overol y ac\xE9rcalo a tu otra mano para pon\xE9rtelo."
   - id: MOT.T1.E02
-    label: Se pone las gafas de seguridad
-    step: 0
+    label: Alista las gafas de seguridad
+    step: 3
     variable: 0
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: "A\xFAn te falta protecci\xF3n personal."
+    hint: "Lleva las gafas al carro, a tu derecha: las usar\xE1s en el motor."
   - id: MOT.T1.E03
-    label: Se pone los guantes de nitrilo
-    step: 0
+    label: Alista los guantes de nitrilo
+    step: 3
     variable: 0
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: "A\xFAn te falta protecci\xF3n personal."
+    hint: "Lleva los guantes al carro, a tu derecha: los usar\xE1s en el motor."
   - id: MOT.T1.E04
     label: Se pone las botas de seguridad
     step: 0
@@ -59,10 +61,10 @@ MonoBehaviour:
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: "A\xFAn te falta protecci\xF3n personal."
+    hint: "Toma las botas y ac\xE9rcalas a tu otra mano para pon\xE9rtelas."
   - id: MOT.T1.E05
     label: Retira reloj y anillo y los deja en la bandeja
-    step: 0
+    step: 1
     variable: 3
     errorType: 1
     blocking: 0
@@ -70,7 +72,7 @@ MonoBehaviour:
     hint: 'Mira tus manos: lo que se puede enganchar va en la bandeja personal.'
   - id: MOT.T1.E06
     label: Aleja el limpiador inflamable de las chispas
-    step: -1
+    step: 2
     variable: 3
     errorType: 1
     blocking: 0
@@ -78,7 +80,7 @@ MonoBehaviour:
     hint: 
   - id: MOT.T1.E07
     label: Selecciona el calibrador de galgas
-    step: 1
+    step: 4
     variable: 0
     errorType: 2
     blocking: 0
@@ -86,7 +88,7 @@ MonoBehaviour:
     hint: "Lleva al carro lo que necesitas para medir y desarmar, y ci\xE9rralo."
   - id: MOT.T1.E08
     label: Selecciona el manual de servicio
-    step: 1
+    step: 4
     variable: 0
     errorType: 2
     blocking: 0
@@ -94,7 +96,7 @@ MonoBehaviour:
     hint: 
   - id: MOT.T1.E09
     label: "Selecciona las llaves milim\xE9tricas"
-    step: 1
+    step: 4
     variable: 0
     errorType: 2
     blocking: 0
