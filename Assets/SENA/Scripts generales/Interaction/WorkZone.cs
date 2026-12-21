@@ -1,10 +1,9 @@
 using System;
-using Sena.Interaction;
 using UnityEngine;
 
-namespace Sena.Modulo.Diesel
+namespace Sena.Interaction
 {
-    /// <summary>Zona del motor que se elige acercando la mano.</summary>
+    /// <summary>Zona de trabajo que se elige acercando la mano.</summary>
     [RequireComponent(typeof(TouchTarget))]
     public sealed class WorkZone : MonoBehaviour
     {

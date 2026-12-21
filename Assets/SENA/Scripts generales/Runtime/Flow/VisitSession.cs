@@ -22,6 +22,11 @@ namespace Sena.Runtime
         /// </summary>
         public static float? RealFront { get; set; }
 
+        /// <summary>
+        /// Esta persona necesita completar los gestos con el rayo y el gatillo. Cada módulo decide si lo ofrece.
+        /// </summary>
+        public static bool AssistanceRequested { get; set; }
+
         public static bool HasCompletedModules => Completed.Count > 0;
         public static void Complete(string moduleCode) => Completed.Add(moduleCode);
         public static bool IsCompleted(string moduleCode) => Completed.Contains(moduleCode);
@@ -34,6 +39,7 @@ namespace Sena.Runtime
             InductionDone = false;
             HeightOffset = null;
             RealFront = null;
+            AssistanceRequested = false;
         }
     }
 }

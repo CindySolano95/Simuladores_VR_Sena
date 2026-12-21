@@ -59,6 +59,9 @@ namespace Sena.Modulo.Diesel
     [Serializable]
     public sealed class EmissionsParameters
     {
+        /// <summary>Con esta clave se recuerda en el visor la última partida. No debe cambiar.</summary>
+        public const string LastInterferencesKey = "MOT.T4.ultimas_interferencias";
+
         public TimedCaptureSettings capture = new TimedCaptureSettings();
         public AnomalyCatalog interferences = new AnomalyCatalog();
         [Tooltip("Segundos de la captura en los que puede aparecer una interferencia (mínimo y máximo).")]

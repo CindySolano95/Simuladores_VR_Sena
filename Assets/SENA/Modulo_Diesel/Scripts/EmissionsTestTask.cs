@@ -87,8 +87,8 @@ namespace Sena.Modulo.Diesel
         private PlannedInterference[] Plan(int seed)
         {
             EmissionsParameters settings = parameters.emissions;
-            AnomalyDraw draw = new AnomalyDeck(settings.interferences).Draw(SeededRandom.Derive(seed, "MOT.T4"), LastInterferences.Load());
-            LastInterferences.Save(draw.Variants);
+            AnomalyDraw draw = new AnomalyDeck(settings.interferences).Draw(SeededRandom.Derive(seed, "MOT.T4"), LastInterferences.Load(EmissionsParameters.LastInterferencesKey));
+            LastInterferences.Save(EmissionsParameters.LastInterferencesKey, draw.Variants);
             var random = new SeededRandom(SeededRandom.Derive(seed, "MOT.T4.momento"));
             return draw.Variants.Select((id, capture) => new PlannedInterference(id,
                 Mathf.Lerp(settings.onsetRange.x, settings.onsetRange.y, (float)random.NextDouble()), settings.visibleSeconds, capture)).ToArray();

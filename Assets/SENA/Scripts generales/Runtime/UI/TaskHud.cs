@@ -94,7 +94,8 @@ namespace Sena.Runtime
             audioSource.PlayOneShot(stepClip);
         }
 
-        public void Notify(string message, NoticeKind kind = NoticeKind.Warning)
+        /// <param name="spokenSeconds">Duración de la voz: el texto se queda al menos mientras suena.</param>
+        public void Notify(string message, NoticeKind kind = NoticeKind.Warning, float spokenSeconds = 0f)
         {
             LastNotice = message;
             NoticeStyle style = theme.Notice(kind);
@@ -104,13 +105,13 @@ namespace Sena.Runtime
             notice.text = message;
             audioSource.PlayOneShot(noticeClip);
             if (_noticeRoutine != null) StopCoroutine(_noticeRoutine);
-            _noticeRoutine = StartCoroutine(ShowNotice());
+            _noticeRoutine = StartCoroutine(ShowNotice(Mathf.Max(NoticeSeconds, spokenSeconds)));
         }
 
-        private IEnumerator ShowNotice()
+        private IEnumerator ShowNotice(float seconds)
         {
             noticeRoot.SetActive(true);
-            yield return new WaitForSeconds(NoticeSeconds);
+            yield return new WaitForSeconds(seconds);
             noticeRoot.SetActive(false);
             _noticeRoutine = null;
         }

@@ -17,5 +17,14 @@ namespace Sena.Runtime
         [Tooltip("Mensaje de descanso después del resultado.")]
         public string restTitle;
         [TextArea(2, 4)] public string restMessage;
+        [Tooltip("Completar los gestos con el rayo y el gatillo. Apagado mientras el módulo no tenga sus gestos asistidos.")]
+        public AssistanceMode assistance;
+
+        /// <summary>Lo que dice la voz en la pantalla de la misión.</summary>
+        public string SpokenMission => $"{mission} {controls}".Trim();
+
+        /// <param name="requested">El facilitador lo pidió para esta persona.</param>
+        public bool UsesAssistance(bool requested) =>
+            assistance == AssistanceMode.Always || (assistance == AssistanceMode.OnRequest && requested);
     }
 }

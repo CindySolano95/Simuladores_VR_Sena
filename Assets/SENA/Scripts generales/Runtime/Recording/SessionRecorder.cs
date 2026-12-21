@@ -32,6 +32,7 @@ namespace Sena.Runtime
         private readonly string _session = Guid.NewGuid().ToString("N").Substring(0, 8);
         private readonly string _basePath;
         private FileStream _stream;
+        private float _assistedSeconds;
 
         public SessionRecorder(string moduleCode)
         {
@@ -53,6 +54,13 @@ namespace Sena.Runtime
         public void WritePause(int task, float elapsed, string detail) =>
             Write(new Line { type = "pausa", task = task, value = Invariant(elapsed), detail = detail });
 
+        /// <summary>Marca que la tarea se hizo con el modo de asistencia. Es un ajuste razonable: no cambia el resultado.</summary>
+        public void WriteAssistance(int task, float seconds)
+        {
+            _assistedSeconds += seconds;
+            Write(new Line { type = "asistencia", task = task, value = Invariant(seconds), detail = "ajuste razonable" });
+        }
+
         public void WriteFailure(EvaluationEvent item) =>
             Write(new Line { type = "intento", task = item.Task, id = item.Id, failures = item.Failures });
 
@@ -71,6 +79,8 @@ namespace Sena.Runtime
                 csv.Append($"{_session};{item.Task};{item.Id};{item.Variable};{ResultText.Number(item.Value, "0.00")};{item.Failures};{YesNo(item.HintUsed)};{YesNo(item.Omitted)}\n");
             foreach (KeyValuePair<EvaluationVariable, double> variable in report.Variables)
                 csv.Append($"{_session};;;{variable.Key};{ResultText.Number(variable.Value, "0.00")};;;\n");
+            if (_assistedSeconds > 0f)
+                csv.Append($"{_session};;Ajuste razonable;Modo de asistencia;{ResultText.Number(_assistedSeconds, "0.0")};;;\n");
             csv.Append($"{_session};;;ICO;{ResultText.Number(report.Index, "0.00")};;;\n");
             Guard(() => File.WriteAllText(_basePath + ".csv", csv.ToString(), new UTF8Encoding(true)));
         }

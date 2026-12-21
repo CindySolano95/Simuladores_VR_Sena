@@ -26,7 +26,7 @@ namespace Sena.Modulo.Diesel.Tests
         [SetUp]
         public void OpenGarage()
         {
-            _lastInterferences = LastInterferences.Load();
+            _lastInterferences = LastInterferences.Load(EmissionsParameters.LastInterferencesKey);
             _scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             _task = InScene<EmissionsTestTask>();
             _smoke = InScene<ExhaustSmoke>();
@@ -36,7 +36,7 @@ namespace Sena.Modulo.Diesel.Tests
         public void CloseGarage()
         {
             EditorSceneManager.CloseScene(_scene, true);
-            LastInterferences.Save(_lastInterferences);
+            LastInterferences.Save(EmissionsParameters.LastInterferencesKey, _lastInterferences);
         }
 
         [Test]
@@ -115,6 +115,9 @@ namespace Sena.Modulo.Diesel.Tests
             public void AddEvent(string eventId, EvaluationVariable variable, ErrorType errorType) { }
             public void Notify(string message) { }
             public void ReportProgress() { }
+            public bool AssistanceOn => false;
+            public void WaitForSupply() { }
+            public void SupplyTaken() { }
         }
     }
 }

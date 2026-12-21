@@ -62,22 +62,28 @@ namespace Sena.Modulo.Diesel.PlayTests
         public IEnumerator SinErrores_TodoValeUno() => Run(Plan.Ideal, 1f, e => Assert.AreEqual("1/0", Score(e), e.Id));
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator ErroresCorregidos_ValoranLaCorreccion() => Run(Plan.Corrected, 1f, e =>
+        public IEnumerator ErroresCorregidos_ValoranLaCorreccion() => Run(Plan.Corrected, 1f, CheckCorrected);
+
+        /// <summary>El mismo recorrido con la asistencia encendida: vale exactamente lo mismo y solo se agrega la marca.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ConAsistencia_LaValoracionEsLaMisma() => Run(Plan.Corrected, 1f, CheckCorrected, true);
+
+        private static void CheckCorrected(EvaluationEvent e)
         {
             string expected = CorrectedEvents.FirstOrDefault(c => c.StartsWith(e.Id.Substring(4) + "="));
             Assert.AreEqual(expected?.Split('=')[1] ?? "1/0", Score(e), e.Id);
-        });
+        }
 
         [UnityTest, Timeout(600000)]
         public IEnumerator TiempoAgotado_CierraCadaTarea() => Run(Plan.Idle, 8f, e => Assert.AreEqual(0d, e.Value, e.Id));
 
-        private IEnumerator Run(Plan plan, float timeScale, Action<EvaluationEvent> check)
+        private IEnumerator Run(Plan plan, float timeScale, Action<EvaluationEvent> check, bool assisted = false)
         {
             XRGeneralSettings xr = XRGeneralSettings.Instance;
             if (xr != null && xr.Manager != null && xr.Manager.activeLoader != null) Assert.Ignore("Hay un visor activo: esta prueba se corre sin visor.");
 
             _environment = new DieselEnvironment(1);
-            yield return _environment.LoadScene();
+            yield return _environment.LoadScene(assisted ? SharedFlowTests.TurnAssistanceOn : null);
             var runner = Find<ModuleRunner>();
             int count = Field<TaskController[]>(runner, "tasks").Length;
             Time.timeScale = timeScale;
@@ -107,19 +113,22 @@ namespace Sena.Modulo.Diesel.PlayTests
             int events = runner.Events.Count;
             double score = runner.Report.Index;
             yield return _environment.UnloadScene();
-            AssertFiles(events, score);
+            AssertFiles(events, score, assisted ? count : 0);
         }
 
         private static string Score(EvaluationEvent e) => $"{e.Value.ToString("0.##", Invariant)}/{e.Failures}{(e.Omitted ? "o" : "")}";
 
-        private void AssertFiles(int events, double index)
+        private void AssertFiles(int events, double index, int assistedTasks)
         {
             string[] files = _environment.OwnFiles();
             Assert.AreEqual(2, files.Length, "La sesión debe dejar un .jsonl y un .csv: " + string.Join(", ", files));
             StringAssert.Contains("_MOT_", Path.GetFileName(files[0]));
             string[] lines = File.ReadAllLines(files.Single(f => f.EndsWith(".jsonl")));
             Assert.AreEqual(events, lines.Count(l => l.Contains("\"type\":\"evento\"")), "Una resolución por evento");
-            string last = File.ReadAllLines(files.Single(f => f.EndsWith(".csv"))).Last();
+            Assert.AreEqual(assistedTasks, lines.Count(l => l.Contains("\"type\":\"asistencia\"")), "Una marca de asistencia por tarea, solo si se usó");
+            string[] csv = File.ReadAllLines(files.Single(f => f.EndsWith(".csv")));
+            Assert.AreEqual(assistedTasks > 0 ? 1 : 0, csv.Count(l => l.Contains(";Ajuste razonable;")));
+            string last = csv.Last();
             StringAssert.Contains($";ICO;{ResultText.Number(index, "0.00")};", last);
         }
     }

@@ -40,9 +40,13 @@ namespace Sena.Modulo.Diesel.PlayTests
         /// <summary>Archivos que escribió esta prueba.</summary>
         public string[] OwnFiles() => Snapshot().Keys.Where(f => !_sessionsBefore.ContainsKey(f)).Select(f => Path.Combine(SessionsFolder, f)).ToArray();
 
-        public IEnumerator LoadScene()
+        /// <param name="prepare">Ajusta el módulo antes de que empiece, sin tocar la escena guardada.</param>
+        public IEnumerator LoadScene(Action<ModuleRunner> prepare = null)
         {
+            void Prepare(Scene scene, LoadSceneMode mode) => prepare?.Invoke(DieselDriver.Find<ModuleRunner>());
+            SceneManager.sceneLoaded += Prepare;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            SceneManager.sceneLoaded -= Prepare;
             _scene = SceneManager.GetSceneByPath(ScenePath);
             Assert.IsTrue(_scene.isLoaded, "La escena de M04 no cargó.");
         }

@@ -14,6 +14,7 @@ namespace Sena.Runtime
     public sealed class ModuleRunner : MonoBehaviour, ITaskContext
     {
         private const float TickSeconds = 0.25f;
+        private const float ClosingSeconds = 2f;
 
         [SerializeField] private ModuleDefinition module;
         [SerializeField] private RulesAsset rules;
@@ -25,19 +26,17 @@ namespace Sena.Runtime
         [SerializeField] private PauseMenu pauseMenu;
         [SerializeField] private TaskHud hud;
         [SerializeField] private ScreenFader fader;
+        [Tooltip("Opcional: voz en off. Sin ella, todo se muestra solo por escrito.")]
+        [SerializeField] private Narrator narrator;
         [Tooltip("Escena del pasillo. Si no está incluida en la aplicación, el módulo vuelve a empezar.")]
         [SerializeField] private string homeScene = "Bienvenida";
 
         private readonly WaitForSeconds _tick = new WaitForSeconds(TickSeconds);
+        private readonly TaskClock _clock = new TaskClock();
         private EvaluationLedger _ledger;
         private SessionRecorder _recorder;
         private TaskController _current;
         private bool _taskFinished;
-        private bool _suspended;
-        private bool _paused;
-        private float _elapsed;
-        private float _lastClock;
-        private float _idle;
         private int _hintsShown;
 
         public event Action<ModuleState> StateChanged;
@@ -46,6 +45,9 @@ namespace Sena.Runtime
         public int TaskIndex { get; private set; } = -1;
         public ScoreReport Report { get; private set; }
         public IReadOnlyList<EvaluationEvent> Events => _ledger.Events;
+        public bool AssistanceOn { get; private set; }
+
+        private bool IsPaused => (_clock.Stops & ClockStop.Menu) != 0;
 
         private FloatingPanel[] Panels => new FloatingPanel[] { mission, dialog, result, pauseMenu };
 
@@ -56,6 +58,7 @@ namespace Sena.Runtime
             pauseMenu.Resumed += Resume;
             pauseMenu.RepeatRequested += RepeatInstruction;
             pauseMenu.HelpRequested += OnHelpRequested;
+            _clock.SupplyExpired += OnSupplyExpired;
         }
 
         private void OnDisable()
@@ -65,6 +68,7 @@ namespace Sena.Runtime
             pauseMenu.Resumed -= Resume;
             pauseMenu.RepeatRequested -= RepeatInstruction;
             pauseMenu.HelpRequested -= OnHelpRequested;
+            _clock.SupplyExpired -= OnSupplyExpired;
         }
 
         private IEnumerator Start()
@@ -80,7 +84,9 @@ namespace Sena.Runtime
             yield return fader.FadeIn();
 
             SetState(ModuleState.Mission);
+            Say(module.SpokenMission);
             yield return mission.ShowAndWait(module, Array.ConvertAll(tasks, t => t.Definition));
+            Hush();
 
             for (int i = 0; i < tasks.Length; i++) yield return RunTask(i);
             yield return ShowResult();
@@ -96,41 +102,39 @@ namespace Sena.Runtime
 
         private void SetSuspended(bool suspended)
         {
-            if (suspended) AdvanceClock();
-            _suspended = suspended;
-            _lastClock = Time.time;
+            if (suspended) _clock.Stop(ClockStop.Headset, Time.time);
+            else _clock.Continue(ClockStop.Headset, Time.time);
+            if (narrator != null) narrator.SetPaused(suspended);
         }
 
         /// <summary>El menú solo se abre con el reloj corriendo; el mismo botón lo cierra.</summary>
         private void OnMenuPressed()
         {
             if (pauseMenu.IsVisible) Resume();
-            else if (!_paused && State == ModuleState.TaskActive && !_taskFinished) Pause();
+            else if (!IsPaused && _clock.IsRunning) Pause();
         }
 
         private void Pause()
         {
-            AdvanceClock();
-            _paused = true;
+            _clock.Stop(ClockStop.Menu, Time.time);
             _current.SetPaused(true);
             // Al soltar lo que había en la mano, la tarea pudo quedar terminada.
             if (_taskFinished)
             {
-                _paused = false;
                 _current.SetPaused(false);
                 return;
             }
+            Hush();
             PlacePanels(_current);
             pauseMenu.Show();
-            _recorder.WritePause(TaskIndex + 1, _elapsed, "inicio");
+            WritePause("inicio");
         }
 
         private void Resume()
         {
             pauseMenu.Hide();
-            _recorder.WritePause(TaskIndex + 1, _elapsed, "fin");
-            _lastClock = Time.time;
-            _paused = false;
+            WritePause("fin");
+            _clock.Continue(ClockStop.Menu, Time.time);
             _current.SetPaused(false);
         }
 
@@ -139,11 +143,37 @@ namespace Sena.Runtime
         private IEnumerator ShowInstructionAgain()
         {
             pauseMenu.Hide();
-            yield return dialog.ShowAndWait(Overline(TaskIndex), _current.Definition.title, _current.Definition.instruction, "Reanudar");
+            yield return ShowInstruction(TaskIndex, "Reanudar");
             Resume();
         }
 
-        private void OnHelpRequested() => _recorder.WritePause(TaskIndex + 1, _elapsed, "ayuda");
+        private IEnumerator ShowInstruction(int index, string buttonText)
+        {
+            TaskDefinition definition = tasks[index].Definition;
+            Say(definition.instruction);
+            yield return dialog.ShowAndWait(Overline(index), definition.title, definition.instruction, buttonText);
+            Hush();
+        }
+
+        private void OnHelpRequested() => WritePause("ayuda");
+
+        private void WritePause(string detail) => _recorder.WritePause(TaskIndex + 1, _clock.Elapsed, detail);
+
+        public void WaitForSupply()
+        {
+            if (_clock.Stop(ClockStop.Supply, Time.time)) WritePause("inicio · reposición");
+        }
+
+        public void SupplyTaken()
+        {
+            if (_clock.Continue(ClockStop.Supply, Time.time)) WritePause("fin · reposición");
+        }
+
+        private void OnSupplyExpired()
+        {
+            WritePause("fin · reposición sin tomar");
+            Tell(RunnerTexts.ClockRunsAgain);
+        }
 
         private string Overline(int index) => $"Tarea {index + 1} de {tasks.Length} · {tasks[index].Definition.moment}";
 
@@ -155,6 +185,7 @@ namespace Sena.Runtime
                 foreach (EventDefinition item in tasks[i].Definition.events) _ledger.Add(item.ToEvent(i + 1));
                 _ledger.Add(new EvaluationEvent(TimeEventId(i), i + 1, EvaluationVariable.Pressure, ErrorType.None));
             }
+            AssistanceOn = module.UsesAssistance(VisitSession.AssistanceRequested);
             _recorder = new SessionRecorder(module.code);
             _ledger.EventFailed += _recorder.WriteFailure;
             _ledger.EventResolved += OnEventResolved;
@@ -199,11 +230,10 @@ namespace Sena.Runtime
             }
 
             SetState(ModuleState.Instruction);
-            yield return dialog.ShowAndWait(Overline(index), definition.title, definition.instruction, "Comenzar");
+            yield return ShowInstruction(index, "Comenzar");
 
             _taskFinished = false;
-            _elapsed = 0f;
-            _lastClock = Time.time;
+            _clock.Begin(Time.time, rules.supplyWaitSeconds);
             ReportProgress();
             hud.Show(Overline(index), definition.title, definition.steps, index);
             _recorder.WriteTaskStart(index + 1, definition.title);
@@ -213,52 +243,45 @@ namespace Sena.Runtime
 
             float limit = definition.goalSeconds + rules.evaluation.overtimeLimitSeconds;
             bool lateNotified = false;
-            while (!_taskFinished && _elapsed < limit)
+            while (!_taskFinished && _clock.Elapsed < limit)
             {
-                hud.SetClock(_elapsed, definition.goalSeconds, limit);
-                if (!lateNotified && _elapsed >= definition.goalSeconds && !hud.IsNoticeVisible)
+                hud.SetClock(_clock.Elapsed, definition.goalSeconds, limit);
+                if (!lateNotified && _clock.Elapsed >= definition.goalSeconds && !hud.IsNoticeVisible)
                 {
                     lateNotified = true;
-                    hud.Notify($"Pasaste el tiempo meta. Tienes {rules.evaluation.overtimeLimitSeconds:0} segundos más para terminar.");
+                    Tell(RunnerTexts.Overtime(rules.evaluation.overtimeLimitSeconds));
                 }
                 yield return _tick;
-                AdvanceClock();
+                _clock.Advance(Time.time);
                 UpdateHints(definition);
             }
 
             _current.Finished -= OnTaskFinished;
+            _clock.End(Time.time);
+            // Un menú abierto no debe quedar sobre la siguiente estación.
+            if (pauseMenu.IsVisible) Resume();
             bool timeUp = !_taskFinished;
             _current.End(timeUp);
-            _ledger.CompleteWithValue(TimeEventId(index), rules.evaluation.TimeValue(_elapsed, definition.goalSeconds));
+            _ledger.CompleteWithValue(TimeEventId(index), rules.evaluation.TimeValue(_clock.Elapsed, definition.goalSeconds));
             _ledger.CloseTask(index + 1);
-            _recorder.WriteTaskEnd(index + 1, _elapsed, timeUp);
-            if (timeUp) hud.Notify("El tiempo de esta estación terminó. Continuemos.");
-            else hud.Notify("Estación completada.", NoticeKind.Ok);
-            yield return new WaitForSeconds(2f);
+            _recorder.WriteTaskEnd(index + 1, _clock.Elapsed, timeUp);
+            if (AssistanceOn) _recorder.WriteAssistance(index + 1, _clock.Elapsed);
+            float spoken = timeUp ? Tell(RunnerTexts.TimeUp) : Tell(RunnerTexts.StationDone, NoticeKind.Ok);
+            yield return new WaitForSeconds(Mathf.Max(ClosingSeconds, spoken));
             hud.Hide();
         }
 
         private void OnTaskFinished()
         {
-            AdvanceClock();
+            SupplyTaken();
+            _clock.End(Time.time);
             _taskFinished = true;
-        }
-
-        private void AdvanceClock()
-        {
-            float now = Time.time;
-            if (!_suspended && !_paused && State == ModuleState.TaskActive && !_taskFinished)
-            {
-                _elapsed += now - _lastClock;
-                _idle += now - _lastClock;
-            }
-            _lastClock = now;
         }
 
         private void UpdateHints(TaskDefinition definition)
         {
             float wait = _hintsShown == 0 ? rules.hintAfterSeconds : rules.repeatHintAfterSeconds;
-            if (_taskFinished || _paused || _hintsShown > 1 || _idle < wait) return;
+            if (_taskFinished || IsPaused || _hintsShown > 1 || _clock.Idle < wait) return;
 
             EventDefinition pending = definition.events.Find(e => !_ledger.IsResolved(e.id) && !string.IsNullOrEmpty(e.hint));
             if (pending == null) return;
@@ -266,7 +289,7 @@ namespace Sena.Runtime
             foreach (EventDefinition item in definition.events)
                 if (item == pending || (!string.IsNullOrEmpty(pending.actionKey) && item.actionKey == pending.actionKey))
                     _ledger.UseHint(item.id);
-            hud.Notify(pending.hint);
+            Tell(pending.hint);
             _current.ShowHint(pending.id);
         }
 
@@ -278,7 +301,9 @@ namespace Sena.Runtime
             bool hasHome = SceneLoader.Exists(homeScene);
             SetState(ModuleState.Completed);
             yield return result.ShowAndWait(module, Report, "Continuar");
+            Say(module.restMessage);
             yield return dialog.ShowAndWait("Fin de la jornada", module.restTitle, module.restMessage, hasHome ? "Volver al pasillo" : "Volver al inicio");
+            Hush();
             yield return fader.FadeOut();
             if (!hasHome) VisitSession.Reset();
             SceneLoader.Load(hasHome ? homeScene : SceneManager.GetActiveScene().name);
@@ -309,7 +334,7 @@ namespace Sena.Runtime
             if (outcome != FailOutcome.Ignored && !string.IsNullOrEmpty(warning))
             {
                 EventDefinition definition = _current.Definition.events.Find(e => e.id == eventId);
-                hud.Notify(warning, definition != null && definition.blocking ? NoticeKind.Block : NoticeKind.Warning);
+                Tell(warning, definition != null && definition.blocking ? NoticeKind.Block : NoticeKind.Warning);
                 player.Vibrate();
             }
             return outcome;
@@ -326,11 +351,26 @@ namespace Sena.Runtime
             if (!_ledger.Contains(eventId)) _ledger.Add(new EvaluationEvent(eventId, TaskIndex + 1, variable, errorType));
         }
 
-        public void Notify(string message) => hud.Notify(message);
+        public void Notify(string message) => Tell(message);
+
+        /// <summary>Muestra el aviso y lo dice en voz alta. Devuelve cuánto dura la voz.</summary>
+        private float Tell(string message, NoticeKind kind = NoticeKind.Warning)
+        {
+            float spoken = Say(message);
+            hud.Notify(message, kind, spoken);
+            return spoken;
+        }
+
+        private float Say(string text) => narrator != null ? narrator.Say(text) : 0f;
+
+        private void Hush()
+        {
+            if (narrator != null) narrator.Stop();
+        }
 
         public void ReportProgress()
         {
-            _idle = 0f;
+            _clock.ResetIdle();
             _hintsShown = 0;
         }
     }

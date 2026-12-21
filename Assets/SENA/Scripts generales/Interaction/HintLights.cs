@@ -1,7 +1,6 @@
 using System;
-using Sena.Interaction;
 
-namespace Sena.Modulo.Diesel
+namespace Sena.Interaction
 {
     /// <summary>Qué objeto se ilumina con la pista de cada evento.</summary>
     [Serializable]

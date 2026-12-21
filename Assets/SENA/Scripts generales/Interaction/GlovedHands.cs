@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Sena.Modulo.Diesel
+namespace Sena.Interaction
 {
     /// <summary>
     /// Guantes puestos: las manos de la persona toman el material del guante, así los dedos siguen moviéndose.

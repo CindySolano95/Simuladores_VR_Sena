@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Sena.Core;
 using Sena.EditorTools;
 using Sena.Modulo.Diesel.Editor;
+using Sena.Runtime;
 using UnityEditor;
 using UnityEngine;
 
@@ -62,15 +63,18 @@ namespace Sena.Modulo.Diesel.Tests
         [Test]
         public void LasUltimasInterferencias_SeRecuerdanEntrePartidas()
         {
-            IReadOnlyList<string> before = LastInterferences.Load();
+            // La clave con la que ya se guardó en los visores: si cambia, se olvida la última partida.
+            const string Key = "MOT.T4.ultimas_interferencias";
+            Assert.AreEqual(Key, EmissionsParameters.LastInterferencesKey);
+            IReadOnlyList<string> before = LastInterferences.Load(Key);
             try
             {
-                LastInterferences.Save(new[] { "gota", "humo" });
-                CollectionAssert.AreEqual(new[] { "gota", "humo" }, LastInterferences.Load());
+                LastInterferences.Save(Key, new[] { "gota", "humo" });
+                CollectionAssert.AreEqual(new[] { "gota", "humo" }, LastInterferences.Load(Key));
             }
             finally
             {
-                LastInterferences.Save(before);
+                LastInterferences.Save(Key, before);
             }
         }
 

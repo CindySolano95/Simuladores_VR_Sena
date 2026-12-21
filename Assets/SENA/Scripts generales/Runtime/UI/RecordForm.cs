@@ -1,9 +1,8 @@
 using System;
-using Sena.Runtime;
 using TMPro;
 using UnityEngine;
 
-namespace Sena.Modulo.Diesel
+namespace Sena.Runtime
 {
     /// <summary>Planilla de selección, sin teclado. El botón se habilita al llenar todos los campos; fecha y hora se llenan solas.</summary>
     public sealed class RecordForm : MonoBehaviour

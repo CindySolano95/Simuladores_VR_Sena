@@ -35,6 +35,7 @@ namespace Sena.Runtime
         public Transform HudSpot => hudSpot;
         protected ITaskContext Context { get; private set; }
         public bool IsRunning => Context != null && !_paused;
+        public bool AssistanceOn => Context != null && Context.AssistanceOn;
 
         public void SetContentActive(bool active)
         {

@@ -15,5 +15,11 @@ namespace Sena.Runtime
         void Notify(string message);
         /// <summary>Reinicia la espera de la pista.</summary>
         void ReportProgress();
+        /// <summary>Los gestos se pueden completar con el rayo y el gatillo. No cambia intentos, tiempos ni valoración.</summary>
+        bool AssistanceOn { get; }
+        /// <summary>Detiene el reloj mientras se toma un elemento de reposición. Tiene un límite por tarea: después vuelve solo.</summary>
+        void WaitForSupply();
+        /// <summary>El elemento ya se tomó: el reloj vuelve a correr.</summary>
+        void SupplyTaken();
     }
 }
