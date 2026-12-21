@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Modulo.Ambiental.Editor",
+    "rootNamespace": "Sena.Modulo.Ambiental.Editor",
+    "references": ["Sena.Runtime", "Sena.Interaction", "Sena.EditorTools", "Sena.Modulo.Ambiental", "AutoHandAssembly"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
