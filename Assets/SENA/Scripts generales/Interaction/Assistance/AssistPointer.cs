@@ -66,7 +66,9 @@ namespace Sena.Interaction
             // Si hay un botón en el rayo, el gatillo es solo del botón: uno solo no debe hacer dos cosas.
             Point(panels.currTarget == null ? FindTarget() : null);
             AssistTarget working = _press.Track(_pointed, _trigger.IsPressed());
-            if (working != null) working.Hold(Time.deltaTime);
+            // Un gesto completo pide soltar el gatillo: si su destino vuelve a responder (escoger y deshacer),
+            // seguir sosteniendo no puede repetirlo.
+            if (working != null && working.Hold(Time.deltaTime)) _press.Forget();
         }
 
         /// <summary>El destino disponible más cercano; lo que haya delante no lo tapa.</summary>

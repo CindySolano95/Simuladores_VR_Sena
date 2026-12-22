@@ -29,13 +29,16 @@ namespace Sena.Interaction
         public bool IsComplete => Progress >= 1f;
         public bool IsAvailable => !IsComplete && isActiveAndEnabled && task != null && task.IsRunning && task.AssistanceOn;
 
-        public void Hold(float deltaSeconds)
+        /// <summary>Avanza el gesto. Devuelve verdadero solo en el paso que lo completa.</summary>
+        public bool Hold(float deltaSeconds)
         {
-            if (IsComplete) return;
+            if (IsComplete) return false;
             float before = Progress;
             Progress = Mathf.Min(1f, before + deltaSeconds / seconds);
             Worked?.Invoke(this, Progress - before);
-            if (IsComplete) Completed?.Invoke(this);
+            if (Progress < 1f) return false;
+            Completed?.Invoke(this);
+            return true;
         }
 
         /// <summary>Deja el gesto listo para repetirse.</summary>

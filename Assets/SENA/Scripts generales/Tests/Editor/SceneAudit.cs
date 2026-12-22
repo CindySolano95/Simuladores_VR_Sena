@@ -108,6 +108,7 @@ namespace Sena.Tests.Editor
                 return report;
             }
 
+            int previous = 0;
             for (int i = 0; i < tasks.arraySize; i++)
             {
                 var task = (TaskController)tasks.GetArrayElementAtIndex(i).objectReferenceValue;
@@ -117,8 +118,13 @@ namespace Sena.Tests.Editor
                     continue;
                 }
 
+                // El número es el de sus datos: un módulo que se arma por partes puede saltarse tareas que aún no existen,
+                // pero nunca cambiarles el orden.
+                int number = NumberOf(task.Definition, module.code) ?? i + 1;
                 string label = $"{module.code} tarea {i + 1}";
-                string prefix = $"{module.code}.T{i + 1}.";
+                if (number <= previous) report.Problems.Add($"{label}: sus datos son de la tarea {number}, que no va después de la {previous}");
+                previous = number;
+                string prefix = $"{module.code}.T{number}.";
                 var defined = new HashSet<string>(task.Definition.events.Select(e => e.id));
                 using var serializedTask = new SerializedObject(task);
 
@@ -141,6 +147,14 @@ namespace Sena.Tests.Editor
                 }
             }
             return report;
+        }
+
+        /// <summary>El número de tarea que comparten los ids de sus datos, o nada si no tiene eventos o no coinciden.</summary>
+        private static int? NumberOf(TaskDefinition definition, string moduleCode)
+        {
+            int[] numbers = definition.events.Select(e => e.id ?? string.Empty).Where(id => id.StartsWith(moduleCode + ".T"))
+                .Select(id => int.TryParse(id.Substring(moduleCode.Length + 2).Split('.')[0], out int n) ? n : 0).Distinct().ToArray();
+            return numbers.Length == 1 && numbers[0] > 0 ? numbers[0] : (int?)null;
         }
 
         private static bool IsOptionalKitEntry(SerializedObject serialized, string path)

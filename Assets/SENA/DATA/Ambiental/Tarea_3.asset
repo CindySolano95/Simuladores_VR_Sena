@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_3
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Toma la muestra de suelo
+  moment: "Detecci\xF3n de anomal\xEDa"
+  place: Terreno abierto
+  placeDetail: suelo
+  instruction: "Saca una muestra de tierra con el barreno, una herramienta que se
+    gira para perforar.\n\n1. Elige d\xF3nde perforar: el suelo debe ser blando.\n2.
+    Quita las hojas secas con la mano.\n3. Toma el barreno con las dos manos y g\xEDralo
+    derecho hasta la marca roja.\n4. S\xE1calo, pasa la tierra a la bolsa, ci\xE9rrala
+    y pulsa \xABEtiquetado r\xE1pido\xBB.\n\n<b>Meta: 100 segundos</b>"
+  goalSeconds: 100
+  steps:
+  - "Elige d\xF3nde perforar"
+  - Quita las hojas secas
+  - Gira el barreno derecho
+  - Llega a la marca de 20 cm
+  - Embolsa y etiqueta
+  events:
+  - id: MON.T3.E01
+    label: Evita la zona rocosa
+    step: 0
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: Busca el suelo blando, sin piedras.
+  - id: MON.T3.E02
+    label: Retira la hojarasca antes de perforar
+    step: 1
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: Pasa la mano sobre las hojas secas para quitarlas.
+  - id: MON.T3.E03
+    label: Mantiene el barreno vertical
+    step: 2
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Gira el barreno sin inclinarlo.
+  - id: MON.T3.E04
+    label: Perfora hasta los 20 cm
+    step: 3
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Sigue girando hasta que la marca roja llegue al suelo.
+  - id: MON.T3.E05
+    label: Etiqueta la muestra
+    step: 4
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Pulsa \xABEtiquetado r\xE1pido\xBB."

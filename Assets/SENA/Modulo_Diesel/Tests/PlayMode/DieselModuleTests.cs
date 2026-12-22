@@ -11,7 +11,7 @@ using Sena.Runtime;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Management;
-using static Sena.Modulo.Diesel.PlayTests.DieselDriver;
+using static Sena.Tests.PlayMode.HandDriver;
 
 namespace Sena.Modulo.Diesel.PlayTests
 {

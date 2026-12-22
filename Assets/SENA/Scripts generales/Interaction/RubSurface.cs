@@ -21,11 +21,14 @@ namespace Sena.Interaction
         public event Action<RubSurface> Cleaned;
 
         public bool IsClean { get; private set; }
+        public float RequiredDistance => requiredDistance;
+
+        public bool Accepts(ToolItem tool) => Array.IndexOf(tools, tool) >= 0;
 
         private void OnTriggerStay(Collider other)
         {
             if (IsClean || other.attachedRigidbody == null) return;
-            if (!other.attachedRigidbody.TryGetComponent(out ToolItem tool) || !tool.IsHeld || Array.IndexOf(tools, tool) < 0) return;
+            if (!other.attachedRigidbody.TryGetComponent(out ToolItem tool) || !tool.IsHeld || !Accepts(tool)) return;
             // Una herramienta con varios colisionadores cuenta una sola vez por paso de física.
             if (tool == _lastTool && Mathf.Approximately(_lastStep, Time.fixedTime)) return;
 

@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_1
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Prepara tu kit de muestreo
+  moment: Alistamiento
+  place: Laboratorio
+  placeDetail: maleta
+  instruction: "Para salir al campo, primero debemos protegernos y preparar nuestro
+    kit. El veh\xEDculo que nos lleva a la zona sale en 60 segundos.\n\nLas botas
+    impermeables ya las tienes puestas.\n\n1. Guarda primero en la maleta tu protecci\xF3n.\n2.
+    Guarda lo que necesitas para medir, registrar y conservar la muestra. No todo
+    sirve: t\xF3malo y m\xEDralo de cerca.\n3. Pulsa \xABCerrar maleta\xBB.\n\n<b>Meta:
+    60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - "Guarda primero tu protecci\xF3n"
+  - Guarda los equipos y cierra la maleta
+  events:
+  - id: MON.T1.A04
+    label: Lleva los guantes de nitrilo
+    step: 0
+    variable: 0
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "Guarda primero en la maleta tu protecci\xF3n para las manos."
+  - id: MON.T1.E02
+    label: "Guarda la protecci\xF3n antes que los equipos"
+    step: 0
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T1.A01
+    label: "Lleva el multipar\xE1metro con bater\xEDa"
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Lleva a la maleta lo que necesitas para medir, registrar y conservar la
+      muestra.
+  - id: MON.T1.A02
+    label: Lleva el esfero
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T1.A03
+    label: "Lleva el frasco \xE1mbar"
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T1.A05
+    label: Lleva las planillas
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T1.A06
+    label: Lleva la nevera de icopor
+    step: 1
+    variable: 0
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 

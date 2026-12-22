@@ -1,6 +1,6 @@
 {
     "name": "Sena.Modulo.Ambiental",
     "rootNamespace": "Sena.Modulo.Ambiental",
-    "references": ["Sena.Runtime"],
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction"],
     "autoReferenced": false
 }

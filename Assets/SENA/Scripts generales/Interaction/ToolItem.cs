@@ -41,6 +41,8 @@ namespace Sena.Interaction
         public DropZone Zone { get; private set; }
         public bool IsHeld => _grabbable != null && _grabbable.HeldCount() > 0;
         public Hand HoldingHand => IsHeld ? _grabbable.GetHeldBy()[0] : null;
+        /// <summary>Falso cuando una zona lo dejó fijo, como una caneca.</summary>
+        public bool CanBeTaken => _allowed;
 
         private void Awake()
         {

@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_2
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Toma la muestra de agua
+  moment: "Operaci\xF3n rutinaria"
+  place: "Orilla del r\xEDo"
+  placeDetail: agua
+  instruction: "Toma una muestra de agua del r\xEDo y mide su temperatura.\n\n1.
+    Elige un sitio plano y firme en la orilla.\n2. Ponte los guantes, toma el frasco
+    y qu\xEDtale la tapa.\n3. Sum\xE9rgelo boca abajo, g\xEDralo contra la corriente
+    y t\xE1palo bajo el agua.\n4. Mete la sonda sin tocar el fondo ni las paredes,
+    hasta que la pantalla diga \xABFijo\xBB.\n5. Anota el tipo de muestra y la temperatura.\n6.
+    Guarda el frasco en la nevera.\n\n<b>Meta: 120 segundos</b>"
+  goalSeconds: 120
+  steps:
+  - Elige un sitio seguro
+  - Ponte los guantes y destapa el frasco
+  - Llena y tapa el frasco bajo el agua
+  - Mide la temperatura
+  - "Anota la medici\xF3n"
+  - Guarda el frasco en la nevera
+  events:
+  - id: MON.T2.E01
+    label: Elige la zona plana
+    step: 0
+    variable: 3
+    errorType: 1
+    blocking: 1
+    actionKey: 
+    hint: Busca el sitio de la orilla que se ve plano y firme.
+  - id: MON.T2.E02
+    label: Se pone los guantes antes de tomar el frasco
+    step: 1
+    variable: 1
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "Acerca los guantes a tu otra mano para pon\xE9rtelos."
+  - id: MON.T2.E03
+    label: Llena contra la corriente y tapa bajo el agua
+    step: 2
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: frasco
+    hint: "Mete el frasco boca abajo, g\xEDralo hacia donde viene el agua y t\xE1palo
+      sin sacarlo."
+  - id: MON.T2.E04
+    label: Evita o corrige las burbujas
+    step: 2
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: frasco
+    hint: 
+  - id: MON.T2.E05
+    label: Mide con la sonda estable
+    step: 3
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: Mete la sonda en el frasco sin tocar el fondo ni las paredes, y espera.
+  - id: MON.T2.E06
+    label: Registra el tipo de muestra y la temperatura
+    step: 4
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: Elige el tipo de muestra y la temperatura que marca la pantalla.
+  - id: MON.T2.E07
+    label: Guarda el frasco en la nevera
+    step: 5
+    variable: 1
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva el frasco a la nevera de icopor.

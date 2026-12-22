@@ -42,7 +42,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Stop(parent, 1, "T1 Alistamiento", "Laboratorio", "Aquí eliges lo que necesitas para la salida de campo y lo guardas en la maleta.",
                 new Vector3(3.42f, 0f, 1.95f), 0f, KitPoints()
                     .Append(new Point("Maleta", WorkArea.Support, 0.66f, 0.95f, 0.5f))
-                    .Append(new Point("Botón cerrar maleta", WorkArea.Support, 0.5f, 1.25f, 0.55f)).ToArray()),
+                    .Append(new Point("Botón cerrar maleta", WorkArea.Pointed, 0.7f, 1.52f, 0.55f)).ToArray()),
 
             Stop(parent, 2, "T2 Elegir orilla", "Orilla del río", "Aquí eliges el lugar más seguro para acercarte al agua: plano, rocoso o lodoso.",
                 new Vector3(10f, 0f, 22f), 0f,
@@ -88,8 +88,8 @@ namespace Sena.Modulo.Ambiental.Editor
                 new Point("Residuo 3", WorkArea.Main, 0.12f, 0.95f, 0.6f),
                 new Point("Residuo 4", WorkArea.Main, 0.28f, 0.95f, 0.6f),
                 new Point("Equipo por limpiar", WorkArea.Support, 0.5f, 0.95f, 0.42f),
-                new Point("Estante de siluetas", WorkArea.Support, 0.66f, 1.2f, 0.2f),
-                new Point("Botón finalizar", WorkArea.Support, 0.42f, 1.25f, 0.5f))
+                new Point("Estante de siluetas", WorkArea.Support, 0.66f, 1.37f, 0.25f),
+                new Point("Botón finalizar", WorkArea.Pointed, 0.55f, 1.4f, 0.6f))
         };
 
         /// <summary>Diez elementos en dos filas; los de los extremos se ven girando un poco la cabeza.</summary>

@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_5
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: No dejes rastro
+  moment: Refinamiento y cierre
+  place: Laboratorio
+  placeDetail: residuos
+  instruction: "La jornada termin\xF3. Deja el laboratorio limpio, en el orden que
+    quieras.\n\n1. Bota cada residuo en su caneca: blanca para aprovechables, verde
+    para org\xE1nicos y negra para no aprovechables.\n2. Limpia los equipos sucios
+    con el pa\xF1uelo hasta que su borde se ponga verde.\n3. Deja cada equipo en
+    su silueta del estante.\n4. Pulsa \xABFinalizar jornada\xBB.\n\n<b>Meta: 60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Bota los residuos
+  - Limpia los equipos
+  - Guarda cada equipo en su silueta
+  - Finaliza la jornada
+  events:
+  - id: MON.T5.R01
+    label: Clasifica los restos de fruta
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva cada residuo a una caneca. Lee su letrero.
+  - id: MON.T5.R02
+    label: Clasifica las servilletas
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T5.R03
+    label: Clasifica la envoltura
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T5.R04
+    label: Clasifica los guantes usados
+    step: 0
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T5.E02
+    label: Limpia los equipos antes de guardarlos
+    step: 1
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Toma el pa\xF1uelo y fr\xF3talo sobre el equipo con borde naranja."
+  - id: MON.T5.E03
+    label: Guarda cada equipo en su silueta
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva cada equipo a la silueta del estante que tiene su forma.
+  - id: MON.T5.E04
+    label: Finaliza sin equipos sucios
+    step: 3
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Revisa que todo est\xE9 limpio y pulsa \xABFinalizar jornada\xBB."

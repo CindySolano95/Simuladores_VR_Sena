@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_4
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Mide el ruido
+  moment: "Gesti\xF3n de presi\xF3n"
+  place: Zona industrial
+  placeDetail: ruido
+  instruction: "Mide el ruido de la zona con el son\xF3metro. Necesitas dos mediciones
+    limpias.\n\n1. Pulsa \u25B6 y espera 10 segundos.\n2. Si pasa algo que hace ruido,
+    pulsa II y vuelve a empezar.\n3. Al completar 10 segundos, pulsa \u2713.\n\n<b>Meta:
+    60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Pausa si algo interfiere
+  - "Guarda una medici\xF3n limpia"
+  - "Guarda la segunda medici\xF3n"
+  events:
+  - id: MON.T4.I01
+    label: Pausa ante la primera interferencia
+    step: 0
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T4.I02
+    label: Pausa ante la segunda interferencia
+    step: 0
+    variable: 4
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: MON.T4.E02
+    label: Guarda una captura sin interferencia
+    step: 1
+    variable: 3
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: "Pulsa \u25B6, espera los 10 segundos sin ruidos extra\xF1os y pulsa \u2713."
+  - id: MON.T4.E03
+    label: "Completa dos capturas v\xE1lidas"
+    step: 2
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Repite la medici\xF3n una vez m\xE1s."

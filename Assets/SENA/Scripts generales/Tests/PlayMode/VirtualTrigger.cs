@@ -5,12 +5,12 @@ using System.Linq;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-namespace Sena.Modulo.Diesel.PlayTests
+namespace Sena.Tests.PlayMode
 {
     /// <summary>Control virtual con el gatillo y el botón de menú: entra por el mismo Input System que usa el visor.</summary>
-    internal sealed class VirtualTrigger : IDisposable
+    public sealed class VirtualTrigger : IDisposable
     {
-        private const string LayoutName = "M04ControlVirtual";
+        private const string LayoutName = "SenaControlVirtual";
         // Sin visor la ventana no tiene foco: el dispositivo debe seguir activo en segundo plano.
         private const string Layout = "{\"name\":\"" + LayoutName + "\",\"extend\":\"XRController\",\"runInBackground\":\"enabled\"," +
                                       "\"controls\":[{\"name\":\"trigger\",\"layout\":\"Axis\"},{\"name\":\"menuButton\",\"layout\":\"Axis\"}]}";

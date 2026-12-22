@@ -5,7 +5,7 @@ using Sena.Interaction;
 using Sena.Runtime;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using static Sena.Modulo.Diesel.PlayTests.DieselDriver;
+using static Sena.Tests.PlayMode.HandDriver;
 
 namespace Sena.Modulo.Diesel.PlayTests
 {

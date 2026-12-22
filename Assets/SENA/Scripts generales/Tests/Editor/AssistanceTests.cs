@@ -62,11 +62,11 @@ namespace Sena.Tests.Editor
             target.Completed += _ => completed++;
             target.Worked += (_, portion) => worked += portion;
 
-            target.Hold(target.Seconds * 0.6f);
+            Assert.IsFalse(target.Hold(target.Seconds * 0.6f));
             Assert.AreEqual(0.6f, target.Progress, 1e-3f);
             Assert.AreEqual(0, completed);
-            target.Hold(target.Seconds * 0.6f);
-            target.Hold(target.Seconds);
+            Assert.IsTrue(target.Hold(target.Seconds * 0.6f), "Avisa el paso que completó el gesto, para que el rayo pida soltar.");
+            Assert.IsFalse(target.Hold(target.Seconds));
             Assert.AreEqual(1, completed);
             Assert.AreEqual(1f, worked, 1e-3f, "El trabajo entregado suma exactamente un gesto.");
 

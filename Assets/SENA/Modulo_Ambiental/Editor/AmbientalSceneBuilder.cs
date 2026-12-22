@@ -49,17 +49,38 @@ namespace Sena.Modulo.Ambiental.Editor
             AutoHandRig rig = BuildPlayer(flow, out ScreenFader fader);
             StationStop[] stops = BuildStops(Node(null, "Estaciones", Vector3.zero));
 
-            StationTour tour = flow.gameObject.AddComponent<StationTour>();
-            Set(tour, "stops", stops);
-            DialogPanel dialog = CommonPanels.Dialog();
-            // El panel común está hecho para leerse de cerca; aquí va más lejos y se agranda en la misma medida.
-            dialog.transform.localScale = Vector3.one * PanelScale;
-            Set(tour, "dialog", dialog);
-            Set(tour, "player", rig);
-            Set(tour, "fader", fader);
+            TaskController[] tasks = BuildTasks(stops);
+            ModuleRunner runner = flow.gameObject.AddComponent<ModuleRunner>();
+            Set(runner, "module", AmbientalData.Module);
+            Set(runner, "rules", AmbientalData.Rules);
+            Set(runner, "tasks", tasks);
+            Set(runner, "player", rig);
+            Set(runner, "mission", Farther(CommonPanels.Mission("M1", UnityEngine.Color.white, tasks.Length)));
+            Set(runner, "dialog", Farther(CommonPanels.Dialog()));
+            Set(runner, "result", Farther(CommonPanels.Result()));
+            Set(runner, "pauseMenu", Farther(CommonPanels.Pause()));
+            Set(runner, "hud", CommonPanels.Hud(tasks.Max(t => t.Definition.steps.Count), tasks.Length));
+            Set(runner, "fader", fader);
+            AssistPointers(tasks);
 
             GroupGenerated(before);
+            AmbientalData.EnsureTasks();
+            AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
+        }
+
+        /// <summary>Las tareas que ya están armadas, en orden. Cada hito agrega la suya.</summary>
+        private static TaskController[] BuildTasks(StationStop[] stops) => new TaskController[]
+        {
+            BuildKit(stops.First(s => s.Station == 1)),
+            BuildClosing(stops.First(s => s.Station == 5))
+        };
+
+        /// <summary>Los paneles comunes están hechos para leerse de cerca; aquí van más lejos y se agrandan en la misma medida.</summary>
+        private static T Farther<T>(T panel) where T : Component
+        {
+            panel.transform.localScale = Vector3.one * PanelScale;
+            return panel;
         }
 
         /// <summary>Raíces vacías que quedaron sin su paquete de origen. No dibujan nada y en el visor solo dan errores.</summary>
