@@ -21,10 +21,12 @@ namespace Sena.Runtime
             title.text = "Tu rol: " + module.role;
             body.text = module.mission;
             controls.text = module.controls;
+            // El panel trae todas las estaciones del recorrido; mientras un módulo no tenga todas sus tareas, las que faltan quedan vacías.
             for (int i = 0; i < places.Length; i++)
             {
-                places[i].text = stations[i].place;
-                details[i].text = stations[i].placeDetail;
+                bool known = i < stations.Count;
+                places[i].text = known ? stations[i].place : string.Empty;
+                details[i].text = known ? stations[i].placeDetail : string.Empty;
             }
             return WaitForAction(module.startLabel);
         }

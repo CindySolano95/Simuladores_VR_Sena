@@ -55,11 +55,11 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(runner, "rules", AmbientalData.Rules);
             Set(runner, "tasks", tasks);
             Set(runner, "player", rig);
-            Set(runner, "mission", Farther(CommonPanels.Mission("M1", UnityEngine.Color.white, tasks.Length)));
+            Set(runner, "mission", Farther(CommonPanels.Mission("M1", AmbientalData.TaskCount)));
             Set(runner, "dialog", Farther(CommonPanels.Dialog()));
             Set(runner, "result", Farther(CommonPanels.Result()));
             Set(runner, "pauseMenu", Farther(CommonPanels.Pause()));
-            Set(runner, "hud", CommonPanels.Hud(tasks.Max(t => t.Definition.steps.Count), tasks.Length));
+            Set(runner, "hud", CommonPanels.Hud(tasks.Max(t => t.Definition.steps.Count)));
             Set(runner, "fader", fader);
             AssistPointers(tasks);
 

@@ -56,11 +56,11 @@ namespace Sena.Modulo.Sistemas.Editor
             Set(runner, "rules", SistemasData.Rules);
             Set(runner, "tasks", controllers);
             Set(runner, "player", _rig);
-            Set(runner, "mission", CommonPanels.Mission("M5", UnityEngine.Color.white, controllers.Length));
+            Set(runner, "mission", CommonPanels.Mission("M5", controllers.Length));
             Set(runner, "dialog", CommonPanels.Dialog());
             Set(runner, "result", CommonPanels.Result());
             Set(runner, "pauseMenu", CommonPanels.Pause());
-            Set(runner, "hud", CommonPanels.Hud(7, controllers.Length));
+            Set(runner, "hud", CommonPanels.Hud(7));
             Set(runner, "fader", fader);
 
             AssetDatabase.SaveAssets();

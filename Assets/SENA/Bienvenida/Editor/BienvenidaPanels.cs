@@ -4,7 +4,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using static Sena.EditorTools.CommonPanels;
+using static Sena.EditorTools.CommonPanelPrefabs;
 using static Sena.EditorTools.SerializedFields;
 using static Sena.EditorTools.UiKit;
 

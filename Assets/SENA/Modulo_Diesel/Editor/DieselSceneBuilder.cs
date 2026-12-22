@@ -82,11 +82,11 @@ namespace Sena.Modulo.Diesel.Editor
             Set(runner, "rules", DieselData.Rules);
             Set(runner, "tasks", controllers);
             Set(runner, "player", _rig);
-            Set(runner, "mission", CommonPanels.Mission("M4", UnityEngine.Color.white, controllers.Length));
+            Set(runner, "mission", CommonPanels.Mission("M4", controllers.Length));
             Set(runner, "dialog", CommonPanels.Dialog());
             Set(runner, "result", CommonPanels.Result());
             Set(runner, "pauseMenu", CommonPanels.Pause());
-            Set(runner, "hud", CommonPanels.Hud(controllers.Max(c => c.Definition.steps.Count), controllers.Length));
+            Set(runner, "hud", CommonPanels.Hud(controllers.Max(c => c.Definition.steps.Count)));
             Set(runner, "fader", fader);
 
             GroupGenerated(before);
