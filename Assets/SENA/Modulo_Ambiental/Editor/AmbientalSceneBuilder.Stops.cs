@@ -11,7 +11,12 @@ namespace Sena.Modulo.Ambiental.Editor
     /// </summary>
     public static partial class AmbientalSceneBuilder
     {
-        private const float PanelDistance = 0.62f;
+        // El panel de Bienvenida, ya probado en el visor, va a 1,45 m. Aquí, a 1,20 m y con el mismo aumento, ocupa unos 46°
+        // de la vista y su letra más pequeña sigue cumpliendo la regla de lectura del plan.
+        private const float PanelDistance = 1.2f;
+        public const float PanelScale = 1.5f;
+        // Donde el trabajo queda justo al frente, el panel se corre a la derecha para no quedar detrás ni encima de él.
+        private const float BesideWork = 30f;
         private const float FloorSide = 1.2f, FloorThickness = 0.1f;
 
         // El agua está en -0,60: queda a 0,90 m de los pies y el frasco sumergido, a 0,80 m.
@@ -69,7 +74,7 @@ namespace Sena.Modulo.Ambiental.Editor
                 new Vector3(-21.1f, SoilFeet, 4.5f), 270f, SoilPoints()),
 
             Stop(parent, 4, "T4 Medicion de ruido", "Zona industrial", "Aquí mides el ruido de la fábrica y pausas si algo ajeno interfiere.",
-                new Vector3(40f, 0f, -4.5f), 180f,
+                new Vector3(40f, 0f, -4.5f), 180f, BesideWork,
                 new Point("Pantalla del sonómetro", WorkArea.Main, 0f, 1.25f, 0.7f),
                 new Point("Botones del sonómetro", WorkArea.Main, 0f, 1.12f, 0.68f)),
 
@@ -104,7 +109,11 @@ namespace Sena.Modulo.Ambiental.Editor
             new Point("Barreno guardado", WorkArea.Support, -0.5f, 1.1f, 0.4f)
         };
 
-        private static StationStop Stop(Transform parent, int station, string name, string place, string purpose, Vector3 feet, float yaw, params Point[] points)
+        private static StationStop Stop(Transform parent, int station, string name, string place, string purpose, Vector3 feet, float yaw, params Point[] points) =>
+            Stop(parent, station, name, place, purpose, feet, yaw, 0f, points);
+
+        /// <param name="panelYaw">Cuánto se corre el panel hacia un lado, en grados; sigue mirando a la persona.</param>
+        private static StationStop Stop(Transform parent, int station, string name, string place, string purpose, Vector3 feet, float yaw, float panelYaw, params Point[] points)
         {
             Transform node = Node(parent, name, feet, new Vector3(0f, yaw, 0f));
             StationStop stop = node.gameObject.AddComponent<StationStop>();
@@ -112,7 +121,8 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(stop, "place", place);
             Set(stop, "purpose", purpose);
             Set(stop, "playerSpot", Node(node, "Persona", Vector3.zero));
-            Set(stop, "panelSpot", Node(node, "Panel", new Vector3(0f, 0f, PanelDistance)));
+            Quaternion aside = Quaternion.Euler(0f, panelYaw, 0f);
+            Set(stop, "panelSpot", Node(node, "Panel", aside * Vector3.forward * PanelDistance, aside.eulerAngles));
 
             BoxCollider floor = Node(node, "Piso", Vector3.down * (FloorThickness / 2f)).gameObject.AddComponent<BoxCollider>();
             floor.size = new Vector3(FloorSide, FloorThickness, FloorSide);

@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Sena.Interaction;
 using Sena.Runtime;
 using Sena.Tests.Editor;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -31,6 +32,12 @@ namespace Sena.Modulo.Ambiental.Tests
         private const float BodyRadius = 0.2f;
         // El cuerpo se revisa desde los tobillos. En el río y en el suelo, que quedan a la cintura, se revisa del pecho hacia arriba.
         private const float Ankles = 0.3f, Chest = 0.95f, LoweredFeet = -0.1f;
+        // El panel se lee sin forzar la vista: ni encima de la persona ni tan lejos que haya que adivinar.
+        private const float NearestPanel = 1f, FarthestPanel = 2f, WidestPanel = 50f;
+        // Ni pegado a las cosas: un poco de aire alrededor, para que no parezca metido en ellas.
+        private const float PanelClearance = 0.05f;
+        // Regla del plan: letra de 28 px a 1,5 m en un lienzo de 1 mm por píxel.
+        private static readonly float SmallestLetter = Mathf.Atan2(0.028f, 1.5f) * Mathf.Rad2Deg;
 
         private OpenedScene _opened;
         private StationStop[] _stops;
@@ -135,26 +142,47 @@ namespace Sena.Modulo.Ambiental.Tests
         });
 
         [Test]
-        public void ElPanel_SeVeCompletoEnCadaEstacion()
+        public void ElPanel_SeVeCompletoEnCadaEstacion() => AssertPanel((stop, eyes, panel, canvas) =>
         {
-            DialogPanel panel = All<DialogPanel>().Single();
-            var report = new StringBuilder();
-            foreach (StationStop stop in _stops)
-            foreach (float eyes in EyeHeights)
+            foreach (Vector3 point in Grid(canvas))
             {
-                panel.MoveTo(stop.PanelSpot, eyes);
-                Physics.SyncTransforms();
-                foreach (RectTransform canvas in panel.GetComponentsInChildren<Canvas>(true).Select(c => (RectTransform)c.transform))
-                foreach (Vector3 point in Grid(canvas))
-                {
-                    string blockers = Blockers(Eye(stop, eyes), point, 0.005f, panel.transform);
-                    if (blockers.Length == 0) continue;
-                    report.AppendLine($"{stop.name} · ojos a {eyes:0.00} m: {blockers}");
-                    break;
-                }
+                string blockers = Blockers(Eye(stop, eyes), point, 0.005f, panel.transform);
+                if (blockers.Length > 0) return blockers;
             }
-            Assert.IsEmpty(report.ToString(), report.ToString());
-        }
+            return null;
+        });
+
+        [Test]
+        public void ElPanel_QuedaAUnaDistanciaComoda() => AssertPanel((stop, eyes, panel, canvas) =>
+        {
+            Vector3 eye = Eye(stop, eyes);
+            float nearest = Grid(canvas).Min(point => Vector3.Distance(eye, point)), center = Vector3.Distance(eye, Center(canvas));
+            return nearest >= NearestPanel && center <= FarthestPanel ? null : $"de {nearest:0.00} a {center:0.00} m de los ojos";
+        });
+
+        [Test]
+        public void ElPanel_NoSeMeteEnNada() => AssertPanel((stop, eyes, panel, canvas) =>
+        {
+            var corners = new Vector3[4];
+            canvas.GetWorldCorners(corners);
+            var half = new Vector3(Vector3.Distance(corners[0], corners[3]) / 2f, Vector3.Distance(corners[0], corners[1]) / 2f, PanelClearance);
+            string inside = string.Join(", ", Physics.OverlapBox(Center(canvas), half, canvas.rotation, ~0, QueryTriggerInteraction.Ignore)
+                .Where(c => IsVisible(c) && !c.transform.IsChildOf(panel.transform)).Select(c => c.name).Distinct());
+            return inside.Length == 0 ? null : "toca " + inside;
+        });
+
+        [Test]
+        public void ElPanel_SeLeeYCabeEnLaVista() => AssertPanel((stop, eyes, panel, canvas) =>
+        {
+            Vector3 eye = Eye(stop, eyes);
+            var corners = new Vector3[4];
+            canvas.GetWorldCorners(corners);
+            float width = Vector3.Angle((corners[0] + corners[1]) / 2f - eye, (corners[2] + corners[3]) / 2f - eye);
+            if (width > WidestPanel) return $"ocupa {width:0}° de la vista";
+            TMP_Text smallest = canvas.GetComponentsInChildren<TMP_Text>(true).OrderBy(t => Angle(t, eye)).First();
+            float letter = Angle(smallest, eye);
+            return letter >= SmallestLetter ? null : $"«{smallest.name}» se ve de {letter:0.00}°";
+        });
 
         [Test]
         public void ElSitioDeLaPersona_EstaLibreYConPiso()
@@ -194,6 +222,31 @@ namespace Sena.Modulo.Ambiental.Tests
             }
             Assert.IsEmpty(report.ToString(), report.ToString());
         }
+
+        /// <summary>Pone el panel en cada estación, para la persona sentada y de pie, y revisa cada lienzo.</summary>
+        private void AssertPanel(System.Func<StationStop, float, DialogPanel, RectTransform, string> problemOf)
+        {
+            DialogPanel panel = All<DialogPanel>().Single();
+            var report = new StringBuilder();
+            foreach (StationStop stop in _stops)
+            foreach (float eyes in EyeHeights)
+            {
+                panel.MoveTo(stop.PanelSpot, eyes);
+                Physics.SyncTransforms();
+                foreach (RectTransform canvas in panel.GetComponentsInChildren<Canvas>(true).Select(c => (RectTransform)c.transform))
+                {
+                    string problem = problemOf(stop, eyes, panel, canvas);
+                    if (problem != null) report.AppendLine($"{stop.name} · ojos a {eyes:0.00} m: {problem}");
+                }
+            }
+            Assert.IsEmpty(report.ToString(), report.ToString());
+        }
+
+        private static Vector3 Center(RectTransform canvas) => canvas.TransformPoint(canvas.rect.center);
+
+        /// <summary>Lo que mide la letra a la vista, en grados.</summary>
+        private static float Angle(TMP_Text text, Vector3 eye) =>
+            Mathf.Atan2(text.fontSize * text.transform.lossyScale.y, Vector3.Distance(eye, text.transform.position)) * Mathf.Rad2Deg;
 
         private static IEnumerable<Vector3> Grid(RectTransform canvas)
         {

@@ -51,7 +51,10 @@ namespace Sena.Modulo.Ambiental.Editor
 
             StationTour tour = flow.gameObject.AddComponent<StationTour>();
             Set(tour, "stops", stops);
-            Set(tour, "dialog", CommonPanels.Dialog());
+            DialogPanel dialog = CommonPanels.Dialog();
+            // El panel común está hecho para leerse de cerca; aquí va más lejos y se agranda en la misma medida.
+            dialog.transform.localScale = Vector3.one * PanelScale;
+            Set(tour, "dialog", dialog);
             Set(tour, "player", rig);
             Set(tour, "fader", fader);
 

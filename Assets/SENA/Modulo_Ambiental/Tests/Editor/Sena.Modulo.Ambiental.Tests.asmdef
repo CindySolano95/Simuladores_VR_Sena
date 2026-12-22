@@ -1,7 +1,7 @@
 {
     "name": "Sena.Modulo.Ambiental.Tests",
     "rootNamespace": "Sena.Modulo.Ambiental.Tests",
-    "references": ["Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Sena.Modulo.Ambiental", "Sena.Tests.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Sena.Modulo.Ambiental", "Sena.Tests.Editor", "Unity.TextMeshPro", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
