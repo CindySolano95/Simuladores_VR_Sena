@@ -20,6 +20,11 @@ namespace Sena.Runtime
         /// por la valoración delataría si algo salió bien. No cambia la valoración.
         /// </summary>
         void CheckStep(int step);
+        /// <summary>
+        /// Lleva a la persona a otro sitio de la misma tarea, con un fundido corto, y mueve con ella los paneles y el tablero.
+        /// <paramref name="arrived"/> se llama al aclararse la vista, solo si la tarea sigue en curso. No detiene el reloj.
+        /// </summary>
+        void MoveTo(TaskSpots spots, System.Action arrived);
         /// <summary>Reinicia la espera de la pista.</summary>
         void ReportProgress();
         /// <summary>Los gestos se pueden completar con el rayo y el gatillo. No cambia intentos, tiempos ni valoración.</summary>

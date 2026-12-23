@@ -100,13 +100,16 @@ namespace Sena.Tests.PlayMode
 
         /// <summary>Toma el objeto como la mano real: solo si Auto Hand lo permite, con sus eventos de agarre.</summary>
         /// <param name="returned">La tarea lo va a devolver enseguida: no se exige que quede en la mano.</param>
-        public IEnumerator Grab(Hand hand, ToolItem item, bool returned = false)
+        public IEnumerator Grab(Hand hand, ToolItem item, bool returned = false) =>
+            GrabAt(hand, item, item.transform.position + Vector3.up * 0.06f, returned);
+
+        /// <summary>Como <see cref="Grab"/>, con la mano en un punto dado: el mango de una herramienta larga, por ejemplo.</summary>
+        public IEnumerator GrabAt(Hand hand, ToolItem item, Vector3 handPosition, bool returned = false)
         {
             var grabbable = item.GetComponent<Grabbable>();
             // Una mano real no toma algo nuevo sin soltar lo que tiene; Auto Hand no lo impide al crear la conexión.
             Assert.IsFalse(hand.IsHolding(), $"La mano ya sostiene {(hand.GetHeld() != null ? hand.GetHeld().name : "algo")}; no puede tomar {item.name}.");
             Assert.IsTrue(hand.CanGrab(grabbable), $"La mano no puede tomar {item.name} (¿tarea en curso?).");
-            Vector3 handPosition = item.transform.position + Vector3.up * 0.06f;
             hand.follow.SetPositionAndRotation(handPosition, hand.transform.rotation);
             hand.CreateGrabConnection(grabbable, handPosition, hand.transform.rotation, item.transform.position, item.transform.rotation, true);
             yield return Physics(3);

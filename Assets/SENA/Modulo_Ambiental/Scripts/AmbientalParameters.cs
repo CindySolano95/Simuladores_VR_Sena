@@ -9,6 +9,7 @@ namespace Sena.Modulo.Ambiental
     public sealed class AmbientalParameters : ScriptableObject
     {
         public KitSettings kit = new KitSettings();
+        public WaterSettings water = new WaterSettings();
         public NoiseSettings noise = new NoiseSettings();
 
         private void OnValidate() => noise.Validate();
@@ -19,6 +20,29 @@ namespace Sena.Modulo.Ambiental
     {
         [Tooltip("Segundos de tarea en que suena el pito del vehículo: avisa que la salida está cerca.")]
         [Min(1f)] public float hornSeconds = 50f;
+    }
+
+    /// <summary>Muestra de agua (tarea 2): cómo se llena el frasco y cómo lee la sonda.</summary>
+    [Serializable]
+    public sealed class WaterSettings
+    {
+        [Tooltip("Segundos con la boca contra la corriente, bajo el agua, para que el frasco se llene.")]
+        [Min(0.1f)] public float fillSeconds = 1.5f;
+        [Tooltip("Qué tan alineada debe ir la boca: 0,5 deja 60° de margen hacia abajo al entrar y hacia la corriente al llenar.")]
+        [Range(0.2f, 0.95f)] public float facing = 0.5f;
+        [Tooltip("Metros bajo la superficie a los que la boca ya cuenta como sumergida.")]
+        [Min(0f)] public float mouthDepth = 0.02f;
+
+        [Header("Sonda del multiparámetro")]
+        [Tooltip("Segundos quieta dentro del frasco, sin tocar fondo ni paredes, para que la lectura quede «Fijo».")]
+        [Min(0.5f)] public float stabilizeSeconds = 3f;
+        [Tooltip("Radio y alto del espacio interior del frasco, en metros.")]
+        [Min(0.005f)] public float innerRadius = 0.028f;
+        [Min(0.02f)] public float innerHeight = 0.13f;
+        [Tooltip("Cercanía al vidrio que ya cuenta como tocarlo, en metros.")]
+        [Min(0.001f)] public float wallMargin = 0.005f;
+        [Tooltip("Temperatura que marca la pantalla al quedar fija, en °C. La planilla ofrece esta y dos más.")]
+        public float temperature = 18.4f;
     }
 
     /// <summary>Medición de ruido (tarea 4): capturas, interferencias y lo que marca el sonómetro.</summary>

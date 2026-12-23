@@ -36,16 +36,25 @@ namespace Sena.Modulo.Ambiental.Editor
             content = Node(node, "Contenido", Vector3.zero);
             T task = node.gameObject.AddComponent<T>();
             Set(task, "definition", AmbientalData.Task(number));
-            Set(task, "playerSpot", stop.PlayerSpot);
-            Set(task, "panelSpot", stop.PanelSpot);
-            Vector3 hud = new Vector3(hudSide, HudHeight, Mathf.Sqrt(HudDistance * HudDistance - hudSide * hudSide));
-            Set(task, "hudSpot", Node(node, "Tablero", hud, new Vector3(0f, Mathf.Atan2(hud.x, hud.z) * Mathf.Rad2Deg, 0f)));
-            Set(task, "noticeSpot", Node(node, "Avisos", NoticePlace));
+            TaskSpots spots = SpotsOf(stop, hudSide);
+            Set(task, "playerSpot", spots.player);
+            Set(task, "panelSpot", spots.panel);
+            Set(task, "hudSpot", spots.hud);
+            Set(task, "noticeSpot", spots.notice);
             Set(task, "content", new[] { content.gameObject });
             Originals.Clear();
             Picks.Clear();
             Drops.Clear();
             return task;
+        }
+
+        /// <summary>Dónde quedan la persona, el panel, el tablero y los avisos en una parada.</summary>
+        private static TaskSpots SpotsOf(StationStop stop, float hudSide = HudSide)
+        {
+            Vector3 hud = new Vector3(hudSide, HudHeight, Mathf.Sqrt(HudDistance * HudDistance - hudSide * hudSide));
+            return new TaskSpots(stop.PlayerSpot, stop.PanelSpot,
+                Node(stop.transform, "Tablero", hud, new Vector3(0f, Mathf.Atan2(hud.x, hud.z) * Mathf.Rad2Deg, 0f)),
+                Node(stop.transform, "Avisos", NoticePlace));
         }
 
         /// <summary>Al terminar de armar una tarea: oculta los originales copiados y deja lista la asistencia.</summary>

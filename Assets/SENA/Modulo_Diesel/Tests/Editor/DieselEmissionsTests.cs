@@ -116,6 +116,7 @@ namespace Sena.Modulo.Diesel.Tests
             public void Notify(string message) { }
             public void Note(string eventId, string detail, float seconds) { }
             public void CheckStep(int step) { }
+            public void MoveTo(TaskSpots spots, System.Action arrived) => arrived?.Invoke();
             public void ReportProgress() { }
             public bool AssistanceOn => false;
             public void WaitForSupply() { }

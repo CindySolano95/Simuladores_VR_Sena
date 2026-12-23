@@ -19,7 +19,7 @@ namespace Sena.Modulo.Ambiental.Editor
         private static readonly Vector3 SuitcasePlace = new Vector3(0.7f, KitTable, 0.55f);
         private const float SuitcaseSize = 0.5f;
 
-        private static FieldKitTask BuildKit(StationStop stop)
+        private static FieldKitTask BuildKit(StationStop stop, FieldKitRecord record)
         {
             FieldKitTask task = Setup<FieldKitTask>(stop, 1, out Transform content);
             Vector3 KitSpot(int element) => Spot(stop, $"Elemento {element}", KitTable);
@@ -61,6 +61,16 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(task, "protection", new[] { nitrile, latex, mask });
             Set(task, "sequenceEventId", AmbientalData.Id(1, "E02"));
             Set(task, "suitcase", zone);
+            // Lo que se guarda, para reponer en el río lo que falte o no sirva.
+            Set(task, "record", record);
+            Set(task, "supplies", new[]
+            {
+                new KitSupply { item = nitrile, element = KitElement.Gloves }, new KitSupply { item = bottle, element = KitElement.Bottle },
+                new KitSupply { item = charged, element = KitElement.Multiparameter },
+                new KitSupply { item = drained, element = KitElement.Multiparameter, usable = false },
+                new KitSupply { item = forms, element = KitElement.Forms }, new KitSupply { item = pen, element = KitElement.Pen },
+                new KitSupply { item = cooler, element = KitElement.Cooler }
+            });
             SetHints(task, Hint(AmbientalData.Id(1, "A04"), nitrile), Hint(AmbientalData.Id(1, "A04"), suitcase),
                 Hint(AmbientalData.Id(1, "A01"), suitcase));
             Set(task, "sequenceWarning", "Primero guarda tu protección; después, los equipos.");

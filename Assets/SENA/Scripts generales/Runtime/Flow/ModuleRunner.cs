@@ -36,6 +36,9 @@ namespace Sena.Runtime
         private EvaluationLedger _ledger;
         private SessionRecorder _recorder;
         private TaskController _current;
+        // Sitio donde está la persona dentro de la tarea: cambia si la tarea la lleva a otro sitio.
+        private TaskSpots _spots;
+        private bool _moving;
         private bool _taskFinished;
         private int _hintsShown;
 
@@ -125,7 +128,7 @@ namespace Sena.Runtime
                 return;
             }
             Hush();
-            PlacePanels(_current);
+            PlacePanels();
             pauseMenu.Show();
             WritePause("inicio");
         }
@@ -201,18 +204,50 @@ namespace Sena.Runtime
             Place(task);
         }
 
-        private void Place(TaskController task)
+        private void Place(TaskController task) =>
+            Place(new TaskSpots(task.PlayerSpot, task.PanelSpot, task.HudSpot, task.NoticeSpot));
+
+        private void Place(TaskSpots spots)
         {
-            player.MoveTo(task.PlayerSpot);
-            PlacePanels(task);
-            hud.MoveTo(task.HudSpot, task.NoticeSpot);
+            _spots = spots;
+            player.MoveTo(spots.player);
+            PlacePanels();
+            hud.MoveTo(spots.hud, spots.notice);
         }
 
-        private void OnCalibrated() => PlacePanels(_current != null ? _current : tasks[0]);
-
-        private void PlacePanels(TaskController task)
+        private void OnCalibrated()
         {
-            foreach (FloatingPanel panel in Panels) panel.MoveTo(task.PanelSpot, player.EyeHeight);
+            if (_spots == null) Place(tasks[0]);
+            else PlacePanels();
+        }
+
+        private void PlacePanels()
+        {
+            foreach (FloatingPanel panel in Panels) panel.MoveTo(_spots.panel, player.EyeHeight);
+        }
+
+        /// <summary>La tarea sigue en curso: ni terminó ni se le acabó el tiempo (en ambos casos el reloj ya se cerró).</summary>
+        private bool StillRunning(TaskController task) => _current == task && !_taskFinished && _clock.IsRunning;
+
+        public void MoveTo(TaskSpots spots, Action arrived)
+        {
+            if (_moving)
+            {
+                Debug.LogWarning($"{name}: ya hay un traslado en curso; se ignora el pedido de {_current.name}.");
+                return;
+            }
+            StartCoroutine(Move(_current, spots, arrived));
+        }
+
+        /// <summary>Lo corre el flujo y no la tarea: si la tarea termina a mitad del fundido, la vista igual vuelve a aclararse.</summary>
+        private IEnumerator Move(TaskController task, TaskSpots spots, Action arrived)
+        {
+            _moving = true;
+            yield return fader.FadeOut();
+            if (StillRunning(task)) Place(spots);
+            yield return fader.FadeIn();
+            _moving = false;
+            if (StillRunning(task)) arrived?.Invoke();
         }
 
         private IEnumerator RunTask(int index)
@@ -224,6 +259,8 @@ namespace Sena.Runtime
             if (index > 0)
             {
                 SetState(ModuleState.Transition);
+                // Un cambio de sitio de la tarea anterior termina su fundido antes de empezar este.
+                while (_moving) yield return null;
                 yield return fader.FadeOut();
                 Enter(_current);
                 yield return fader.FadeIn();

@@ -1,8 +1,10 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Sena.Core;
 using Sena.Interaction;
 using Sena.Runtime;
 using Sena.Tests.PlayMode;
@@ -20,7 +22,13 @@ namespace Sena.Modulo.Ambiental.PlayTests
         /// <summary>Todo bien, sin agarrar nada: con el rayo y el gatillo del modo de asistencia.</summary>
         Assisted,
         /// <summary>Solo pulsa «Comenzar» y deja que el tiempo se agote.</summary>
-        Idle
+        Idle,
+        /// <summary>Cierra la maleta vacía: en el río se repone todo, cada cosa en el paso que la pide.</summary>
+        EmptyKit,
+        /// <summary>Lleva el multiparámetro descargado en vez del cargado: en el río se repone solo ese.</summary>
+        DrainedMeter,
+        /// <summary>Olvida los guantes y las planillas, y en el río toma el frasco sin ponerse los guantes repuestos.</summary>
+        ForgotGloves
     }
 
     /// <summary>
@@ -40,6 +48,8 @@ namespace Sena.Modulo.Ambiental.PlayTests
             _plan = plan;
         }
 
+        private const float AboveWater = 0.15f, UnderWater = 0.06f;
+
         private bool Corrected => _plan == Plan.Corrected;
         private bool Assisted => _plan == Plan.Assisted;
 
@@ -50,6 +60,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             if (_plan == Plan.Idle) yield break;
             yield return RestHands(task);
             if (task is FieldKitTask kit) yield return Kit(kit);
+            else if (task is WaterSampleTask water) yield return Water(water);
             else if (task is NoiseMeasurementTask noise) yield return Noise(noise);
             else if (task is WasteClosingTask closing) yield return Closing(closing);
             else Assert.Fail($"No hay recorrido para {task.name}.");
@@ -59,9 +70,10 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
         // ---------- Acciones comunes ----------
 
-        private IEnumerator RestHands(TaskController task)
+        private IEnumerator RestHands(TaskController task) => RestHands(task.PlayerSpot);
+
+        private IEnumerator RestHands(Transform person)
         {
-            Transform person = task.PlayerSpot;
             yield return _d.Reach(_d.Left, person.TransformPoint(new Vector3(-0.25f, 1f, 0.1f)));
             yield return _d.Reach(_d.Right, person.TransformPoint(new Vector3(0.25f, 1f, 0.1f)));
         }
@@ -126,6 +138,11 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
         private IEnumerator Kit(FieldKitTask task)
         {
+            if (_plan == Plan.EmptyKit || _plan == Plan.DrainedMeter || _plan == Plan.ForgotGloves)
+            {
+                yield return PackForSupply(task);
+                yield break;
+            }
             var suitcase = Field<DropZone>(task, "suitcase");
             var close = Field<SafeButton>(task, "closeButton");
             KitEntry[] entries = Field<KitEntry[]>(task, "entries");
@@ -154,6 +171,232 @@ namespace Sena.Modulo.Ambiental.PlayTests
                 yield return TakeOut(wrong, suitcase, wrongRest);
             }
             yield return Click(close);
+        }
+
+        /// <summary>Cierra la maleta incompleta dos veces: la primera pide revisar, la segunda la cierra como está.</summary>
+        private IEnumerator PackForSupply(FieldKitTask task)
+        {
+            var suitcase = Field<DropZone>(task, "suitcase");
+            var close = Field<SafeButton>(task, "closeButton");
+            KitSupply[] supplies = Field<KitSupply[]>(task, "supplies");
+            IEnumerable<KitSupply> packed = _plan switch
+            {
+                Plan.DrainedMeter => supplies.Where(s => s.element != KitElement.Multiparameter || !s.usable),
+                Plan.ForgotGloves => supplies.Where(s => s.usable && s.element != KitElement.Gloves && s.element != KitElement.Forms),
+                _ => Enumerable.Empty<KitSupply>()
+            };
+            foreach (KitSupply supply in packed) yield return Store(supply.item, suitcase);
+            yield return Click(close);
+            Assert.IsTrue(task.IsRunning, "El primer cierre incompleto solo pide revisar.");
+            yield return Click(close);
+        }
+
+        // ---------- Tarea 2: muestra de agua ----------
+
+        private IEnumerator Water(WaterSampleTask task)
+        {
+            SafeButton[] banks = Field<SafeButton[]>(task, "banks");
+            SafeButton safe = Field<SafeButton>(task, "safeBank");
+            if (Corrected)
+            {
+                yield return Click(banks.First(b => b != safe));
+                Assert.AreEqual(1, Failures(Field<string>(task, "bankEventId")), "Elegir una orilla rocosa o lodosa es un error.");
+                Assert.AreEqual(WaterStage.Bank, task.Stage, "Desde una orilla insegura no se baja al agua.");
+            }
+            yield return Click(safe);
+            yield return Until(() => task.Stage == WaterStage.Gear && !Field<bool>(_runner, "_moving"), "junto al agua");
+            Transform person = Field<TaskSpots>(task, "waterSpots").player;
+            yield return RestHands(person);
+            bool forgot = _plan == Plan.ForgotGloves;
+            if (!forgot) yield return TakeSupplies(task);
+
+            var gloves = Field<WearableItem>(task, "gloves");
+            var bottle = Field<SampleBottle>(task, "bottle");
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "glovesAssist"));
+            else
+            {
+                if (Corrected || forgot)
+                {
+                    // Toma el frasco sin guantes; lo suelta y vuelve solo a su lugar.
+                    Vector3 rest = bottle.transform.position;
+                    yield return _d.Grab(_d.Right, bottle.Item);
+                    Assert.AreEqual(1, Failures(Field<string>(task, "glovesEventId")), "Tomar el frasco sin guantes es un error.");
+                    if (forgot)
+                    {
+                        // Siguió sin los guantes repuestos: la mesa deja de esperar, el reloj sigue y los guantes quedan a la mano.
+                        Assert.IsFalse(Field<SupplyTable>(task, "supply").IsWaiting, "Al seguir sin los guantes, la mesa deja de esperar.");
+                        Assert.AreEqual((ClockStop)0, Field<TaskClock>(_runner, "_clock").Stops & ClockStop.Supply, "Mientras se trabaja, el reloj corre.");
+                        Transform spot = Field<KitSupply[]>(task, "supplies").Single(s => s.element == KitElement.Gloves).workSpot;
+                        yield return Until(() => Vector3.Distance(gloves.transform.position, spot.position) < 0.01f, "guantes junto al frasco");
+                    }
+                    yield return _d.Release(_d.Right);
+                    yield return Until(() => !bottle.Item.IsHeld && Vector3.Distance(bottle.transform.position, rest) < 0.01f, "frasco de vuelta");
+                }
+                if (!gloves.IsWorn) yield return Wear(gloves);
+                yield return RestHands(person);
+            }
+            Assert.IsTrue(gloves.IsWorn, "Los guantes quedan puestos.");
+
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "fillAssist"));
+            else yield return Fill(task, bottle);
+            yield return Until(() => task.Bottle == BottlePhase.Sealed, "frasco tapado bajo el agua");
+            yield return TakeSupplies(task);
+
+            var stand = Field<DropZone>(task, "stand");
+            yield return Until(() => stand.IsOpen, "soporte disponible");
+            yield return Store(bottle.Item, stand);
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "probeAssist"));
+            else yield return Measure(task, bottle);
+            yield return Until(() => task.Stage == WaterStage.Record, "lectura fija");
+            yield return TakeSupplies(task);
+
+            var form = Field<RecordForm>(task, "form");
+            yield return Until(() => form.isActiveAndEnabled, "planilla");
+            ChoiceGroup[] fields = Field<ChoiceGroup[]>(form, "fields");
+            var record = Field<SafeButton>(form, "recordButton");
+            if (Corrected)
+            {
+                foreach (ChoiceGroup field in fields) yield return Choose(field, false);
+                yield return Click(record);
+                Assert.AreEqual(1, Failures(Field<string>(task, "recordEventId")), "Registrar datos equivocados es un error.");
+                Assert.IsTrue(form.isActiveAndEnabled, "La primera planilla equivocada se puede corregir.");
+            }
+            foreach (ChoiceGroup field in fields) yield return Choose(field, true);
+            yield return Click(record);
+            yield return Until(() => task.Stage == WaterStage.Store, "muestra registrada");
+            yield return TakeSupplies(task);
+
+            var cooler = Field<DropZone>(task, "cooler");
+            yield return Until(() => cooler.IsOpen, "nevera abierta");
+            yield return Store(bottle.Item, cooler);
+        }
+
+        /// <summary>Los guantes se toman con una mano y se acercan a la otra.</summary>
+        private IEnumerator Wear(WearableItem wearable)
+        {
+            var item = wearable.GetComponent<ToolItem>();
+            yield return _d.Grab(_d.Right, item);
+            yield return _d.Reach(_d.Left, item.transform.position + Vector3.left * 0.05f);
+            yield return Until(() => wearable.IsWorn, $"{item.name} puestos");
+        }
+
+        /// <summary>
+        /// Destapa con la otra mano, mete el frasco boca abajo, gira la boca contra la corriente hasta llenarlo y lo tapa sin
+        /// sacarlo. Con errores: primero entra boca arriba y, ya lleno, lo tapa fuera del agua.
+        /// </summary>
+        private IEnumerator Fill(WaterSampleTask task, SampleBottle bottle)
+        {
+            Vector3 surface = Field<Transform>(task, "waterSurface").position;
+            Vector3 upstream = Field<Transform>(task, "upstream").forward;
+            Vector3 above = surface + Vector3.up * AboveWater, under = surface + Vector3.down * UnderWater;
+            Transform mouth = bottle.Mouth;
+            if (!bottle.Item.IsHeld) yield return _d.Grab(_d.Right, bottle.Item);
+
+            yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.up));
+            yield return TouchCap(bottle);
+            Assert.AreEqual(BottlePhase.Open, task.Bottle, "La otra mano en la tapa destapa el frasco.");
+            if (Corrected)
+            {
+                yield return _d.MoveHeld(_d.Right, mouth, under, Facing(mouth, Vector3.up));
+                Assert.AreEqual(1, Failures(Field<string>(task, "fillEventId")), "Meter el frasco boca arriba es un error.");
+                yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.up));
+            }
+            yield return Submerge(task, mouth, above, under, upstream);
+            if (Corrected)
+            {
+                yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.up));
+                yield return TouchCap(bottle);
+                Assert.AreEqual(1, Failures(Field<string>(task, "bubblesEventId")), "Taparlo fuera del agua deja burbujas.");
+                Assert.AreEqual(BottlePhase.Open, task.Bottle, "Con burbujas, el frasco se vacía y hay que llenarlo otra vez.");
+                yield return Submerge(task, mouth, above, under, upstream);
+            }
+            yield return TouchCap(bottle);
+            // Tapado, lo saca derecho del agua: así no pasa por debajo de la tabla camino al soporte.
+            yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.up));
+        }
+
+        private IEnumerator Submerge(WaterSampleTask task, Transform mouth, Vector3 above, Vector3 under, Vector3 upstream)
+        {
+            yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.down));
+            yield return _d.MoveHeld(_d.Right, mouth, under, Facing(mouth, Vector3.down));
+            yield return _d.MoveHeld(_d.Right, mouth, under, Facing(mouth, upstream));
+            yield return Until(() => task.Bottle == BottlePhase.Filled, "frasco lleno");
+        }
+
+        /// <summary>La mano libre toca la boca del frasco y se retira.</summary>
+        private IEnumerator TouchCap(SampleBottle bottle)
+        {
+            Vector3 rest = _d.Left.transform.position;
+            yield return _d.Reach(_d.Left, bottle.Mouth.position);
+            yield return Physics(3);
+            yield return _d.Reach(_d.Left, rest);
+        }
+
+        /// <summary>La sonda baja por el centro del frasco. Con errores, primero toca el fondo.</summary>
+        private IEnumerator Measure(WaterSampleTask task, SampleBottle bottle)
+        {
+            const float tolerance = 0.004f;
+            var probe = Field<ToolItem>(task, "probe");
+            Transform bottom = bottle.InnerBottom;
+            float depth = Field<AmbientalParameters>(task, "parameters").water.innerHeight;
+            // Por el mango, como una persona: su caja de agarre es solo el mango.
+            yield return _d.GrabAt(_d.Right, probe, probe.GetComponent<BoxCollider>().bounds.center + Vector3.up * 0.04f);
+            Quaternion down = Quaternion.FromToRotation(probe.transform.up, bottom.up) * probe.Tip.rotation;
+            yield return _d.MoveHeld(_d.Right, probe.Tip, bottle.Mouth.position + bottom.up * 0.1f, down);
+            if (Corrected)
+            {
+                yield return _d.MoveHeld(_d.Right, probe.Tip, bottom.position + bottom.up * 0.002f, down, tolerance);
+                yield return Until(() => Failures(Field<string>(task, "probeEventId")) == 1, "la sonda toca el fondo");
+            }
+            yield return _d.MoveHeld(_d.Right, probe.Tip, bottom.position + bottom.up * depth * 0.5f, down, tolerance);
+            yield return Until(() => task.Probe == ProbePhase.Fixed, "lectura fija");
+            yield return _d.Lift(_d.Right, probe);
+            yield return _d.Release(_d.Right);
+        }
+
+        /// <summary>
+        /// Si la tarea espera reposición: el aviso es uno solo para todo lo que falta y el reloj queda detenido hasta tomarlo.
+        /// Cada cosa se toma de la mesa (o se escoge con el rayo) y queda en su sitio de trabajo.
+        /// </summary>
+        private IEnumerator TakeSupplies(WaterSampleTask task)
+        {
+            var supply = Field<SupplyTable>(task, "supply");
+            if (!supply.IsWaiting) yield break;
+            KitSupply[] offered = Field<KitSupply[]>(task, "_offered");
+            KitInventory kit = Field<FieldKitRecord>(task, "record").Kit;
+            Assert.AreEqual(SupplyNotice.For(kit.Lacking(offered.Select(o => o.element).ToArray())), Find<TaskHud>().LastNotice, "Un solo aviso con todo lo que falta.");
+            Assert.AreNotEqual((ClockStop)0, Field<TaskClock>(_runner, "_clock").Stops & ClockStop.Supply, "Mientras se repone, el reloj se detiene.");
+            foreach (KitSupply item in offered)
+            {
+                if (Assisted)
+                {
+                    yield return Point(PickOf(item.item.GetComponentInParent<AssistedCarry>(), item.item));
+                    continue;
+                }
+                // Los guantes se ponen al tomarlos, antes de tocar el frasco.
+                if (item.item.TryGetComponent(out WearableItem wearable))
+                {
+                    yield return Wear(wearable);
+                    continue;
+                }
+                Autohand.Hand hand = _d.Right.IsHolding() ? _d.Left : _d.Right;
+                yield return _d.Grab(hand, item.item);
+                yield return _d.Release(hand);
+            }
+            yield return Until(() => !supply.IsWaiting, "todo repuesto");
+            Assert.AreEqual((ClockStop)0, Field<TaskClock>(_runner, "_clock").Stops & ClockStop.Supply, "Tomado lo repuesto, el reloj sigue.");
+            foreach (KitSupply item in offered.Where(o => o.workSpot != null))
+                yield return Until(() => !item.item.IsHeld && Vector3.Distance(item.item.transform.position, item.workSpot.position) < 0.01f, $"{item.item.name} en su sitio");
+        }
+
+        private static Quaternion Facing(Transform point, Vector3 direction) => Quaternion.FromToRotation(point.up, direction) * point.rotation;
+
+        private static IEnumerator Choose(ChoiceGroup group, bool correct)
+        {
+            var options = Field<ChoiceButton[]>(group, "options");
+            int expected = Field<int>(group, "expected");
+            int index = correct ? expected : (expected + 1) % options.Length;
+            yield return Click(Field<SafeButton>(options[index], "button"));
         }
 
         // ---------- Tarea 4: medición de ruido ----------

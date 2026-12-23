@@ -55,8 +55,9 @@ namespace Sena.Modulo.Ambiental.Tests
         [Test]
         public void ElFlujo_TieneLasTareasEnOrdenYTodoConectado()
         {
-            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(NoiseMeasurementTask), typeof(WasteClosingTask) }, _tasks.Select(t => t.GetType()));
-            CollectionAssert.AreEqual(new[] { 1, 4, 5 }, _tasks.Select(AmbientalLook.StationOf));
+            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(WaterSampleTask), typeof(NoiseMeasurementTask), typeof(WasteClosingTask) },
+                _tasks.Select(t => t.GetType()));
+            CollectionAssert.AreEqual(new[] { 1, 2, 4, 5 }, _tasks.Select(AmbientalLook.StationOf));
             var module = Field<ModuleDefinition>(_runner, "module");
             Assert.AreEqual("MON", module.code);
             foreach (TaskController task in _tasks)
@@ -67,6 +68,110 @@ namespace Sena.Modulo.Ambiental.Tests
             }
             foreach (string name in new[] { "rules", "player", "mission", "dialog", "result", "pauseMenu", "hud", "fader" })
                 Assert.IsNotNull(Field<Object>(_runner, name), name);
+        }
+
+        /// <summary>La muestra de agua tiene cada pieza conectada: sin una de ellas la tarea no se puede terminar.</summary>
+        [Test]
+        public void LaMuestraDeAgua_TieneTodoConectado()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            foreach (string name in new[] { "parameters", "record", "safeBank", "gloves", "bottle", "waterSurface", "upstream", "stand", "probe", "screen",
+                         "form", "cooler", "coolerGlow", "supply", "fillAssist", "probeAssist", "glovesAssist", "glovesHand" })
+                Assert.IsNotNull(Field<Object>(water, name), name);
+            foreach (string name in new[] { "bankEventId", "glovesEventId", "fillEventId", "bubblesEventId", "probeEventId", "recordEventId", "storeEventId" })
+            {
+                string id = new SerializedObject(water).FindProperty(name).stringValue;
+                Assert.IsTrue(water.Definition.events.Any(e => e.id == id), $"{name} = «{id}» no está en la tarea.");
+            }
+            SerializedProperty spots = new SerializedObject(water).FindProperty("waterSpots");
+            foreach (string name in new[] { "player", "panel", "hud", "notice" })
+                Assert.IsNotNull(spots.FindPropertyRelative(name).objectReferenceValue, "waterSpots." + name);
+            Assert.AreEqual("T2 Muestra de agua", ((Transform)spots.FindPropertyRelative("player").objectReferenceValue).GetComponentInParent<StationStop>().name);
+        }
+
+        /// <summary>Tres anillos, uno por zona de la orilla; solo el de la zona plana es seguro y ninguno dice cuál es.</summary>
+        [Test]
+        public void LaOrilla_TieneTresAnillosYSoloUnoSeguro()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            SafeButton[] banks = Array<SafeButton>(water, "banks");
+            Assert.AreEqual(3, banks.Length);
+            CollectionAssert.AllItemsAreUnique(banks);
+            CollectionAssert.Contains(banks, Field<SafeButton>(water, "safeBank"));
+            GameObject[] runningOnly = Array<GameObject>(water, "runningOnly");
+            foreach (SafeButton bank in banks)
+            {
+                Assert.IsTrue(runningOnly.Any(r => bank.transform.IsChildOf(r.transform)), $"{bank.name} se ve con la tarea quieta.");
+                Assert.IsEmpty(bank.GetComponentInParent<Canvas>(true).GetComponentsInChildren<TMPro.TMP_Text>(true), $"{bank.name} delata la zona con un texto.");
+            }
+        }
+
+        /// <summary>Cada elemento de la maleta tiene su objeto en el río para reponerlo, y el alistamiento registra los mismos seis.</summary>
+        [Test]
+        public void LaReposicion_CubreLosSeisElementosDeLaMaleta()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            FieldKitTask kit = _tasks.OfType<FieldKitTask>().Single();
+            Assert.AreSame(Field<FieldKitRecord>(kit, "record"), Field<FieldKitRecord>(water, "record"), "El río debe leer lo que guardó el alistamiento.");
+            KitElement[] all = (KitElement[])System.Enum.GetValues(typeof(KitElement));
+
+            SerializedProperty supplies = new SerializedObject(water).FindProperty("supplies");
+            var river = Enumerable.Range(0, supplies.arraySize).Select(supplies.GetArrayElementAtIndex).ToArray();
+            CollectionAssert.AreEquivalent(all, river.Select(s => (KitElement)s.FindPropertyRelative("element").enumValueIndex));
+            foreach (SerializedProperty supply in river)
+            {
+                var element = (KitElement)supply.FindPropertyRelative("element").enumValueIndex;
+                var item = (ToolItem)supply.FindPropertyRelative("item").objectReferenceValue;
+                Assert.IsNotNull(item, element.ToString());
+                Assert.IsTrue(item.transform.IsChildOf(water.transform), $"{element}: {item.name} no es de la muestra de agua.");
+                // Las planillas y el esfero solo se usan si hay que reponerlos; lo demás vuelve a su sitio de trabajo.
+                bool supplyOnly = element == KitElement.Forms || element == KitElement.Pen;
+                Assert.AreEqual(supplyOnly, supply.FindPropertyRelative("workSpot").objectReferenceValue == null, element + ": sitio de trabajo");
+            }
+
+            SerializedProperty packed = new SerializedObject(kit).FindProperty("supplies");
+            var lab = Enumerable.Range(0, packed.arraySize).Select(packed.GetArrayElementAtIndex).ToArray();
+            CollectionAssert.IsSubsetOf(all, lab.Select(s => (KitElement)s.FindPropertyRelative("element").enumValueIndex).Distinct());
+            ToolItem[] entries = Entries(kit).Select(e => (ToolItem)e.FindPropertyRelative("item").objectReferenceValue).ToArray();
+            foreach (SerializedProperty supply in lab) CollectionAssert.Contains(entries, supply.FindPropertyRelative("item").objectReferenceValue);
+            Assert.AreEqual(1, lab.Count(s => !s.FindPropertyRelative("usable").boolValue), "Solo el multiparámetro descargado llega sin servir.");
+        }
+
+        /// <summary>El frasco tiene tapa, boca y fondo; cabe en el soporte y en la nevera, y la sonda alcanza su fondo.</summary>
+        [Test]
+        public void ElFrasco_TieneTapaBocaYFondoYCabeDondeVa()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            SampleBottle bottle = Field<SampleBottle>(water, "bottle");
+            Transform mouth = Field<Transform>(bottle, "mouth"), bottom = Field<Transform>(bottle, "innerBottom");
+            Assert.IsNotNull(Field<GameObject>(bottle, "cap"));
+            Assert.IsNotNull(Field<ParticleSystem>(bottle, "bubbles"));
+            WaterSettings settings = Field<AmbientalParameters>(water, "parameters").water;
+            Assert.GreaterOrEqual(bottom.InverseTransformPoint(mouth.position).y, settings.innerHeight, "La sonda debe caber hasta la boca.");
+            Assert.Greater(Vector3.Dot(Vector3.up, bottle.transform.InverseTransformDirection(mouth.up)), 0.999f, "La boca debe mirar hacia afuera del frasco.");
+            CapTouch touch = bottle.GetComponentInChildren<CapTouch>(true);
+            Assert.IsNotNull(touch, "Sin el toque de la tapa no se destapa.");
+            Assert.IsTrue(touch.GetComponent<Collider>().isTrigger);
+            Assert.AreSame(bottle, Field<SampleBottle>(touch, "bottle"));
+            ToolItem item = bottle.GetComponent<ToolItem>();
+            foreach (DropZone zone in new[] { Field<DropZone>(water, "stand"), Field<DropZone>(water, "cooler") })
+                CollectionAssert.AreEqual(new[] { item }, Array<ToolItem>(zone, "accepts"), zone.name);
+
+            ToolItem probe = Field<ToolItem>(water, "probe");
+            var grip = (BoxCollider)probe.GetComponent<Collider>();
+            float tip = probe.transform.InverseTransformPoint(probe.Tip.position).y;
+            Assert.Greater(grip.center.y - grip.size.y / 2f, tip + settings.innerHeight, "Si la varilla chocara, la sonda no entraría al frasco.");
+            CollectionAssert.Contains(Array<GameObject>(water, "probeKit"), probe.gameObject);
+        }
+
+        /// <summary>El agua y la corriente son las del ambiente: la superficie está a la altura del río y río arriba es hacia donde no corre.</summary>
+        [Test]
+        public void ElRio_CorreComoLoMueveElAmbiente()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            Bounds river = All<MeshRenderer>().Single(r => r.name == "Rio_Agua").bounds;
+            Assert.AreEqual(river.max.y, Field<Transform>(water, "waterSurface").position.y, 0.02f);
+            Assert.Greater(Vector3.Dot(Field<Transform>(water, "upstream").forward, Vector3.left), 0.99f, "El agua corre hacia +X: río arriba es -X.");
         }
 
         [Test]
@@ -105,17 +210,17 @@ namespace Sena.Modulo.Ambiental.Tests
         public void LoQueSeUsa_SeAlcanzaSinCaminar()
         {
             var report = new StringBuilder();
-            foreach (TaskController task in _tasks)
+            foreach (TaskView view in Views)
             {
-                _look.At(task);
-                foreach (Collider collider in Content(task).SelectMany(c => c.GetComponentsInChildren<ToolItem>(true).Select(i => i.GetComponent<Collider>())
+                _look.At(view.Task);
+                foreach (Collider collider in view.Content.SelectMany(c => c.GetComponentsInChildren<ToolItem>(true).Select(i => i.GetComponent<Collider>())
                              .Concat(c.GetComponentsInChildren<DropZone>(true).Select(z => z.GetComponent<Collider>()))))
                 foreach (float eyes in EyeHeights)
                 {
-                    Vector3 shoulder = Shoulder(task.PlayerSpot, collider.bounds.center, eyes);
+                    Vector3 shoulder = Shoulder(view.Player, collider.bounds.center, eyes);
                     float distance = Vector3.Distance(shoulder, collider.ClosestPoint(shoulder));
                     float limit = Reach * eyes / SeatedEyes;
-                    if (distance > limit) report.AppendLine($"{task.name} · {collider.name} · ojos a {eyes:0.00} m: a {distance:0.00} m del hombro; el límite es {limit:0.00} m");
+                    if (distance > limit) report.AppendLine($"{view.Name} · {collider.name} · ojos a {eyes:0.00} m: a {distance:0.00} m del hombro; el límite es {limit:0.00} m");
                 }
             }
             Assert.IsEmpty(report.ToString(), report.ToString());
@@ -195,11 +300,22 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             using (new AmbientalLook(new TaskController[0]))
             {
+                var hidden = new HashSet<string>();
                 foreach (TaskController task in _tasks)
                 {
                     GameObject[] originals = AmbientalLook.StandInsOf(task).SelectMany(s => s.Originals).ToArray();
-                    bool copies = Content(task).SelectMany(c => c.GetComponentsInChildren<Transform>(true)).Any(t => t.name == "Modelo");
-                    Assert.AreEqual(copies, originals.Length > 0, $"{task.name}: lo copiado y lo que se oculta no coinciden.");
+                    Transform[] copied = Content(task).SelectMany(c => c.GetComponentsInChildren<Transform>(true)).Where(t => t.name == "Modelo")
+                        .SelectMany(m => m.Cast<Transform>()).ToArray();
+                    // Lo copiado tiene su original oculto, por esta tarea o por una anterior: en el río van las copias de lo que se
+                    // guardó en la maleta, y su original ya lo ocultó el alistamiento. Si el original sigue a la vista, la copia es
+                    // una pieza más puesta en otro sitio (la repisa del cierre) y no se le encima.
+                    hidden.UnionWith(originals.Where(o => o != null).Select(o => o.name));
+                    foreach (Transform copy in copied.Where(c => !hidden.Contains(c.name)))
+                    {
+                        Bounds original = BoundsOf(Designer(copy.name));
+                        Assert.IsFalse(original.Intersects(BoundsOf(copy)), $"{task.name}: {copy.name} se copia encima de su original, que sigue a la vista.");
+                    }
+                    if (originals.Length > 0) Assert.IsNotEmpty(copied, $"{task.name} oculta originales sin copiarlos.");
                     CollectionAssert.AllItemsAreNotNull(originals, task.name);
                     foreach (GameObject original in originals)
                         Assert.IsFalse(original.transform.root.name.EndsWith("(generado)"), $"{original.name} es una copia, no del diseñador.");
@@ -212,14 +328,14 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             TaskHud hud = All<TaskHud>().Single();
             var report = new StringBuilder();
-            foreach (TaskController task in _tasks)
+            foreach (TaskView view in Views)
             {
-                _look.At(task);
-                RectTransform[] seen = ShowBoard(hud, task);
+                _look.At(view.Task);
+                RectTransform[] seen = ShowBoard(hud, view);
                 foreach (float eyes in EyeHeights)
                 {
-                    string blockers = Blockers(task.PlayerSpot.position + Vector3.up * eyes, seen, hud.transform);
-                    if (blockers.Length > 0) report.AppendLine($"{task.name} · ojos a {eyes:0.00} m: {blockers}");
+                    string blockers = Blockers(view.Player.position + Vector3.up * eyes, seen, hud.transform);
+                    if (blockers.Length > 0) report.AppendLine($"{view.Name} · ojos a {eyes:0.00} m: {blockers}");
                 }
             }
             Assert.IsEmpty(report.ToString(), "Algo se interpone entre los ojos y el tablero:\n" + report);
@@ -231,14 +347,14 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             TaskHud hud = All<TaskHud>().Single();
             var report = new StringBuilder();
-            foreach (TaskController task in _tasks)
+            foreach (TaskView view in Views)
             {
-                RectTransform[] seen = ShowBoard(hud, task);
+                RectTransform[] seen = ShowBoard(hud, view);
                 RectTransform board = seen[0], notice = seen[1];
                 foreach (float eyes in EyeHeights)
                 {
-                    Rect boardView = ViewFrom(task.PlayerSpot, eyes, board), noticeView = ViewFrom(task.PlayerSpot, eyes, notice);
-                    string where = $"{task.name} · ojos a {eyes:0.00} m · tablero {boardView} · aviso {noticeView}";
+                    Rect boardView = ViewFrom(view.Player, eyes, board), noticeView = ViewFrom(view.Player, eyes, notice);
+                    string where = $"{view.Name} · ojos a {eyes:0.00} m · tablero {boardView} · aviso {noticeView}";
                     if (Mathf.Max(-boardView.xMin, boardView.xMax) > EasyGlance) report.AppendLine("Muy a un lado: " + where);
                     if (boardView.Overlaps(noticeView)) report.AppendLine("El aviso tapa el tablero: " + where);
                 }
@@ -251,18 +367,18 @@ namespace Sena.Modulo.Ambiental.Tests
         public void LosRotulosYLasTarjetas_SeLeenDesdeLaEstacion()
         {
             var report = new StringBuilder();
-            foreach (TaskController task in _tasks)
+            foreach (TaskView view in Views)
             {
-                _look.At(task);
-                foreach (ToolItem item in Content(task).SelectMany(c => c.GetComponentsInChildren<ToolItem>(true)))
+                _look.At(view.Task);
+                foreach (ToolItem item in view.Content.SelectMany(c => c.GetComponentsInChildren<ToolItem>(true)))
                 foreach (float eyes in EyeHeights)
                 {
-                    Vector3 eye = task.PlayerSpot.position + Vector3.up * eyes;
+                    Vector3 eye = view.Player.position + Vector3.up * eyes;
                     foreach (RectTransform sign in Canvases(item.transform))
                     {
                         Face(sign, eye);
                         string blockers = Blockers(eye, new[] { sign }, sign);
-                        if (blockers.Length > 0) report.AppendLine($"{task.name} · {item.name} · {sign.name} · ojos a {eyes:0.00} m: {blockers}");
+                        if (blockers.Length > 0) report.AppendLine($"{view.Name} · {item.name} · {sign.name} · ojos a {eyes:0.00} m: {blockers}");
                     }
                 }
             }
@@ -277,19 +393,19 @@ namespace Sena.Modulo.Ambiental.Tests
             TaskHud hud = All<TaskHud>().Single();
             RectTransform board = Canvases(hud.transform).Single(c => c.name == "Lienzo");
             var report = new StringBuilder();
-            foreach (TaskController task in _tasks)
+            foreach (TaskView site in Views)
             {
-                hud.MoveTo(task.HudSpot, task.NoticeSpot);
+                hud.MoveTo(site.Hud, site.Notice);
                 foreach (float eyes in EyeHeights)
                 {
-                    foreach (FloatingPanel panel in panels) panel.MoveTo(task.PanelSpot, eyes);
+                    foreach (FloatingPanel panel in panels) panel.MoveTo(site.Panel, eyes);
                     var covered = panels.SelectMany(p => Canvases(p.transform)).Append(board)
-                        .Select(c => (c.GetComponentInParent<FloatingPanel>()?.name ?? "tablero", ViewFrom(task.PlayerSpot, eyes, c))).ToArray();
-                    foreach (SafeButton button in Content(task).SelectMany(c => c.GetComponentsInChildren<SafeButton>(true)))
+                        .Select(c => (c.GetComponentInParent<FloatingPanel>()?.name ?? "tablero", ViewFrom(site.Player, eyes, c))).ToArray();
+                    foreach (SafeButton button in site.Content.SelectMany(c => c.GetComponentsInChildren<SafeButton>(true)))
                     {
-                        Rect view = ViewFrom(task.PlayerSpot, eyes, (RectTransform)button.GetComponentInParent<Canvas>(true).rootCanvas.transform);
+                        Rect view = ViewFrom(site.Player, eyes, (RectTransform)button.GetComponentInParent<Canvas>(true).rootCanvas.transform);
                         foreach ((string name, Rect area) in covered.Where(c => c.Item2.Overlaps(view)))
-                            report.AppendLine($"{task.name} · {button.name} · ojos a {eyes:0.00} m: tapa {name}");
+                            report.AppendLine($"{site.Name} · {button.name} · ojos a {eyes:0.00} m: tapa {name}");
                     }
                 }
             }
@@ -394,10 +510,10 @@ namespace Sena.Modulo.Ambiental.Tests
         /// El tablero como lo ve la persona en esa tarea: se encoge a la lista de pasos y el resto del lienzo queda vacío.
         /// Devuelve el marco visible y el aviso.
         /// </summary>
-        private static RectTransform[] ShowBoard(TaskHud hud, TaskController task)
+        private static RectTransform[] ShowBoard(TaskHud hud, TaskView view)
         {
-            hud.MoveTo(task.HudSpot, task.NoticeSpot);
-            hud.Show(string.Empty, task.Definition.title, task.Definition.steps, 0);
+            hud.MoveTo(view.Hud, view.Notice);
+            hud.Show(string.Empty, view.Task.Definition.title, view.Task.Definition.steps, 0);
             Physics.SyncTransforms();
             var frame = Field<RectTransform>(hud, "frame");
             return new[] { frame, Canvases(hud.transform).Single(c => c.name == "Aviso") };
@@ -414,6 +530,9 @@ namespace Sena.Modulo.Ambiental.Tests
 
         private static GameObject[] Content(TaskController task) => Array<GameObject>(task, "content");
 
+        /// <summary>Cada sitio de cada tarea: la muestra de agua tiene la orilla y el agua.</summary>
+        private IEnumerable<TaskView> Views => _tasks.SelectMany(AmbientalLook.ViewsOf);
+
         private static Vector3 Shoulder(Transform person, Vector3 toward, float eyes)
         {
             float side = person.InverseTransformPoint(toward).x < 0f ? -ShoulderSide : ShoulderSide;
@@ -429,6 +548,25 @@ namespace Sena.Modulo.Ambiental.Tests
             float[] side = seen.Select(p => Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg).ToArray();
             float[] rise = seen.Select(p => Mathf.Atan2(p.y, new Vector2(p.x, p.z).magnitude) * Mathf.Rad2Deg).ToArray();
             return Rect.MinMaxRect(side.Min(), rise.Min(), side.Max(), rise.Max());
+        }
+
+        /// <summary>El objeto del diseñador con ese nombre: el que no cuelga de lo generado.</summary>
+        private Transform Designer(string name) =>
+            All<Transform>().Single(t => t.name == name && !t.root.name.EndsWith("(generado)") && t.GetComponentInParent<TaskController>(true) == null);
+
+        /// <summary>La caja de sus mallas en el mundo, calculada a mano: lo inactivo no tiene caja de renderizado.</summary>
+        private static Bounds BoundsOf(Transform part)
+        {
+            Vector3[] corners = part.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh != null).SelectMany(f =>
+            {
+                Bounds local = f.sharedMesh.bounds;
+                return new[] { -1f, 1f }.SelectMany(x => new[] { -1f, 1f }.SelectMany(y => new[] { -1f, 1f }.Select(z =>
+                    f.transform.TransformPoint(local.center + Vector3.Scale(local.extents, new Vector3(x, y, z))))));
+            }).ToArray();
+            Assert.IsNotEmpty(corners, part.name);
+            var bounds = new Bounds(corners[0], Vector3.zero);
+            foreach (Vector3 corner in corners) bounds.Encapsulate(corner);
+            return bounds;
         }
 
         private static RectTransform[] Canvases(Transform board) =>

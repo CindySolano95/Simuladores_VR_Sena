@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using Sena.Core;
 using Sena.Interaction;
 using Sena.Runtime;
@@ -25,6 +26,10 @@ namespace Sena.Modulo.Ambiental
         [SerializeField] private HintLights hints;
         [Tooltip("Opcional: el pito. Sin sonido, el aviso igual se ve en el tablero.")]
         [SerializeField] private AudioSource horn;
+        [Tooltip("Donde queda lo que entró a la maleta, para reponer en el río lo que faltó.")]
+        [SerializeField] private FieldKitRecord record;
+        [Tooltip("Qué elemento del río cubre cada objeto de la mesa. Los que no cubren ninguno no van aquí.")]
+        [SerializeField] private KitSupply[] supplies = Array.Empty<KitSupply>();
 
         [Header("Avisos")]
         [SerializeField, TextArea] private string sequenceWarning;
@@ -49,6 +54,8 @@ namespace Sena.Modulo.Ambiental
             suitcase.Placed -= OnPacked;
             closeButton.Clicked -= Close;
             if (timeUp) Evaluate(final: true);
+            if (record != null)
+                record.Kit.Record(supplies.Where(s => suitcase.Contains(s.item)).Select(s => (s.element, s.usable)));
         }
 
         public override void ShowHint(string eventId) => hints.Show(eventId);

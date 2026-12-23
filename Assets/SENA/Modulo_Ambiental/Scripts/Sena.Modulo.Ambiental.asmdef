@@ -1,6 +1,6 @@
 {
     "name": "Sena.Modulo.Ambiental",
     "rootNamespace": "Sena.Modulo.Ambiental",
-    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Unity.TextMeshPro"],
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Unity.TextMeshPro"],
     "autoReferenced": false
 }
