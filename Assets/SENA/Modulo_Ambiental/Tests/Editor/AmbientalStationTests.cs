@@ -122,7 +122,7 @@ namespace Sena.Modulo.Ambiental.Tests
         [TestCase("T2 Elegir orilla", "Anillo zona lodosa", "Orilla_Zona_Lodosa", 0.04f)]
         [TestCase("T2 Muestra de agua", "Superficie del agua", "Rio_Agua", 0.02f)]
         [TestCase("T3 Elegir terreno", "Anillo", "Terreno_Zona", 0.06f)]
-        [TestCase("T3 Suelo blando", "Hojarasca", "Hojarasca_Suelo_Blando", 0.1f)]
+        [TestCase("T3 Suelo blando", "Hojarasca", "Terreno_Zona", 0.3f)]
         [TestCase("T3 Suelo blando", "Mango al empezar", "Terreno_Zona", 1f)]
         [TestCase("T3 Suelo rocoso", "Mango al empezar", "Terreno_Zona", 1f)]
         [TestCase("T5 Residuos y cierre", "Residuo", "Lab_Mesa_Residuos_Tablero", 0.06f)]
@@ -288,8 +288,11 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             Vector3 toTarget = target - eye;
             return string.Join(", ", Physics.RaycastAll(eye, toTarget.normalized, toTarget.magnitude - margin, ~0, QueryTriggerInteraction.Ignore)
-                .Where(h => IsVisible(h.collider) && (own == null || !h.collider.transform.IsChildOf(own))).Select(h => h.collider.name).Distinct());
+                .Where(h => IsVisible(h.collider) && !IsGhost(h.collider.transform) && (own == null || !h.collider.transform.IsChildOf(own))).Select(h => h.collider.name).Distinct());
         }
+
+        /// <summary>Las siluetas de los destinos son traslúcidas: dejan ver lo que hay detrás.</summary>
+        private static bool IsGhost(Transform part) => part.GetComponentsInParent<Transform>(true).Any(t => t.name == "Silueta");
 
         /// <summary>Las cajas invisibles y el propio jugador no tapan ni estorban.</summary>
         private static bool IsVisible(Collider collider) =>

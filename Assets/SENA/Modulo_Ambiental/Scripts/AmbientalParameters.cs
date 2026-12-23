@@ -10,6 +10,7 @@ namespace Sena.Modulo.Ambiental
     {
         public KitSettings kit = new KitSettings();
         public WaterSettings water = new WaterSettings();
+        public SoilSettings soil = new SoilSettings();
         public NoiseSettings noise = new NoiseSettings();
 
         private void OnValidate() => noise.Validate();
@@ -43,6 +44,24 @@ namespace Sena.Modulo.Ambiental
         [Min(0.001f)] public float wallMargin = 0.005f;
         [Tooltip("Temperatura que marca la pantalla al quedar fija, en °C. La planilla ofrece esta y dos más.")]
         public float temperature = 18.4f;
+    }
+
+    /// <summary>Muestra de suelo (tarea 3): cuánto se gira el barreno y cuánto se puede inclinar.</summary>
+    [Serializable]
+    public sealed class SoilSettings
+    {
+        [Tooltip("Metros desde el suelo hasta la marca roja del barreno.")]
+        [Min(0.05f)] public float depth = 0.2f;
+        [Tooltip("Grados de giro de la muñeca que hacen falta para llegar a la marca. 360: unas cuatro vueltas de muñeca.")]
+        [Min(45f)] public float turnDegrees = 360f;
+        [Tooltip("Grados desde la vertical que todavía cuentan como barreno derecho.")]
+        [Range(3f, 30f)] public float maxTilt = 10f;
+        [Tooltip("Metros que las manos se corren sin querer al girar la muñeca: hasta ahí el barreno no se inclina.")]
+        [Min(0f)] public float leanDeadZone = 0.06f;
+        [Tooltip("Metros del mango a la punta: con más palanca, el mismo corrimiento de las manos lo inclina menos.")]
+        [Min(0.3f)] public float lever = 0.95f;
+        [Tooltip("Segundos con la punta del barreno sobre la bolsa para que la tierra pase.")]
+        [Min(0.1f)] public float bagSeconds = 0.4f;
     }
 
     /// <summary>Medición de ruido (tarea 4): capturas, interferencias y lo que marca el sonómetro.</summary>

@@ -55,9 +55,9 @@ namespace Sena.Modulo.Ambiental.Tests
         [Test]
         public void ElFlujo_TieneLasTareasEnOrdenYTodoConectado()
         {
-            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(WaterSampleTask), typeof(NoiseMeasurementTask), typeof(WasteClosingTask) },
+            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(WaterSampleTask), typeof(SoilSampleTask), typeof(NoiseMeasurementTask), typeof(WasteClosingTask) },
                 _tasks.Select(t => t.GetType()));
-            CollectionAssert.AreEqual(new[] { 1, 2, 4, 5 }, _tasks.Select(AmbientalLook.StationOf));
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 }, _tasks.Select(AmbientalLook.StationOf));
             var module = Field<ModuleDefinition>(_runner, "module");
             Assert.AreEqual("MON", module.code);
             foreach (TaskController task in _tasks)
@@ -87,6 +87,43 @@ namespace Sena.Modulo.Ambiental.Tests
             foreach (string name in new[] { "player", "panel", "hud", "notice" })
                 Assert.IsNotNull(spots.FindPropertyRelative(name).objectReferenceValue, "waterSpots." + name);
             Assert.AreEqual("T2 Muestra de agua", ((Transform)spots.FindPropertyRelative("player").objectReferenceValue).GetComponentInParent<StationStop>().name);
+        }
+
+        /// <summary>La muestra de suelo tiene cada pieza conectada, y cada sitio lleva a su parada.</summary>
+        [Test]
+        public void LaMuestraDeSuelo_TieneTodoConectado()
+        {
+            SoilSampleTask soil = _tasks.OfType<SoilSampleTask>().Single();
+            foreach (string name in new[] { "parameters", "softRing", "rockyRing", "auger", "softHome", "rockyHome", "hole", "rockPoint", "handle", "augerSoil",
+                         "holeMark", "thud", "drill", "bagFill", "bagSoil", "seal", "sealedMark", "labelButton", "label", "sweepAssist", "drillAssist", "bagAssist" })
+                Assert.IsNotNull(Field<Object>(soil, name), name);
+            foreach (string name in new[] { "siteEventId", "leavesEventId", "uprightEventId", "depthEventId", "labelEventId" })
+            {
+                string id = new SerializedObject(soil).FindProperty(name).stringValue;
+                Assert.IsTrue(soil.Definition.events.Any(e => e.id == id), $"{name} = «{id}» no está en la tarea.");
+            }
+            foreach ((string field, string stop) in new[] { ("terrainSpots", "T3 Elegir terreno"), ("softSpots", "T3 Suelo blando"), ("rockySpots", "T3 Suelo rocoso") })
+            {
+                SerializedProperty spots = new SerializedObject(soil).FindProperty(field);
+                foreach (string name in new[] { "player", "panel", "hud", "notice" })
+                    Assert.IsNotNull(spots.FindPropertyRelative(name).objectReferenceValue, $"{field}.{name}");
+                Assert.AreEqual(stop, ((Transform)spots.FindPropertyRelative("player").objectReferenceValue).GetComponentInParent<StationStop>().name, field);
+            }
+
+            LeafPile[] leaves = Array<LeafPile>(soil, "leaves");
+            Assert.GreaterOrEqual(leaves.Length, 3);
+            var auger = Field<ToolItem>(soil, "auger");
+            foreach (DropZone zone in new[] { Field<DropZone>(soil, "hole"), Field<DropZone>(soil, "rockPoint") })
+                CollectionAssert.AreEqual(new[] { auger }, Array<ToolItem>(zone, "accepts"), zone.name);
+            Assert.AreSame(auger, Field<ToolItem>(Field<HoldTarget>(soil, "bagFill"), "tool"));
+            CollectionAssert.AreEquivalent(new[] { false, true },
+                Array<Autohand.Hand>(Field<AugerHandle>(soil, "handle"), "hands").Select(h => h.left), "El mango se toma con cualquiera de las dos manos.");
+
+            // Clavado, el mango queda donde las pruebas de alcance revisan su comienzo: la punta 2 cm bajo el terreno, en su eje.
+            Transform planted = Array<Transform>(Field<DropZone>(soil, "hole"), "slots").Single();
+            Vector3 tip = planted.TransformPoint(auger.transform.InverseTransformPoint(auger.Tip.position));
+            Assert.AreEqual(-0.02f, tip.y, 0.005f, "Punta clavada");
+            Assert.AreEqual(1f, Vector3.Dot(auger.Tip.up, Vector3.up), 1e-3f, "El barreno está de pie");
         }
 
         /// <summary>Tres anillos, uno por zona de la orilla; solo el de la zona plana es seguro y ninguno dice cuál es.</summary>
@@ -593,6 +630,8 @@ namespace Sena.Modulo.Ambiental.Tests
                         // Las cajas para agarrar o tocar no se ven: solo tapa lo que se dibuja.
                         if (!hit.collider.TryGetComponent(out MeshRenderer renderer) || !renderer.enabled) continue;
                         if (hit.collider.transform.IsChildOf(own) || hit.collider.GetComponentInParent<AutoHandPlayer>() != null) continue;
+                        // Las siluetas de los destinos son traslúcidas: dejan ver lo que hay detrás.
+                        if (hit.collider.GetComponentsInParent<Transform>(true).Any(t => t.name == "Silueta")) continue;
                         hits[hit.collider.name] = hits.TryGetValue(hit.collider.name, out int count) ? count + 1 : 1;
                     }
                 }

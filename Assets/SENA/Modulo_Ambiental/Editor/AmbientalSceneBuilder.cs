@@ -78,6 +78,7 @@ namespace Sena.Modulo.Ambiental.Editor
         {
             BuildKit(stops.First(s => s.Station == 1), record),
             BuildWater(stops.Single(s => s.name == "T2 Elegir orilla"), stops.Single(s => s.name == "T2 Muestra de agua"), record),
+            BuildSoil(stops.Single(s => s.name == "T3 Elegir terreno"), stops.Single(s => s.name == "T3 Suelo blando"), stops.Single(s => s.name == "T3 Suelo rocoso")),
             BuildNoise(stops.First(s => s.Station == 4)),
             BuildClosing(stops.First(s => s.Station == 5))
         };

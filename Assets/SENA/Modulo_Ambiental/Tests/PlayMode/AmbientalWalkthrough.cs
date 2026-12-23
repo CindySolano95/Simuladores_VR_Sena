@@ -49,6 +49,9 @@ namespace Sena.Modulo.Ambiental.PlayTests
         }
 
         private const float AboveWater = 0.15f, UnderWater = 0.06f;
+        // Un cuarto de vuelta por agarre, como una muñeca; correr las manos 35 cm a un lado ladea el barreno más de 10°.
+        private const float QuarterTurn = 90f, SideLean = 0.35f, CrankArm = 0.18f;
+        private const int MostGrips = 12;
 
         private bool Corrected => _plan == Plan.Corrected;
         private bool Assisted => _plan == Plan.Assisted;
@@ -61,6 +64,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             yield return RestHands(task);
             if (task is FieldKitTask kit) yield return Kit(kit);
             else if (task is WaterSampleTask water) yield return Water(water);
+            else if (task is SoilSampleTask soil) yield return Soil(soil);
             else if (task is NoiseMeasurementTask noise) yield return Noise(noise);
             else if (task is WasteClosingTask closing) yield return Closing(closing);
             else Assert.Fail($"No hay recorrido para {task.name}.");
@@ -397,6 +401,155 @@ namespace Sena.Modulo.Ambiental.PlayTests
             int expected = Field<int>(group, "expected");
             int index = correct ? expected : (expected + 1) % options.Length;
             yield return Click(Field<SafeButton>(options[index], "button"));
+        }
+
+        // ---------- Tarea 3: muestra de suelo ----------
+
+        private IEnumerator Soil(SoilSampleTask task)
+        {
+            var auger = Field<ToolItem>(task, "auger");
+            if (Corrected)
+            {
+                // Elige el suelo rocoso: el barreno golpea la piedra y se vuelve a elegir.
+                yield return Click(Field<SafeButton>(task, "rockyRing"));
+                yield return Until(() => task.Stage == SoilStage.Rock && !Field<bool>(_runner, "_moving"), "en el suelo rocoso");
+                yield return RestHands(Field<TaskSpots>(task, "rockySpots").player);
+                yield return _d.Place(_d.Right, auger, Field<DropZone>(task, "rockPoint"));
+                Assert.AreEqual(1, Failures(Field<string>(task, "siteEventId")), "Perforar en la roca es un error.");
+                yield return Until(() => task.Stage == SoilStage.Terrain && !Field<bool>(_runner, "_moving"), "de vuelta al terreno");
+                yield return RestHands(task.PlayerSpot);
+            }
+            yield return Click(Field<SafeButton>(task, "softRing"));
+            yield return Until(() => task.Stage == SoilStage.Clear && !Field<bool>(_runner, "_moving"), "en el suelo blando");
+            Transform person = Field<TaskSpots>(task, "softSpots").player;
+            yield return RestHands(person);
+
+            var hole = Field<DropZone>(task, "hole");
+            if (Corrected)
+            {
+                // Clava el barreno sobre la hojarasca: no entra y vuelve a su lugar.
+                yield return _d.Place(_d.Right, auger, hole);
+                Assert.AreEqual(1, Failures(Field<string>(task, "leavesEventId")), "Perforar sobre la hojarasca es un error.");
+                Assert.AreEqual(SoilStage.Clear, task.Stage, "Con hojas encima no se perfora.");
+                yield return Until(() => !auger.IsHeld && !hole.Contains(auger), "barreno de vuelta");
+            }
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "sweepAssist"));
+            else yield return Sweep(Field<LeafPile[]>(task, "leaves"), person);
+            Assert.IsTrue(Field<LeafPile[]>(task, "leaves").All(p => p.IsSwept), "La hojarasca queda apartada.");
+
+            yield return Store(auger, hole);
+            yield return Until(() => task.Stage == SoilStage.Drill, "barreno clavado");
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "drillAssist"));
+            else yield return Drill(task, person);
+            yield return Until(() => task.Stage == SoilStage.Extract, "barreno a 20 cm");
+            Assert.AreEqual(Field<AmbientalParameters>(task, "parameters").soil.depth, task.Depth, 0.001f, "Llega justo a la marca.");
+
+            if (Assisted) yield return Point(Field<AssistTarget>(task, "bagAssist"));
+            else
+            {
+                yield return _d.GrabAt(_d.Right, auger, auger.transform.position);
+                yield return Until(() => task.Stage == SoilStage.Bag, "barreno afuera");
+                yield return _d.Hold(_d.Right, auger, Field<HoldTarget>(task, "bagFill"), 0f, () => task.Stage != SoilStage.Bag, 10f);
+                yield return Until(() => task.Stage == SoilStage.Seal, "tierra en la bolsa");
+                yield return _d.Lift(_d.Right, auger);
+                yield return _d.Release(_d.Right);
+                yield return Touch(_d.Left, Field<TouchTarget>(task, "seal"));
+            }
+            yield return Until(() => task.Stage == SoilStage.Label, "bolsa cerrada");
+            yield return Click(Field<SafeButton>(task, "labelButton"));
+        }
+
+        /// <summary>La mano libre pasa por cada montón que quede, desde arriba.</summary>
+        private IEnumerator Sweep(LeafPile[] piles, Transform person)
+        {
+            foreach (LeafPile pile in piles.Where(p => !p.IsSwept).ToArray())
+                if (!pile.IsSwept) yield return Touch(_d.Left, pile.GetComponent<TouchTarget>());
+            yield return RestHands(person);
+        }
+
+        private IEnumerator Touch(Autohand.Hand hand, TouchTarget target)
+        {
+            yield return _d.Reach(hand, target.transform.position + Vector3.up * 0.15f, 0.05f);
+            yield return _d.Reach(hand, target.GetComponent<Collider>().bounds.center, 0.01f);
+            yield return Physics(5);
+            yield return _d.Reach(hand, target.transform.position + Vector3.up * 0.15f, 0.05f);
+        }
+
+        /// <summary>
+        /// Cierra la mano en el mango, gira un cuarto de vuelta, suelta y vuelve; así hasta la marca. Sin errores, toma el
+        /// travesaño por una punta y lo hace girar como una manivela. Con errores lo toma del centro y, en el primer agarre,
+        /// corre la mano a un lado: el barreno se ladea, avisa una sola vez y, derecho otra vez, sigue.
+        /// </summary>
+        private IEnumerator Drill(SoilSampleTask task, Transform person)
+        {
+            var handle = Field<AugerHandle>(task, "handle");
+            for (int grip = 0; task.Stage == SoilStage.Drill; grip++)
+            {
+                Assert.Less(grip, MostGrips, $"El barreno no llegó a la marca: va en {task.Depth:0.000} m.");
+                Vector3 shaft = handle.transform.position;
+                yield return Grip(_d.Right, Corrected ? shaft : shaft + person.right * CrankArm);
+                Assert.IsTrue(handle.IsHeld, "La mano libre cerrada en el mango lo toma.");
+                yield return Crank(_d.Right, Corrected ? _d.Right.palmTransform.position : shaft, QuarterTurn);
+                if (_plan == Plan.Ideal && grip == 0) yield return LeanWhilePaused(task, person);
+                if (Corrected && grip == 0)
+                {
+                    Vector3 side = person.right * SideLean;
+                    float depth = task.Depth;
+                    yield return _d.Reach(_d.Right, _d.Right.transform.position + side, 0.05f);
+                    yield return Crank(_d.Right, _d.Right.palmTransform.position, QuarterTurn / 2f);
+                    Assert.AreEqual(1, Failures(Field<string>(task, "uprightEventId")), "Ladear el barreno es un error.");
+                    Assert.AreEqual(depth, task.Depth, 0.001f, "Ladeado no avanza.");
+                    yield return _d.Reach(_d.Right, _d.Right.transform.position - side, 0.05f);
+                }
+                yield return _d.Release(_d.Right);
+                if (task.Stage == SoilStage.Drill)
+                    yield return Crank(_d.Right, Corrected ? _d.Right.palmTransform.position : shaft, -QuarterTurn * (Corrected && grip == 0 ? 1.5f : 1f));
+            }
+            Assert.AreEqual(Corrected ? 1 : 0, Failures(Field<string>(task, "uprightEventId")), "El aviso de inclinación sale una vez por ladeo.");
+        }
+
+        /// <summary>Con el menú abierto, la mano que sigue en el mango no perfora ni ladea el barreno.</summary>
+        private IEnumerator LeanWhilePaused(SoilSampleTask task, Transform person)
+        {
+            using var menu = new VirtualTrigger(true);
+            float depth = task.Depth;
+            yield return menu.PressMenu();
+            Assert.IsFalse(task.IsRunning, "El menú pausa la tarea.");
+            Vector3 side = person.right * SideLean;
+            yield return _d.Reach(_d.Right, _d.Right.transform.position + side, 0.05f);
+            yield return Crank(_d.Right, _d.Right.palmTransform.position, QuarterTurn / 2f);
+            Assert.AreEqual(0, Failures(Field<string>(task, "uprightEventId")), "En pausa no se cuenta la inclinación.");
+            Assert.AreEqual(depth, task.Depth, 0.001f, "En pausa no se perfora.");
+            yield return _d.Reach(_d.Right, _d.Right.transform.position - side, 0.05f);
+            yield return menu.PressMenu();
+            Assert.IsTrue(task.IsRunning, "Al cerrar el menú, la tarea sigue.");
+        }
+
+        /// <summary>Lleva la palma a un punto y cierra la mano, aunque no haya nada que tomar: como el mango del barreno.</summary>
+        private static IEnumerator Grip(Autohand.Hand hand, Vector3 point)
+        {
+            Assert.IsFalse(hand.IsHolding(), "La mano ya sostiene algo; no puede cerrar en el mango.");
+            for (int i = 0; i < 100 && Vector3.Distance(hand.palmTransform.position, point) > 0.03f; i++)
+            {
+                hand.follow.position = point + hand.transform.position - hand.palmTransform.position;
+                yield return new WaitForFixedUpdate();
+            }
+            hand.Grab();
+            yield return Physics(3);
+        }
+
+        /// <summary>Gira la mano alrededor de un eje vertical que pasa por <paramref name="pivot"/>, de a poco: la palma, si es el eje; la varilla, si va en una punta.</summary>
+        private static IEnumerator Crank(Autohand.Hand hand, Vector3 pivot, float degrees, int steps = 30)
+        {
+            Vector3 fromPivot = hand.transform.position - pivot;
+            Quaternion start = hand.follow.rotation;
+            for (int i = 1; i <= steps; i++)
+            {
+                Quaternion turn = Quaternion.AngleAxis(degrees * i / steps, Vector3.up);
+                hand.follow.SetPositionAndRotation(pivot + turn * fromPivot, turn * start);
+                yield return new WaitForFixedUpdate();
+            }
+            yield return Physics(10);
         }
 
         // ---------- Tarea 4: medición de ruido ----------

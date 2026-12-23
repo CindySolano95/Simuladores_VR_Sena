@@ -64,7 +64,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Stop(parent, 3, "T3 Elegir terreno", "Terreno abierto", "Aquí eliges dónde perforar: en suelo blando o en suelo rocoso.",
                 new Vector3(-19.4f, 0f, 6f), 270f,
                 new Point("Anillo suelo blando", WorkArea.Pointed, 1.5f, 0.05f, 1.7f),
-                new Point("Anillo suelo rocoso", WorkArea.Pointed, -1.5f, 0.05f, 1.7f)),
+                new Point("Anillo suelo rocoso", WorkArea.Pointed, -1.7f, 0.05f, 1.7f)),
 
             Stop(parent, 3, "T3 Suelo blando", "Suelo blando", "Aquí retiras las hojas, giras el barreno y guardas la tierra en la bolsa.",
                 new Vector3(-21.5f, SoilFeet, 7.5f), 270f, SoilPoints()
@@ -108,7 +108,7 @@ namespace Sena.Modulo.Ambiental.Editor
         {
             new Point("Mango al empezar", WorkArea.Main, 0f, 1.46f, 0.5f),
             new Point("Mango al llegar a 20 cm", WorkArea.Main, 0f, 1.26f, 0.5f),
-            new Point("Barreno guardado", WorkArea.Support, -0.5f, 1.1f, 0.4f)
+            new Point("Barreno guardado", WorkArea.Support, -0.6f, 1.1f, 0.2f)
         };
 
         private static StationStop Stop(Transform parent, int station, string name, string place, string purpose, Vector3 feet, float yaw, params Point[] points) =>

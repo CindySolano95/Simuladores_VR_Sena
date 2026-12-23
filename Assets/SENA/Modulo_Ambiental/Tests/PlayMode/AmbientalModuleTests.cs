@@ -25,12 +25,14 @@ namespace Sena.Modulo.Ambiental.PlayTests
         /// <summary>
         /// Lo que deja el recorrido con errores. Corregido vale 0,7 con una falla; la caneca equivocada no tiene arreglo.
         /// En el ruido, dejar pasar la primera interferencia y repetir la captura también vale 0,7. En el río se corrige todo:
-        /// orilla, guantes, entrada boca arriba, burbujas, sonda en el fondo y planilla.
+        /// orilla, guantes, entrada boca arriba, burbujas, sonda en el fondo y planilla. En el suelo: el sitio rocoso, perforar
+        /// sobre la hojarasca y ladear el barreno.
         /// </summary>
         private static readonly string[] CorrectedEvents =
         {
             "T1.E02=0.7/1", "T1.X01=0.7/1",
             "T2.E01=0.7/1", "T2.E02=0.7/1", "T2.E03=0.7/1", "T2.E04=0.7/1", "T2.E05=0.7/1", "T2.E06=0.7/1",
+            "T3.E01=0.7/1", "T3.E02=0.7/1", "T3.E03=0.7/1",
             "T4.I01=0.7/1",
             "T5.R01=0/2", "T5.R02=0.7/1", "T5.R03=0.7/1", "T5.R04=0.7/1", "T5.E02=0.7/1", "T5.E03=0.7/1", "T5.E04=0.7/1"
         };

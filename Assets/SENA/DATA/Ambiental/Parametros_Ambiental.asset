@@ -14,3 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sena.Modulo.Ambiental::Sena.Modulo.Ambiental.AmbientalParameters
   kit:
     hornSeconds: 50
+  water:
+    fillSeconds: 1.5
+    facing: 0.5
+    mouthDepth: 0.02
+    stabilizeSeconds: 3
+    innerRadius: 0.028
+    innerHeight: 0.13
+    wallMargin: 0.005
+    temperature: 18.4
+  soil:
+    depth: 0.2
+    turnDegrees: 360
+    maxTilt: 10
+    leanDeadZone: 0.06
+    lever: 0.95
+    bagSeconds: 0.4
+  noise:
+    captureSeconds: 10
+    captures: 2
+    interferences:
+      variants:
+      - avion
+      - perro
+      - rafaga
+      perRun: 2
+      required: 1
+    onsetRange: {x: 2, y: 5}
+    visibleSeconds: 6
+    calmLevel: {x: 62, y: 66}
+    loudLevel: {x: 78, y: 86}
