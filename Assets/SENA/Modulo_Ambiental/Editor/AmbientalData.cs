@@ -107,11 +107,13 @@ namespace Sena.Modulo.Ambiental.Editor
                         "1. Pulsa ▶ y espera 10 segundos.\n" +
                         "2. Si pasa algo que hace ruido, pulsa II y vuelve a empezar.\n" +
                         "3. Al completar 10 segundos, pulsa ✓.",
-                        "Pausa si algo interfiere", "Guarda una medición limpia", "Guarda la segunda medición");
-                    Add(task, 4, "I01", "Pausa ante la primera interferencia", 0, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
-                    Add(task, 4, "I02", "Pausa ante la segunda interferencia", 0, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
-                    Add(task, 4, "E02", "Guarda una captura sin interferencia", 1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Pulsa ▶, espera los 10 segundos sin ruidos extraños y pulsa ✓.");
-                    Add(task, 4, "E03", "Completa dos capturas válidas", 2, EvaluationVariable.Recording, ErrorType.Recording, "Repite la medición una vez más.");
+                        "Guarda la primera medición", "Guarda la segunda medición");
+                    // Ningún evento marca su paso: los pasos se marcan al guardar, valga o no la captura (los marca la tarea).
+                    // Por lo mismo hay una sola pista, que sirve en cualquier momento.
+                    Add(task, 4, "I01", "Pausa ante la primera interferencia", -1, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
+                    Add(task, 4, "I02", "Pausa ante la segunda interferencia", -1, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
+                    Add(task, 4, "E02", "Guarda una captura sin interferencia", -1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision);
+                    Add(task, 4, "E03", "Completa dos capturas válidas", -1, EvaluationVariable.Recording, ErrorType.Recording, "Pulsa ▶, espera 10 segundos y pulsa ✓. Necesitas dos mediciones.");
                     break;
                 default:
                     Describe(task, "No dejes rastro", "Refinamiento y cierre", "Laboratorio", "residuos", 60,

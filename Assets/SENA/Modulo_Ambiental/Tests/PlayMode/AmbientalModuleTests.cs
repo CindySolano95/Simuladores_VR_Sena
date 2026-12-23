@@ -24,10 +24,12 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
         /// <summary>
         /// Lo que deja el recorrido con errores. Corregido vale 0,7 con una falla; la caneca equivocada no tiene arreglo.
+        /// En el ruido, dejar pasar la primera interferencia y repetir la captura también vale 0,7.
         /// </summary>
         private static readonly string[] CorrectedEvents =
         {
             "T1.E02=0.7/1", "T1.X01=0.7/1",
+            "T4.I01=0.7/1",
             "T5.R01=0/2", "T5.R02=0.7/1", "T5.R03=0.7/1", "T5.R04=0.7/1", "T5.E02=0.7/1", "T5.E03=0.7/1", "T5.E04=0.7/1"
         };
 
@@ -58,18 +60,19 @@ namespace Sena.Modulo.Ambiental.PlayTests
             if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) _errors.Add($"{type}: {condition}\n{stack}");
         }
 
+        // Tiempos de reacción que quedan en el registro: uno por cada interferencia pausada a tiempo.
         [UnityTest, Timeout(600000)]
-        public IEnumerator SinErrores_TodoValeUno() => Run(Plan.Ideal, 1f, e => Assert.AreEqual("1/0", Score(e), e.Id));
+        public IEnumerator SinErrores_TodoValeUno() => Run(Plan.Ideal, 1f, e => Assert.AreEqual("1/0", Score(e), e.Id), reactions: 2);
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator ErroresCorregidos_ValoranLaCorreccion() => Run(Plan.Corrected, 1f, CheckCorrected);
+        public IEnumerator ErroresCorregidos_ValoranLaCorreccion() => Run(Plan.Corrected, 1f, CheckCorrected, reactions: 1);
 
         /// <summary>Todo con el rayo y el gatillo: vale exactamente lo mismo y solo se agrega la marca de asistencia.</summary>
         [UnityTest, Timeout(600000)]
-        public IEnumerator ConAsistencia_SeHaceTodoSinAgarrar() => Run(Plan.Assisted, 1f, e => Assert.AreEqual("1/0", Score(e), e.Id), true);
+        public IEnumerator ConAsistencia_SeHaceTodoSinAgarrar() => Run(Plan.Assisted, 1f, e => Assert.AreEqual("1/0", Score(e), e.Id), true, 2);
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator TiempoAgotado_CierraCadaTarea() => Run(Plan.Idle, 8f, e => Assert.AreEqual(0d, e.Value, e.Id));
+        public IEnumerator TiempoAgotado_CierraCadaTarea() => Run(Plan.Idle, 8f, e => Assert.AreEqual(0d, e.Value, e.Id), reactions: 0);
 
         private static void CheckCorrected(EvaluationEvent e)
         {
@@ -77,7 +80,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             Assert.AreEqual(expected?.Split('=')[1] ?? "1/0", Score(e), e.Id);
         }
 
-        private IEnumerator Run(Plan plan, float timeScale, Action<EvaluationEvent> check, bool assisted = false)
+        private IEnumerator Run(Plan plan, float timeScale, Action<EvaluationEvent> check, bool assisted = false, int reactions = 0)
         {
             XRGeneralSettings xr = XRGeneralSettings.Instance;
             if (xr != null && xr.Manager != null && xr.Manager.activeLoader != null) Assert.Ignore("Hay un visor activo: esta prueba se corre sin visor.");
@@ -112,7 +115,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             int events = runner.Events.Count;
             double score = runner.Report.Index;
             yield return _environment.UnloadScene();
-            AssertFiles(events, score, assisted ? tasks.Length : 0);
+            AssertFiles(events, score, assisted ? tasks.Length : 0, reactions);
         }
 
         /// <summary>Enciende la asistencia en una copia de los datos del módulo.</summary>
@@ -127,7 +130,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
         private static string Score(EvaluationEvent e) => $"{e.Value.ToString("0.##", Invariant)}/{e.Failures}{(e.Omitted ? "o" : "")}";
 
-        private void AssertFiles(int events, double index, int assistedTasks)
+        private void AssertFiles(int events, double index, int assistedTasks, int reactions)
         {
             string[] files = _environment.OwnFiles();
             Assert.AreEqual(2, files.Length, "La sesión debe dejar un .jsonl y un .csv: " + string.Join(", ", files));
@@ -135,6 +138,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             string[] lines = File.ReadAllLines(files.Single(f => f.EndsWith(".jsonl")));
             Assert.AreEqual(events, lines.Count(l => l.Contains("\"type\":\"evento\"")), "Una resolución por evento");
             Assert.AreEqual(assistedTasks, lines.Count(l => l.Contains("\"type\":\"asistencia\"")), "Una marca de asistencia por tarea, solo si se usó");
+            Assert.AreEqual(reactions, lines.Count(l => l.Contains("\"type\":\"dato\"") && l.Contains("MON.T4.I0")), "Un tiempo de reacción por interferencia pausada");
             string[] csv = File.ReadAllLines(files.Single(f => f.EndsWith(".csv")));
             Assert.AreEqual(assistedTasks > 0 ? 1 : 0, csv.Count(l => l.Contains(";Ajuste razonable;")));
             StringAssert.Contains($";ICO;{ResultText.Number(index, "0.00")};", csv.Last());

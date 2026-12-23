@@ -55,8 +55,8 @@ namespace Sena.Modulo.Ambiental.Tests
         [Test]
         public void ElFlujo_TieneLasTareasEnOrdenYTodoConectado()
         {
-            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(WasteClosingTask) }, _tasks.Select(t => t.GetType()));
-            CollectionAssert.AreEqual(new[] { 1, 5 }, _tasks.Select(AmbientalLook.StationOf));
+            CollectionAssert.AreEqual(new[] { typeof(FieldKitTask), typeof(NoiseMeasurementTask), typeof(WasteClosingTask) }, _tasks.Select(t => t.GetType()));
+            CollectionAssert.AreEqual(new[] { 1, 4, 5 }, _tasks.Select(AmbientalLook.StationOf));
             var module = Field<ModuleDefinition>(_runner, "module");
             Assert.AreEqual("MON", module.code);
             foreach (TaskController task in _tasks)
@@ -186,7 +186,10 @@ namespace Sena.Modulo.Ambiental.Tests
             }
         }
 
-        /// <summary>Los originales del diseñador siguen en su lugar y encendidos en la escena guardada: solo se apagan al jugar.</summary>
+        /// <summary>
+        /// Los originales del diseñador siguen en su lugar y encendidos en la escena guardada: solo se apagan al jugar.
+        /// Una tarea que usa el arte donde está, como el sonómetro en su trípode, no copia nada ni oculta nada.
+        /// </summary>
         [Test]
         public void LosOriginalesDelDisenador_SiguenEnSuEscena()
         {
@@ -195,7 +198,8 @@ namespace Sena.Modulo.Ambiental.Tests
                 foreach (TaskController task in _tasks)
                 {
                     GameObject[] originals = AmbientalLook.StandInsOf(task).SelectMany(s => s.Originals).ToArray();
-                    CollectionAssert.IsNotEmpty(originals, task.name);
+                    bool copies = Content(task).SelectMany(c => c.GetComponentsInChildren<Transform>(true)).Any(t => t.name == "Modelo");
+                    Assert.AreEqual(copies, originals.Length > 0, $"{task.name}: lo copiado y lo que se oculta no coinciden.");
                     CollectionAssert.AllItemsAreNotNull(originals, task.name);
                     foreach (GameObject original in originals)
                         Assert.IsFalse(original.transform.root.name.EndsWith("(generado)"), $"{original.name} es una copia, no del diseñador.");
@@ -290,6 +294,83 @@ namespace Sena.Modulo.Ambiental.Tests
                 }
             }
             Assert.IsEmpty(report.ToString(), report.ToString());
+        }
+
+        /// <summary>La pantalla del sonómetro se ve siempre en la estación; sus tres botones, solo con la tarea en curso.</summary>
+        [Test]
+        public void ElSonometro_TieneSuPantallaYTresBotonesDistintos()
+        {
+            NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
+            SoundMeter meter = Field<SoundMeter>(noise, "meter");
+            Assert.IsNotNull(meter);
+            foreach (string text in new[] { "level", "status", "saved" }) Assert.IsNotNull(Field<TMPro.TextMeshProUGUI>(meter, text), text);
+            SafeButton[] keys = new[] { "startButton", "pauseButton", "saveButton" }.Select(k => Field<SafeButton>(noise, k)).ToArray();
+            CollectionAssert.AllItemsAreNotNull(keys);
+            CollectionAssert.AllItemsAreUnique(keys);
+            GameObject[] runningOnly = Array<GameObject>(noise, "runningOnly");
+            foreach (SafeButton key in keys)
+                Assert.IsTrue(runningOnly.Any(r => key.transform.IsChildOf(r.transform)), $"{key.name} se ve con la tarea quieta.");
+            Assert.IsFalse(runningOnly.Any(r => meter.transform.IsChildOf(r.transform)), "La pantalla debe verse al llegar.");
+
+            _look.At(noise);
+            var report = new StringBuilder();
+            RectTransform[] seen = { (RectTransform)meter.transform, (RectTransform)keys[0].GetComponentInParent<Canvas>(true).rootCanvas.transform };
+            foreach (float eyes in EyeHeights)
+            {
+                string blockers = Blockers(noise.PlayerSpot.position + Vector3.up * eyes, seen, meter.transform);
+                if (blockers.Length > 0) report.AppendLine($"ojos a {eyes:0.00} m: {blockers}");
+            }
+            Assert.IsEmpty(report.ToString(), "Algo tapa el sonómetro:\n" + report);
+        }
+
+        /// <summary>
+        /// Nada en el tablero delata si una pausa o una captura valió: cada paso se marca al guardar una medición, sea cual
+        /// sea, y la única pista sirve para cualquier momento.
+        /// </summary>
+        [Test]
+        public void LaMedicionDeRuido_MarcaLosPasosAlGuardarSinDelatarLaValoracion()
+        {
+            NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
+            NoiseSettings settings = Field<AmbientalParameters>(noise, "parameters").noise;
+            Assert.AreEqual(settings.captures, noise.Definition.steps.Count, "Un paso por medición guardada.");
+            foreach (EventDefinition item in noise.Definition.events)
+                Assert.Less(item.step, 0, $"{item.id} marcaría su paso al resolverse y delataría la valoración.");
+            Assert.AreEqual(1, noise.Definition.events.Count(e => !string.IsNullOrEmpty(e.hint)), "Una sola pista, la misma pase lo que pase.");
+        }
+
+        /// <summary>Cada interferencia del sorteo existe en la escena, suena y usa el arte del diseñador sin copiarlo.</summary>
+        [Test]
+        public void LasInterferencias_SonLasDelSorteoYUsanElArteDelDisenador()
+        {
+            NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
+            NoiseSettings settings = Field<AmbientalParameters>(noise, "parameters").noise;
+            NoiseInterference[] interferences = Array<NoiseInterference>(noise, "interferences");
+            CollectionAssert.AreEquivalent(settings.interferences.variants, interferences.Select(i => i.Id));
+            foreach (NoiseInterference interference in interferences)
+                Assert.IsNotNull(Field<AudioSource>(interference, "sound")?.clip, interference.Id + " no suena.");
+
+            var plane = interferences.OfType<PlaneFlyover>().Single();
+            Transform art = Field<Transform>(plane, "plane");
+            Assert.IsFalse(art.root.name.EndsWith("(generado)"), "El avión debe ser el del diseñador.");
+            Vector3 from = noise.PlayerSpot.InverseTransformPoint(new SerializedObject(plane).FindProperty("from").vector3Value);
+            Vector3 to = noise.PlayerSpot.InverseTransformPoint(new SerializedObject(plane).FindProperty("to").vector3Value);
+            Assert.IsTrue(from.x < 0f && to.x > 0f && from.z > 50f && to.z > 50f, $"El vuelo debe cruzar al frente: {from} → {to}");
+
+            var dog = interferences.OfType<BarkingDog>().Single();
+            var animator = Field<Animator>(dog, "dog");
+            Assert.IsFalse(animator.transform.root.name.EndsWith("(generado)"), "El perro debe ser el del diseñador.");
+            var controller = (UnityEditor.Animations.AnimatorController)animator.runtimeAnimatorController;
+            string[] states = controller.layers[0].stateMachine.states.Select(s => s.state.name).ToArray();
+            foreach (string state in new[] { "idleState", "barkState" })
+                CollectionAssert.Contains(states, new SerializedObject(dog).FindProperty(state).stringValue, state);
+
+            string[] events = new SerializedObject(noise).FindProperty("interferenceEventIds") is SerializedProperty ids
+                ? Enumerable.Range(0, ids.arraySize).Select(i => ids.GetArrayElementAtIndex(i).stringValue).ToArray() : new string[0];
+            Assert.AreEqual(settings.captures, events.Length);
+            foreach (string id in events.Append(new SerializedObject(noise).FindProperty("cleanEventId").stringValue)
+                         .Append(new SerializedObject(noise).FindProperty("allValidEventId").stringValue))
+                Assert.IsTrue(noise.Definition.events.Any(e => e.id == id), id + " no está en la tarea.");
+            Assert.IsNotNull(Field<SenaAmbiental.AmbAmbiente>(noise, "scenery"), "Sin el ambiente, el camión cruza durante la medición.");
         }
 
         // ---------- Ayudas ----------

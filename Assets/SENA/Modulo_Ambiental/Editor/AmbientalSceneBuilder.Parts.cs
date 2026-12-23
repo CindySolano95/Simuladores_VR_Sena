@@ -51,7 +51,8 @@ namespace Sena.Modulo.Ambiental.Editor
         /// <summary>Al terminar de armar una tarea: oculta los originales copiados y deja lista la asistencia.</summary>
         private static void Finish(TaskController task, Transform content)
         {
-            Set(content.gameObject.AddComponent<ArtStandIn>(), "originals", Originals.Distinct().ToArray());
+            // Si la tarea usa el arte donde está, no hay nada que ocultar.
+            if (Originals.Count > 0) Set(content.gameObject.AddComponent<ArtStandIn>(), "originals", Originals.Distinct().ToArray());
             AssistedCarry carry = content.gameObject.AddComponent<AssistedCarry>();
             Set(carry, "items", Picks.ToArray());
             Set(carry, "zones", Drops.ToArray());

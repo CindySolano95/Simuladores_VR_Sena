@@ -73,6 +73,7 @@ namespace Sena.Modulo.Ambiental.Editor
         private static TaskController[] BuildTasks(StationStop[] stops) => new TaskController[]
         {
             BuildKit(stops.First(s => s.Station == 1)),
+            BuildNoise(stops.First(s => s.Station == 4)),
             BuildClosing(stops.First(s => s.Station == 5))
         };
 

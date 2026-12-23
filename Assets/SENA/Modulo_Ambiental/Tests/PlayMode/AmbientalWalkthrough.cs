@@ -50,6 +50,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             if (_plan == Plan.Idle) yield break;
             yield return RestHands(task);
             if (task is FieldKitTask kit) yield return Kit(kit);
+            else if (task is NoiseMeasurementTask noise) yield return Noise(noise);
             else if (task is WasteClosingTask closing) yield return Closing(closing);
             else Assert.Fail($"No hay recorrido para {task.name}.");
             yield return _d.Release(_d.Right);
@@ -153,6 +154,58 @@ namespace Sena.Modulo.Ambiental.PlayTests
                 yield return TakeOut(wrong, suitcase, wrongRest);
             }
             yield return Click(close);
+        }
+
+        // ---------- Tarea 4: medición de ruido ----------
+
+        private IEnumerator Noise(NoiseMeasurementTask task)
+        {
+            var start = Field<SafeButton>(task, "startButton");
+            var pause = Field<SafeButton>(task, "pauseButton");
+            var save = Field<SafeButton>(task, "saveButton");
+            var meter = Field<SoundMeter>(task, "meter");
+            string[] interferences = Field<string[]>(task, "interferenceEventIds");
+            NoiseInterference[] sources = Field<NoiseInterference[]>(task, "interferences");
+            Assert.IsTrue(sources.All(s => !s.IsPlaying), "Antes de medir no suena ninguna interferencia.");
+
+            if (Corrected)
+            {
+                // Guarda sin haber medido: no cuenta como error y el aviso dice qué falta.
+                yield return Click(save);
+                StringAssert.Contains("10 segundos", Find<TaskHud>().LastNotice);
+                StringAssert.Contains("0 de 2", meter.SavedText, "Sin medir no se guarda nada.");
+                Assert.AreEqual(0, _runner.Events.Where(e => e.Task == 4).Sum(e => e.Failures), "Guardar sin medir no es un error.");
+                // Deja correr la primera interferencia sin pausar y, al ver que la captura la incluyó, repite en vez de guardar.
+                yield return Click(start);
+                string missed = null;
+                yield return Until(() => (missed = task.ActiveInterference) != null, "primera interferencia");
+                Assert.IsTrue(sources.Single(s => s.Id == missed).IsPlaying, $"{missed} debe verse y oírse.");
+                yield return Until(() => task.Phase == NoisePhase.Measured, "captura con interferencia completa", 60f);
+                Assert.AreEqual(1, Failures(interferences[0]), "No pausar ante la interferencia es un error.");
+                yield return Click(start);
+                yield return Until(() => task.Phase == NoisePhase.Measured, "captura repetida completa", 60f);
+                Assert.IsNull(task.ActiveInterference, "La captura repetida sale limpia.");
+                yield return Click(save);
+            }
+            else yield return Capture(task, start, pause, save, sources);
+            StringAssert.Contains("1 de 2", meter.SavedText);
+            yield return Capture(task, start, pause, save, sources);
+            StringAssert.Contains("2 de 2", meter.SavedText);
+        }
+
+        /// <summary>▶, II al aparecer la interferencia, ▶ de nuevo (espera a que se despeje), 10 s y ✓.</summary>
+        private static IEnumerator Capture(NoiseMeasurementTask task, SafeButton start, SafeButton pause, SafeButton save, NoiseInterference[] sources)
+        {
+            yield return Click(start);
+            string seen = null;
+            yield return Until(() => (seen = task.ActiveInterference) != null, "interferencia", 60f);
+            Assert.IsTrue(sources.Single(s => s.Id == seen).IsPlaying, $"{seen} debe verse y oírse.");
+            yield return Click(pause);
+            Assert.AreEqual(NoisePhase.Ready, task.Phase, "II detiene la captura.");
+            yield return Click(start);
+            Assert.IsTrue(task.IsStarting || task.Phase == NoisePhase.Measuring, "▶ queda en espera hasta que se despeje.");
+            yield return Until(() => task.Phase == NoisePhase.Measured, "captura limpia completa", 60f);
+            yield return Click(save);
         }
 
         // ---------- Tarea 5: residuos y cierre ----------

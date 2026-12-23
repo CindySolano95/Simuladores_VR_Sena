@@ -75,8 +75,8 @@ namespace Sena.Modulo.Ambiental.Editor
 
             Stop(parent, 4, "T4 Medicion de ruido", "Zona industrial", "Aquí mides el ruido de la fábrica y pausas si algo ajeno interfiere.",
                 new Vector3(40f, 0f, -4.5f), 180f, BesideWork,
-                new Point("Pantalla del sonómetro", WorkArea.Main, 0f, 1.25f, 0.7f),
-                new Point("Botones del sonómetro", WorkArea.Main, 0f, 1.12f, 0.68f)),
+                new Point("Pantalla del sonómetro", WorkArea.Main, 0f, ScreenHeight, 0.67f),
+                new Point("Botones del sonómetro", WorkArea.Main, 0f, KeysHeight, 0.67f)),
 
             Stop(parent, 5, "T5 Residuos y cierre", "Laboratorio", "Aquí separas los residuos, limpias los equipos y los guardas en su lugar.",
                 new Vector3(6.85f, 0f, 4.15f), 60f,

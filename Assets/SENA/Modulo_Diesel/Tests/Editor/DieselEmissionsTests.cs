@@ -114,6 +114,8 @@ namespace Sena.Modulo.Diesel.Tests
             public bool HasEvent(string eventId) => true;
             public void AddEvent(string eventId, EvaluationVariable variable, ErrorType errorType) { }
             public void Notify(string message) { }
+            public void Note(string eventId, string detail, float seconds) { }
+            public void CheckStep(int step) { }
             public void ReportProgress() { }
             public bool AssistanceOn => false;
             public void WaitForSupply() { }

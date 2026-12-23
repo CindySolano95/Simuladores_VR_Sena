@@ -22,13 +22,12 @@ MonoBehaviour:
     60 segundos</b>"
   goalSeconds: 60
   steps:
-  - Pausa si algo interfiere
-  - "Guarda una medici\xF3n limpia"
+  - "Guarda la primera medici\xF3n"
   - "Guarda la segunda medici\xF3n"
   events:
   - id: MON.T4.I01
     label: Pausa ante la primera interferencia
-    step: 0
+    step: -1
     variable: 4
     errorType: 4
     blocking: 0
@@ -36,7 +35,7 @@ MonoBehaviour:
     hint: 
   - id: MON.T4.I02
     label: Pausa ante la segunda interferencia
-    step: 0
+    step: -1
     variable: 4
     errorType: 4
     blocking: 0
@@ -44,17 +43,17 @@ MonoBehaviour:
     hint: 
   - id: MON.T4.E02
     label: Guarda una captura sin interferencia
-    step: 1
+    step: -1
     variable: 3
     errorType: 4
     blocking: 0
     actionKey: 
-    hint: "Pulsa \u25B6, espera los 10 segundos sin ruidos extra\xF1os y pulsa \u2713."
+    hint: 
   - id: MON.T4.E03
     label: "Completa dos capturas v\xE1lidas"
-    step: 2
+    step: -1
     variable: 2
     errorType: 5
     blocking: 0
     actionKey: 
-    hint: "Repite la medici\xF3n una vez m\xE1s."
+    hint: "Pulsa \u25B6, espera 10 segundos y pulsa \u2713. Necesitas dos mediciones."

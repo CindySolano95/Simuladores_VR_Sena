@@ -353,6 +353,10 @@ namespace Sena.Runtime
 
         public void Notify(string message) => Tell(message);
 
+        public void CheckStep(int step) => hud.CheckStep(step);
+
+        public void Note(string eventId, string detail, float seconds) => _recorder.WriteNote(TaskIndex + 1, eventId, seconds, detail);
+
         /// <summary>Muestra el aviso y lo dice en voz alta. Devuelve cuánto dura la voz.</summary>
         private float Tell(string message, NoticeKind kind = NoticeKind.Warning)
         {

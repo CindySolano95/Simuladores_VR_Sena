@@ -29,7 +29,8 @@ namespace Sena.EditorTools
             ("Comun", new[] { "02_Comun", "03_Induccion", "04_Pasillo" }),
             ("Resultados", new[] { "01_Identidad/logo", "06_Resultados" }),
             ("M5", new[] { "05_Modulos/M5_Teleinformatica" }),
-            ("M4", new[] { "05_Modulos/M4_Diesel" })
+            ("M4", new[] { "05_Modulos/M4_Diesel" }),
+            ("M1", new[] { "05_Modulos/M1_Monitoreo" })
         };
 
         public static UiTheme Theme => AssetDatabase.LoadAssetAtPath<UiTheme>(ThemePath);

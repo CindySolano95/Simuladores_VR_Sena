@@ -13,6 +13,13 @@ namespace Sena.Runtime
         /// <summary>Agrega un evento que solo existe si ocurre, como elegir un elemento incorrecto.</summary>
         void AddEvent(string eventId, EvaluationVariable variable, ErrorType errorType);
         void Notify(string message);
+        /// <summary>Deja en el registro un dato medido, como un tiempo de reacción. No cambia la valoración.</summary>
+        void Note(string eventId, string detail, float seconds);
+        /// <summary>
+        /// Marca un paso del tablero como hecho cuando la tarea lo decide, no al resolverse sus eventos. Sirve donde marcarlo
+        /// por la valoración delataría si algo salió bien. No cambia la valoración.
+        /// </summary>
+        void CheckStep(int step);
         /// <summary>Reinicia la espera de la pista.</summary>
         void ReportProgress();
         /// <summary>Los gestos se pueden completar con el rayo y el gatillo. No cambia intentos, tiempos ni valoración.</summary>

@@ -54,6 +54,10 @@ namespace Sena.Runtime
         public void WritePause(int task, float elapsed, string detail) =>
             Write(new Line { type = "pausa", task = task, value = Invariant(elapsed), detail = detail });
 
+        /// <summary>Un dato medido durante la tarea, como un tiempo de reacción.</summary>
+        public void WriteNote(int task, string id, float seconds, string detail) =>
+            Write(new Line { type = "dato", task = task, id = id, value = Invariant(seconds), detail = detail });
+
         /// <summary>Marca que la tarea se hizo con el modo de asistencia. Es un ajuste razonable: no cambia el resultado.</summary>
         public void WriteAssistance(int task, float seconds)
         {
