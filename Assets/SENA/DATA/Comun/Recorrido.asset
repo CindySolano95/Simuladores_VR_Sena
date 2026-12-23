@@ -16,11 +16,11 @@ MonoBehaviour:
   - code: MON
     number: 1
     title: Monitoreo Ambiental
-    role: 
-    minutes: 9
+    role: "Auxiliar t\xE9cnico"
+    minutes: 8
     color: {r: 0, g: 0.47058824, b: 0.19607843, a: 1}
-    scene: 
-    preview: {fileID: 0}
+    scene: Modulo1_Ambiental
+    preview: {fileID: 2800000, guid: 4a2fc0be27411e74fa464981473ec031, type: 3}
   - code: PRO
     number: 2
     title: "Producci\xF3n Agropecuaria"

@@ -133,6 +133,8 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
             CollectionAssert.IsEmpty(_errors, "El módulo registró errores durante el recorrido.");
             Assert.IsTrue(runner.Events.All(e => e.Resolved), "Quedaron eventos sin resolver.");
+            // El evento de tiempo se numera por la posición de la tarea: debe coincidir con el número de la tarea en el anexo.
+            foreach (EvaluationEvent item in runner.Events) StringAssert.StartsWith($"MON.T{item.Task}.", item.Id);
             foreach (EvaluationEvent item in runner.Events) check(item);
             Debug.Log($"M01 {plan}: índice {runner.Report.Index:0.00}, {runner.Report.Level}");
 

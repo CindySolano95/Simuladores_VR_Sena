@@ -346,7 +346,8 @@ namespace Sena.Modulo.Ambiental.PlayTests
             // Por el mango, como una persona: su caja de agarre es solo el mango.
             yield return _d.GrabAt(_d.Right, probe, probe.GetComponent<BoxCollider>().bounds.center + Vector3.up * 0.04f);
             Quaternion down = Quaternion.FromToRotation(probe.transform.up, bottom.up) * probe.Tip.rotation;
-            yield return _d.MoveHeld(_d.Right, probe.Tip, bottle.Mouth.position + bottom.up * 0.1f, down);
+            // Baja derecho desde encima de la boca: con 2 cm fuera del eje la punta ya roza la pared (radio interior de 2,8 cm).
+            yield return _d.MoveHeld(_d.Right, probe.Tip, bottle.Mouth.position + bottom.up * 0.1f, down, tolerance);
             if (Corrected)
             {
                 yield return _d.MoveHeld(_d.Right, probe.Tip, bottom.position + bottom.up * 0.002f, down, tolerance);

@@ -45,10 +45,14 @@ namespace Sena.Bienvenida.Editor
             data.finishedText = "Completaste los módulos disponibles.\nMuy pronto habrá más.";
         });
 
-        /// <summary>El primer módulo del recorrido va al centro, al frente de la persona. Orden M4, M5: cuarta fila del cuadrado latino del anexo técnico.</summary>
+        /// <summary>El primer módulo del recorrido va al centro, al frente de la persona. El orden de la lista es la cuarta fila del cuadrado latino del anexo técnico; hoy están disponibles M1, M4 y M5.</summary>
         public static RouteDefinition Route => Load<RouteDefinition>("Recorrido", route =>
         {
-            Add(route, "MON", 1, "Monitoreo Ambiental", "#007832");
+            PortalDefinition environment = Add(route, "MON", 1, "Monitoreo Ambiental", "#007832");
+            environment.role = "Auxiliar técnico";
+            environment.minutes = 8;
+            environment.scene = "Modulo1_Ambiental";
+            environment.preview = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/SENA/Modulo_Ambiental/Generado/Portal_M1.png");
             Add(route, "PRO", 2, "Producción Agropecuaria", "#39A900");
             PortalDefinition engines = Add(route, "MOT", 4, "Motores Diesel", "#00304D");
             engines.role = "Auxiliar técnico";
