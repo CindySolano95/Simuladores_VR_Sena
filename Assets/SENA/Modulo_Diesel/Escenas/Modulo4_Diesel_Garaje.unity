@@ -34880,10 +34880,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1876969634}
     m_Modifications:
-    - target: {fileID: 474712867363517658, guid: 87e5d5014fec6c1469158a02af2e9ad0, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
     - target: {fileID: 2101135978504233280, guid: 87e5d5014fec6c1469158a02af2e9ad0, type: 3}
       propertyPath: m_Name
       value: Panel de dialogo
@@ -158756,10 +158752,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1876969634}
     m_Modifications:
-    - target: {fileID: 6705984827533113216, guid: 04e322d40190b8749851f53fe2e57062, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
     - target: {fileID: 7410778393106838209, guid: 04e322d40190b8749851f53fe2e57062, type: 3}
       propertyPath: m_Name
       value: Panel de mision
@@ -163715,10 +163707,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1876969634}
     m_Modifications:
-    - target: {fileID: 2302965905908988738, guid: 221c35d722bb3ac4192ff2d391d17fb6, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
     - target: {fileID: 5683256783277383105, guid: 221c35d722bb3ac4192ff2d391d17fb6, type: 3}
       propertyPath: m_Name
       value: Menu de pausa
@@ -170651,10 +170639,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1876969634}
     m_Modifications:
-    - target: {fileID: 4058291198522887666, guid: d0afa6896b44fee49b38e894f694c128, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
     - target: {fileID: 4795330281476152272, guid: d0afa6896b44fee49b38e894f694c128, type: 3}
       propertyPath: m_Name
       value: Panel de resultado
@@ -215818,14 +215802,6 @@ PrefabInstance:
     - target: {fileID: 141935654764873333, guid: 69b241a125ee29a479acf3c4e849b9c5, type: 3}
       propertyPath: m_Name
       value: Tablero de tarea
-      objectReference: {fileID: 0}
-    - target: {fileID: 3068374459472351289, guid: 69b241a125ee29a479acf3c4e849b9c5, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 3702271150236374415, guid: 69b241a125ee29a479acf3c4e849b9c5, type: 3}
-      propertyPath: m_AdditionalShaderChannelsFlag
-      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 6345799501341592783, guid: 69b241a125ee29a479acf3c4e849b9c5, type: 3}
       propertyPath: m_LocalPosition.x
