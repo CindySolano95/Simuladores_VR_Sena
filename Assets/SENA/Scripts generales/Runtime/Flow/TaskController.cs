@@ -33,6 +33,8 @@ namespace Sena.Runtime
         public Transform PanelSpot => panelSpot;
         public Transform NoticeSpot => noticeSpot;
         public Transform HudSpot => hudSpot;
+        /// <summary>Lo que se enciende solo durante esta tarea; las herramientas de editor lo consultan.</summary>
+        public System.Collections.Generic.IReadOnlyList<GameObject> Content => content;
         protected ITaskContext Context { get; private set; }
         public bool IsRunning => Context != null && !_paused;
         public bool AssistanceOn => Context != null && Context.AssistanceOn;

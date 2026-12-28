@@ -17,8 +17,9 @@ MonoBehaviour:
   place: Zona industrial
   placeDetail: ruido
   instruction: "Mide el ruido de la zona con el son\xF3metro. Necesitas dos mediciones
-    limpias.\n\n1. Pulsa \u25B6 y espera 10 segundos.\n2. Si pasa algo que hace ruido,
-    pulsa II y vuelve a empezar.\n3. Al completar 10 segundos, pulsa \u2713.\n\n<b>Meta:
+    limpias.\n\n1. Pulsa el bot\xF3n verde del son\xF3metro (iniciar) y espera 10
+    segundos.\n2. Si pasa algo que hace ruido, pulsa el bot\xF3n amarillo (pausa)
+    y vuelve a empezar.\n3. Al completar 10 segundos, pulsa el bot\xF3n azul (guardar).\n\n<b>Meta:
     60 segundos</b>"
   goalSeconds: 60
   steps:
@@ -56,4 +57,5 @@ MonoBehaviour:
     errorType: 5
     blocking: 0
     actionKey: 
-    hint: "Pulsa \u25B6, espera 10 segundos y pulsa \u2713. Necesitas dos mediciones."
+    hint: "Pulsa el bot\xF3n verde, espera 10 segundos y pulsa el bot\xF3n azul.
+      Necesitas dos mediciones."

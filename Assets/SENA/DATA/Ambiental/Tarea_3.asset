@@ -18,9 +18,10 @@ MonoBehaviour:
   placeDetail: suelo
   instruction: "Saca una muestra de tierra con el barreno, una herramienta que se
     gira para perforar.\n\n1. Elige d\xF3nde perforar: el suelo debe ser blando.\n2.
-    Quita las hojas secas con la mano.\n3. Toma el barreno con las dos manos y g\xEDralo
-    derecho hasta la marca roja.\n4. S\xE1calo, pasa la tierra a la bolsa, ci\xE9rrala
-    y pulsa \xABEtiquetado r\xE1pido\xBB.\n\n<b>Meta: 100 segundos</b>"
+    Quita las hojas secas que brillan: pasa la mano sobre ellas.\n3. Toma el mango
+    del barreno y ll\xE9valo en c\xEDrculo, sin tirar hacia un lado, hasta la marca
+    roja.\n4. S\xE1calo, pasa la tierra a la bolsa, ci\xE9rrala y pulsa \xABEtiquetado
+    r\xE1pido\xBB.\n\n<b>Meta: 100 segundos</b>"
   goalSeconds: 100
   steps:
   - "Elige d\xF3nde perforar"
@@ -44,7 +45,7 @@ MonoBehaviour:
     errorType: 4
     blocking: 0
     actionKey: 
-    hint: Pasa la mano sobre las hojas secas para quitarlas.
+    hint: Pasa la mano sobre las hojas que brillan para apartarlas.
   - id: MON.T3.E03
     label: Mantiene el barreno vertical
     step: 2
@@ -52,7 +53,7 @@ MonoBehaviour:
     errorType: 2
     blocking: 0
     actionKey: 
-    hint: Gira el barreno sin inclinarlo.
+    hint: "Lleva el mango en c\xEDrculo sin tirar hacia un lado."
   - id: MON.T3.E04
     label: Perfora hasta los 20 cm
     step: 3

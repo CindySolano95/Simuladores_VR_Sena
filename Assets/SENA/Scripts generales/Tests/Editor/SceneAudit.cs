@@ -33,6 +33,10 @@ namespace Sena.Tests.Editor
                                && path.IndexOf("/PROYECTO/", StringComparison.OrdinalIgnoreCase) < 0)
                 .OrderBy(path => path);
 
+        /// <summary>Si la escena guarda datos de oclusión horneados (los demás no ocultan nada por oclusión).</summary>
+        public static bool HasBakedOcclusion(string scenePath) =>
+            System.IO.File.ReadLines(scenePath).Any(line => line.TrimStart().StartsWith("m_OcclusionCullingData:") && !line.Contains("fileID: 0}"));
+
         public static IEnumerable<GameObject> AllObjects(Scene scene) =>
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true)).Select(t => t.gameObject);
 

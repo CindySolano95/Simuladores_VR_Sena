@@ -42,7 +42,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Stop(parent, 1, "T1 Alistamiento", "Laboratorio", "Aquí eliges lo que necesitas para la salida de campo y lo guardas en la maleta.",
                 new Vector3(3.42f, 0f, 1.95f), 0f, KitPoints()
                     .Append(new Point("Maleta", WorkArea.Support, 0.66f, 0.95f, 0.5f))
-                    .Append(new Point("Botón cerrar maleta", WorkArea.Pointed, 0.7f, 1.52f, 0.55f)).ToArray()),
+                    .Append(new Point("Botón cerrar maleta", WorkArea.Pointed, 0.7f, 1.6f, 0.55f)).ToArray()),
 
             Stop(parent, 2, "T2 Elegir orilla", "Orilla del río", "Aquí eliges el lugar más seguro para acercarte al agua: plano, rocoso o lodoso.",
                 new Vector3(10f, 0f, 22f), 0f,

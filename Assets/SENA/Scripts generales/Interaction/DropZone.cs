@@ -11,6 +11,8 @@ namespace Sena.Interaction
         [Tooltip("Vacío: acepta cualquier objeto.")]
         [SerializeField] private ToolItem[] accepts = Array.Empty<ToolItem>();
         [SerializeField] private Transform[] slots = Array.Empty<Transform>();
+        [Tooltip("Opcional, uno por espacio: el objeto que va en cada uno. Vacío o sin dueño: lo ocupa el primero que llegue.")]
+        [SerializeField] private ToolItem[] slotOwners = Array.Empty<ToolItem>();
         [SerializeField] private bool open = true;
         [Tooltip("El objeto ya no se puede volver a tomar.")]
         [SerializeField] private bool lockOnPlace;
@@ -46,13 +48,13 @@ namespace Sena.Interaction
         }
 
         public bool CanTake(ToolItem item) =>
-            isActiveAndEnabled && open && Count < slots.Length && (accepts.Length == 0 || Array.IndexOf(accepts, item) >= 0);
+            isActiveAndEnabled && open && FreeSlot(item) >= 0 && (accepts.Length == 0 || Array.IndexOf(accepts, item) >= 0);
 
         internal bool TryTake(ToolItem item, out Transform slot)
         {
             slot = null;
             if (!CanTake(item)) return false;
-            int index = Array.IndexOf(Occupied, null);
+            int index = FreeSlot(item);
             Occupied[index] = item;
             Count++;
             slot = slots[index];
@@ -74,6 +76,23 @@ namespace Sena.Interaction
             Count--;
             RefreshSilhouette();
             Removed?.Invoke(this, item);
+        }
+
+        /// <summary>Su propio espacio si está libre; si no, el primero libre que no tenga dueño. -1 si no hay.</summary>
+        private int FreeSlot(ToolItem item)
+        {
+            int guest = -1;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (Occupied[i] != null) continue;
+                ToolItem owner = i < slotOwners.Length ? slotOwners[i] : null;
+                if (owner == null)
+                {
+                    if (guest < 0) guest = i;
+                }
+                else if (owner == item) return i;
+            }
+            return guest;
         }
 
         private void RefreshSilhouette()

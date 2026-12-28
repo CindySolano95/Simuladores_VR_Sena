@@ -100,8 +100,8 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(task, "depthEventId", AmbientalData.Id(3, "E04"));
             Set(task, "labelEventId", AmbientalData.Id(3, "E05"));
             Set(task, "rockWarning", "El barreno golpeó una roca: aquí no se puede perforar. Elige otro sitio.");
-            Set(task, "leavesWarning", "Quedan hojas secas sobre el punto: retíralas antes de perforar.");
-            Set(task, "tiltWarning", "El barreno se inclinó: enderézalo y sigue girando.");
+            Set(task, "leavesWarning", "Quedan hojas secas sobre el punto: pasa la mano sobre las hojas que brillan para apartarlas.");
+            Set(task, "tiltWarning", "El barreno se inclinó porque tiraste del mango hacia un lado: vuelve la mano hacia el barreno y sigue en círculo.");
             SetHints(task, Hint(AmbientalData.Id(3, "E01"), leafGlow), Hint(AmbientalData.Id(3, "E02"), leafGlow), Hint(AmbientalData.Id(3, "E03"), auger),
                 Hint(AmbientalData.Id(3, "E04"), auger), Hint(AmbientalData.Id(3, "E05"), bagGlow));
 
@@ -197,6 +197,7 @@ namespace Sena.Modulo.Ambiental.Editor
                 Set(leaf, "visual", pile);
                 Set(leaf, "sweep", site.TransformDirection(away) * SweepDistance);
                 Set(leaf, "rustle", rustle);
+                Set(leaf, "glow", Glow(pile.gameObject));
                 piles[i] = leaf;
             }
             glow = Glow(group.gameObject);

@@ -16,15 +16,15 @@ MonoBehaviour:
   moment: Alistamiento
   place: Laboratorio
   placeDetail: maleta
-  instruction: "Para salir al campo, primero debemos protegernos y preparar nuestro
-    kit. El veh\xEDculo que nos lleva a la zona sale en 60 segundos.\n\nLas botas
-    impermeables ya las tienes puestas.\n\n1. Guarda primero en la maleta tu protecci\xF3n.\n2.
-    Guarda lo que necesitas para medir, registrar y conservar la muestra. No todo
-    sirve: t\xF3malo y m\xEDralo de cerca.\n3. Pulsa \xABCerrar maleta\xBB.\n\n<b>Meta:
-    60 segundos</b>"
+  instruction: "Para salir al campo, primero preparamos el kit. El veh\xEDculo que
+    nos lleva a la zona sale en 60 segundos.\n\nLas botas impermeables ya las tienes
+    puestas. La protecci\xF3n no te la pones aqu\xED: va guardada en la maleta.\n\n1.
+    Guarda primero en la maleta tu protecci\xF3n.\n2. Guarda lo que necesitas para
+    medir, registrar y conservar la muestra. No todo sirve: t\xF3malo y m\xEDralo
+    de cerca.\n3. Pulsa \xABCerrar maleta\xBB.\n\n<b>Meta: 60 segundos</b>"
   goalSeconds: 60
   steps:
-  - "Guarda primero tu protecci\xF3n"
+  - "Guarda primero tu protecci\xF3n en la maleta"
   - Guarda los equipos y cierra la maleta
   events:
   - id: MON.T1.A04
@@ -34,7 +34,8 @@ MonoBehaviour:
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: "Guarda primero en la maleta tu protecci\xF3n para las manos."
+    hint: "Guarda primero en la maleta la protecci\xF3n para tus manos. Te la pondr\xE1s
+      en el r\xEDo."
   - id: MON.T1.E02
     label: "Guarda la protecci\xF3n antes que los equipos"
     step: 0

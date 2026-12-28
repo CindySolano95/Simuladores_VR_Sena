@@ -15,8 +15,8 @@ namespace SenaAmbiental
             ("VR_05", "Lab_Mesa_Residuos_Tablero"),
         };
         [Header("Río")] public float flowSpeed = 0.06f;
-        [Header("Camión en la vía")] public float truckPeriod = 30f, truckSpeed = 9f;
-        Material water; Transform truck; Vector3 truckA, truckB; float truckClock;
+        [Header("Camión en la vía")] public TruckRoute truckRoute = new TruckRoute();
+        Material water; Transform truck; Vector3 truckOrigin; float truckClock;
         bool holdTraffic;
 
         /// Mientras se mide el ruido el camión no pasa: se oculta y su recorrido espera.
@@ -33,7 +33,7 @@ namespace SenaAmbiental
         void Start()
         {
             var w = GameObject.Find("Rio_Agua"); if (w) water = w.GetComponent<Renderer>().material;
-            var c = GameObject.Find("Camion_Via"); if (c) { truck = c.transform; truckA = truck.position; truckB = truckA + new Vector3(-70, 0, 0); }
+            var c = GameObject.Find("Camion_Via"); if (c) { truck = c.transform; truckOrigin = truck.position; }
         }
 
         void Update()
@@ -41,10 +41,9 @@ namespace SenaAmbiental
             if (water) water.SetTextureOffset("_BumpMap", new Vector2(-Time.time * flowSpeed, 0)); // corriente hacia +X (izquierda → derecha desde la orilla)
             if (!truck || holdTraffic) return;
             truckClock += Time.deltaTime;
-            float d = (truckB - truckA).magnitude, dur = d / truckSpeed;
-            float k = (truckClock % truckPeriod) / dur;
-            truck.gameObject.SetActive(k <= 1f);
-            if (k <= 1f) truck.position = Vector3.Lerp(truckA, truckB, k);
+            bool onRoad = truckRoute.TryPosition(truckOrigin, truckClock, out Vector3 position);
+            truck.gameObject.SetActive(onRoad);
+            if (onRoad) truck.position = position;
         }
     }
 }

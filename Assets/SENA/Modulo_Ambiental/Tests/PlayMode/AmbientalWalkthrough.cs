@@ -58,6 +58,12 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
         private int Failures(string id) => _runner.Events.First(e => e.Id == id).Failures;
 
+        private static readonly string[] GuideLights = { "standGlow", "probeGlow", "bottleGlow" };
+
+        /// <summary>Si la luz de la guía está encendida: sus contornos se ven.</summary>
+        private static bool Lit(WaterSampleTask task, string light) =>
+            Field<Highlighter>(task, light).GetComponentsInChildren<Transform>(true).Any(t => t.name == "Contorno" && t.gameObject.activeSelf);
+
         public IEnumerator RunTask(TaskController task)
         {
             if (_plan == Plan.Idle) yield break;
@@ -248,14 +254,22 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
             var stand = Field<DropZone>(task, "stand");
             yield return Until(() => stand.IsOpen, "soporte disponible");
+            // La medición se guía paso a paso con la pantalla y las luces que ya tiene la escena, y eso no cuenta como pista.
+            yield return Until(() => task.Guide == ProbeGuide.PlaceBottle && Lit(task, "standGlow"), "la guía pide poner el frasco en el soporte");
             yield return Store(bottle.Item, stand);
+            yield return Until(() => task.Guide == ProbeGuide.TakeProbe && Lit(task, "probeGlow") && !Lit(task, "standGlow"), "la guía pide tomar la sonda");
             if (Assisted) yield return Point(Field<AssistTarget>(task, "probeAssist"));
             else yield return Measure(task, bottle);
             yield return Until(() => task.Stage == WaterStage.Record, "lectura fija");
+            Assert.AreEqual(ProbeGuide.Done, task.Guide);
+            Assert.IsFalse(GuideLights.Any(light => Lit(task, light)), "Con la lectura fija, la guía apaga sus luces.");
+            Assert.IsFalse(_runner.Events.First(e => e.Id == Field<string>(task, "probeEventId")).HintUsed, "La guía de la medición no cuenta como pista.");
             yield return TakeSupplies(task);
 
             var form = Field<RecordForm>(task, "form");
             yield return Until(() => form.isActiveAndEnabled, "planilla");
+            var lid = Field<HingedLid>(task, "coolerLid");
+            Assert.IsFalse(lid.IsOpen, "La nevera espera cerrada hasta que toca guardar el frasco.");
             ChoiceGroup[] fields = Field<ChoiceGroup[]>(form, "fields");
             var record = Field<SafeButton>(form, "recordButton");
             if (Corrected)
@@ -272,7 +286,9 @@ namespace Sena.Modulo.Ambiental.PlayTests
 
             var cooler = Field<DropZone>(task, "cooler");
             yield return Until(() => cooler.IsOpen, "nevera abierta");
+            Assert.IsTrue(lid.IsOpen, "Para guardar el frasco la tapa se abre.");
             yield return Store(bottle.Item, cooler);
+            Assert.IsFalse(lid.IsOpen, "Guardado el frasco, la tapa se cierra.");
         }
 
         /// <summary>Los guantes se toman con una mano y se acercan a la otra.</summary>
@@ -345,6 +361,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             float depth = Field<AmbientalParameters>(task, "parameters").water.innerHeight;
             // Por el mango, como una persona: su caja de agarre es solo el mango.
             yield return _d.GrabAt(_d.Right, probe, probe.GetComponent<BoxCollider>().bounds.center + Vector3.up * 0.04f);
+            yield return Until(() => task.Guide == ProbeGuide.InsertProbe && Lit(task, "bottleGlow") && !Lit(task, "probeGlow"), "la guía pide meter la sonda en el frasco");
             Quaternion down = Quaternion.FromToRotation(probe.transform.up, bottom.up) * probe.Tip.rotation;
             // Baja derecho desde encima de la boca: con 2 cm fuera del eje la punta ya roza la pared (radio interior de 2,8 cm).
             yield return _d.MoveHeld(_d.Right, probe.Tip, bottle.Mouth.position + bottom.up * 0.1f, down, tolerance);
@@ -424,6 +441,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             yield return Until(() => task.Stage == SoilStage.Clear && !Field<bool>(_runner, "_moving"), "en el suelo blando");
             Transform person = Field<TaskSpots>(task, "softSpots").player;
             yield return RestHands(person);
+            Assert.IsTrue(Field<LeafPile[]>(task, "leaves").All(p => p.IsMarked), "Al llegar, las hojas que hay que quitar brillan.");
 
             var hole = Field<DropZone>(task, "hole");
             if (Corrected)
@@ -437,6 +455,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             if (Assisted) yield return Point(Field<AssistTarget>(task, "sweepAssist"));
             else yield return Sweep(Field<LeafPile[]>(task, "leaves"), person);
             Assert.IsTrue(Field<LeafPile[]>(task, "leaves").All(p => p.IsSwept), "La hojarasca queda apartada.");
+            Assert.IsFalse(Field<LeafPile[]>(task, "leaves").Any(p => p.IsMarked), "Apartadas, ya no brillan.");
 
             yield return Store(auger, hole);
             yield return Until(() => task.Stage == SoilStage.Drill, "barreno clavado");

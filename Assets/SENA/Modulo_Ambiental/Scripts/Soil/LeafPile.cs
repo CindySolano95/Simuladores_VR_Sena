@@ -8,7 +8,7 @@ namespace Sena.Modulo.Ambiental
 {
     /// <summary>
     /// Montón de hojas secas sobre el punto donde se perfora. Al pasarle la mano se aparta hacia afuera y deja ver la tierra.
-    /// Solo responde con su tarea en curso.
+    /// Mientras la tarea lo marca y falta apartarlo, brilla: así se sabe cuáles quitar. Solo responde con su tarea en curso.
     /// </summary>
     [RequireComponent(typeof(TouchTarget))]
     public sealed class LeafPile : MonoBehaviour
@@ -20,12 +20,22 @@ namespace Sena.Modulo.Ambiental
         [SerializeField, Min(0.05f)] private float seconds = 0.35f;
         [Tooltip("Opcional: el ruido de las hojas al apartarlas.")]
         [SerializeField] private AudioSource rustle;
+        [Tooltip("Contorno de este montón: se ve mientras está marcado y falta apartarlo.")]
+        [SerializeField] private Highlighter glow;
 
         private TouchTarget _touch;
         private TaskController _task;
 
         public bool IsSwept { get; private set; }
+        public bool IsMarked { get; private set; }
         public event Action<LeafPile> Swept;
+
+        /// <summary>Encendido, brilla mientras falte apartarlo.</summary>
+        public void SetMarked(bool marked)
+        {
+            IsMarked = marked && !IsSwept;
+            if (glow != null) glow.Show(IsMarked);
+        }
 
         private void Awake()
         {
@@ -40,6 +50,7 @@ namespace Sena.Modulo.Ambiental
         {
             if (IsSwept || (_task != null && !_task.IsRunning)) return;
             IsSwept = true;
+            SetMarked(false);
             GetComponent<Collider>().enabled = false;
             if (rustle != null) rustle.Play();
             if (isActiveAndEnabled) StartCoroutine(Slide());

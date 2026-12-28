@@ -8,6 +8,7 @@ using Sena.Runtime;
 using Sena.Tests.Editor;
 using UnityEditor;
 using UnityEngine;
+using Highlighter = Sena.Interaction.Highlighter;
 
 namespace Sena.Modulo.Ambiental.Tests
 {
@@ -15,9 +16,9 @@ namespace Sena.Modulo.Ambiental.Tests
     /// Las tareas armadas en la escena: el flujo las tiene en orden, lo que se toma está a la mano y sobre su mesa,
     /// cada objeto y cada lugar se pueden usar también con el rayo, y el tablero se lee sin que nada lo tape.
     /// </summary>
-    public sealed class AmbientalTaskTests
+    public sealed partial class AmbientalTaskTests
     {
-        private const string ScenePath = "Assets/SENA/Modulo_Ambiental/Escenas/Modulo1_Ambiental.unity";
+        internal const string ScenePath = "Assets/SENA/Modulo_Ambiental/Escenas/Modulo1_Ambiental.unity";
         private static readonly float[] EyeHeights = { 1.4f, 1.65f };
         // Del hombro a la mano, con el control, para los ojos a 1,40 m (el mismo límite de las estaciones).
         private const float Reach = 0.85f, SeatedEyes = 1.4f, ShoulderDrop = 0.25f, ShoulderSide = 0.18f;
@@ -76,7 +77,7 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
             foreach (string name in new[] { "parameters", "record", "safeBank", "gloves", "bottle", "waterSurface", "upstream", "stand", "probe", "screen",
-                         "form", "cooler", "coolerGlow", "supply", "fillAssist", "probeAssist", "glovesAssist", "glovesHand" })
+                         "form", "cooler", "coolerLid", "coolerGlow", "supply", "fillAssist", "probeAssist", "glovesAssist", "glovesHand", "standGlow", "probeGlow", "bottleGlow" })
                 Assert.IsNotNull(Field<Object>(water, name), name);
             foreach (string name in new[] { "bankEventId", "glovesEventId", "fillEventId", "bubblesEventId", "probeEventId", "recordEventId", "storeEventId" })
             {
@@ -87,6 +88,10 @@ namespace Sena.Modulo.Ambiental.Tests
             foreach (string name in new[] { "player", "panel", "hud", "notice" })
                 Assert.IsNotNull(spots.FindPropertyRelative(name).objectReferenceValue, "waterSpots." + name);
             Assert.AreEqual("T2 Muestra de agua", ((Transform)spots.FindPropertyRelative("player").objectReferenceValue).GetComponentInParent<StationStop>().name);
+            // La guía de la medición usa las luces que ya tienen el soporte, la sonda y el frasco.
+            Assert.AreSame(Field<Highlighter>(Field<DropZone>(water, "stand").GetComponent<AssistTarget>(), "highlight"), Field<Highlighter>(water, "standGlow"));
+            Assert.AreSame(Field<ToolItem>(water, "probe").GetComponent<Highlighter>(), Field<Highlighter>(water, "probeGlow"));
+            Assert.AreSame(Field<SampleBottle>(water, "bottle").GetComponent<Highlighter>(), Field<Highlighter>(water, "bottleGlow"));
         }
 
         /// <summary>La muestra de suelo tiene cada pieza conectada, y cada sitio lleva a su parada.</summary>

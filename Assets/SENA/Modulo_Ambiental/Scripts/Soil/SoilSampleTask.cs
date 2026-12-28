@@ -353,6 +353,8 @@ namespace Sena.Modulo.Ambiental
 
         private void RefreshAssist()
         {
+            // Las hojas que faltan brillan solo mientras toca despejar el punto.
+            foreach (LeafPile pile in leaves) pile.SetMarked(Stage == SoilStage.Clear);
             if (sweepAssist != null) sweepAssist.enabled = Stage == SoilStage.Clear && LeavesLeft;
             if (drillAssist != null) drillAssist.enabled = Stage == SoilStage.Drill;
             if (bagAssist != null) bagAssist.enabled = Stage is SoilStage.Extract or SoilStage.Bag or SoilStage.Seal;

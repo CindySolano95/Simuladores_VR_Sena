@@ -53,14 +53,14 @@ namespace Sena.Modulo.Ambiental.Editor
             {
                 case 1:
                     Describe(task, "Prepara tu kit de muestreo", "Alistamiento", "Laboratorio", "maleta", 60,
-                        "Para salir al campo, primero debemos protegernos y preparar nuestro kit. " +
+                        "Para salir al campo, primero preparamos el kit. " +
                         "El vehículo que nos lleva a la zona sale en 60 segundos.\n\n" +
-                        "Las botas impermeables ya las tienes puestas.\n\n" +
+                        "Las botas impermeables ya las tienes puestas. La protección no te la pones aquí: va guardada en la maleta.\n\n" +
                         "1. Guarda primero en la maleta tu protección.\n" +
                         "2. Guarda lo que necesitas para medir, registrar y conservar la muestra. No todo sirve: tómalo y míralo de cerca.\n" +
                         "3. Pulsa «Cerrar maleta».",
-                        "Guarda primero tu protección", "Guarda los equipos y cierra la maleta");
-                    Add(task, 1, "A04", "Lleva los guantes de nitrilo", 0, EvaluationVariable.Preparation, ErrorType.Safety, "Guarda primero en la maleta tu protección para las manos.");
+                        "Guarda primero tu protección en la maleta", "Guarda los equipos y cierra la maleta");
+                    Add(task, 1, "A04", "Lleva los guantes de nitrilo", 0, EvaluationVariable.Preparation, ErrorType.Safety, "Guarda primero en la maleta la protección para tus manos. Te la pondrás en el río.");
                     Add(task, 1, "E02", "Guarda la protección antes que los equipos", 0, EvaluationVariable.Protocol, ErrorType.Sequence);
                     Add(task, 1, "A01", "Lleva el multiparámetro con batería", 1, EvaluationVariable.Preparation, ErrorType.EquipmentUse, "Lleva a la maleta lo que necesitas para medir, registrar y conservar la muestra.");
                     Add(task, 1, "A02", "Lleva el esfero", 1, EvaluationVariable.Preparation, ErrorType.EquipmentUse);
@@ -74,16 +74,16 @@ namespace Sena.Modulo.Ambiental.Editor
                         "1. Elige un sitio plano y firme en la orilla.\n" +
                         "2. Ponte los guantes, toma el frasco y quítale la tapa.\n" +
                         "3. Sumérgelo boca abajo, gíralo contra la corriente y tápalo bajo el agua.\n" +
-                        "4. Mete la sonda sin tocar el fondo ni las paredes, hasta que la pantalla diga «Fijo».\n" +
+                        "4. Pon el frasco en el soporte, toma la sonda y métela sin tocar el fondo ni las paredes. Espera a que la pantalla diga «Fijo».\n" +
                         "5. Anota el tipo de muestra y la temperatura.\n" +
                         "6. Guarda el frasco en la nevera.",
                         "Elige un sitio seguro", "Ponte los guantes y destapa el frasco", "Llena y tapa el frasco bajo el agua",
-                        "Mide la temperatura", "Anota la medición", "Guarda el frasco en la nevera");
+                        "Mide la temperatura con la sonda", "Anota la medición", "Guarda el frasco en la nevera");
                     Add(task, 2, "E01", "Elige la zona plana", 0, EvaluationVariable.Interpretation, ErrorType.Safety, "Busca el sitio de la orilla que se ve plano y firme.", true);
                     Add(task, 2, "E02", "Se pone los guantes antes de tomar el frasco", 1, EvaluationVariable.Protocol, ErrorType.Safety, "Acerca los guantes a tu otra mano para ponértelos.");
                     Add(task, 2, "E03", "Llena contra la corriente y tapa bajo el agua", 2, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Mete el frasco boca abajo, gíralo hacia donde viene el agua y tápalo sin sacarlo.", false, "frasco");
                     Add(task, 2, "E04", "Evita o corrige las burbujas", 2, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision, null, false, "frasco");
-                    Add(task, 2, "E05", "Mide con la sonda estable", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Mete la sonda en el frasco sin tocar el fondo ni las paredes, y espera.");
+                    Add(task, 2, "E05", "Mide con la sonda estable", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Con el frasco en el soporte, mete la sonda sin tocar el fondo ni las paredes y espera a que diga «Fijo».");
                     Add(task, 2, "E06", "Registra el tipo de muestra y la temperatura", 4, EvaluationVariable.Recording, ErrorType.Recording, "Elige el tipo de muestra y la temperatura que marca la pantalla.");
                     Add(task, 2, "E07", "Guarda el frasco en la nevera", 5, EvaluationVariable.Protocol, ErrorType.OrderAndCleaning, "Lleva el frasco a la nevera de icopor.");
                     break;
@@ -91,29 +91,29 @@ namespace Sena.Modulo.Ambiental.Editor
                     Describe(task, "Toma la muestra de suelo", "Detección de anomalía", "Terreno abierto", "suelo", 100,
                         "Saca una muestra de tierra con el barreno, una herramienta que se gira para perforar.\n\n" +
                         "1. Elige dónde perforar: el suelo debe ser blando.\n" +
-                        "2. Quita las hojas secas con la mano.\n" +
-                        "3. Toma el barreno con las dos manos y gíralo derecho hasta la marca roja.\n" +
+                        "2. Quita las hojas secas que brillan: pasa la mano sobre ellas.\n" +
+                        "3. Toma el mango del barreno y llévalo en círculo, sin tirar hacia un lado, hasta la marca roja.\n" +
                         "4. Sácalo, pasa la tierra a la bolsa, ciérrala y pulsa «Etiquetado rápido».",
                         "Elige dónde perforar", "Quita las hojas secas", "Gira el barreno derecho", "Llega a la marca de 20 cm", "Embolsa y etiqueta");
                     Add(task, 3, "E01", "Evita la zona rocosa", 0, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Busca el suelo blando, sin piedras.");
-                    Add(task, 3, "E02", "Retira la hojarasca antes de perforar", 1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Pasa la mano sobre las hojas secas para quitarlas.");
-                    Add(task, 3, "E03", "Mantiene el barreno vertical", 2, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Gira el barreno sin inclinarlo.");
+                    Add(task, 3, "E02", "Retira la hojarasca antes de perforar", 1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Pasa la mano sobre las hojas que brillan para apartarlas.");
+                    Add(task, 3, "E03", "Mantiene el barreno vertical", 2, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Lleva el mango en círculo sin tirar hacia un lado.");
                     Add(task, 3, "E04", "Perfora hasta los 20 cm", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Sigue girando hasta que la marca roja llegue al suelo.");
                     Add(task, 3, "E05", "Etiqueta la muestra", 4, EvaluationVariable.Recording, ErrorType.Recording, "Pulsa «Etiquetado rápido».");
                     break;
                 case 4:
                     Describe(task, "Mide el ruido", "Gestión de presión", "Zona industrial", "ruido", 60,
                         "Mide el ruido de la zona con el sonómetro. Necesitas dos mediciones limpias.\n\n" +
-                        "1. Pulsa ▶ y espera 10 segundos.\n" +
-                        "2. Si pasa algo que hace ruido, pulsa II y vuelve a empezar.\n" +
-                        "3. Al completar 10 segundos, pulsa ✓.",
+                        "1. Pulsa el botón verde del sonómetro (iniciar) y espera 10 segundos.\n" +
+                        "2. Si pasa algo que hace ruido, pulsa el botón amarillo (pausa) y vuelve a empezar.\n" +
+                        "3. Al completar 10 segundos, pulsa el botón azul (guardar).",
                         "Guarda la primera medición", "Guarda la segunda medición");
                     // Ningún evento marca su paso: los pasos se marcan al guardar, valga o no la captura (los marca la tarea).
                     // Por lo mismo hay una sola pista, que sirve en cualquier momento.
                     Add(task, 4, "I01", "Pausa ante la primera interferencia", -1, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
                     Add(task, 4, "I02", "Pausa ante la segunda interferencia", -1, EvaluationVariable.Anomalies, ErrorType.AnomalyOrDecision);
                     Add(task, 4, "E02", "Guarda una captura sin interferencia", -1, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision);
-                    Add(task, 4, "E03", "Completa dos capturas válidas", -1, EvaluationVariable.Recording, ErrorType.Recording, "Pulsa ▶, espera 10 segundos y pulsa ✓. Necesitas dos mediciones.");
+                    Add(task, 4, "E03", "Completa dos capturas válidas", -1, EvaluationVariable.Recording, ErrorType.Recording, "Pulsa el botón verde, espera 10 segundos y pulsa el botón azul. Necesitas dos mediciones.");
                     break;
                 default:
                     Describe(task, "No dejes rastro", "Refinamiento y cierre", "Laboratorio", "residuos", 60,

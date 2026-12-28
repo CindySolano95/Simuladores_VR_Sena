@@ -56,11 +56,19 @@ namespace Sena.Modulo.Ambiental
         [SerializeField] private string probeEventId;
         [SerializeField, TextArea] private string touchWarning;
 
+        [Header("Guía de la medición")]
+        [Tooltip("Se encienden de a una, en el orden de la medición. Son luces de guía: no cuentan como pista.")]
+        [SerializeField] private Highlighter standGlow;
+        [SerializeField] private Highlighter probeGlow;
+        [SerializeField] private Highlighter bottleGlow;
+
         [Header("Registro y guardado")]
         [SerializeField] private RecordForm form;
         [SerializeField] private string recordEventId;
         [SerializeField, TextArea] private string recordWarning;
         [SerializeField] private DropZone cooler;
+        [Tooltip("La tapa de la nevera: se abre cuando toca guardar el frasco y se cierra al guardarlo.")]
+        [SerializeField] private HingedLid coolerLid;
         [Tooltip("Opcional: suena con la luz de la nevera si el frasco se suelta en otra parte.")]
         [SerializeField] private AudioSource coolerChime;
         [SerializeField] private Highlighter coolerGlow;
@@ -86,17 +94,19 @@ namespace Sena.Modulo.Ambiental
         private Action _afterSupply;
         private KitSupply[] _offered = Array.Empty<KitSupply>();
         private bool _bottleTaken;
+        private Highlighter _guideLight;
         private WaterSettings Settings => parameters.water;
 
         public WaterStage Stage { get; private set; } = WaterStage.Bank;
         public BottlePhase Bottle => _bottle?.Phase ?? BottlePhase.Closed;
         public ProbePhase Probe => _probe?.Phase ?? ProbePhase.Out;
+        public ProbeGuide Guide { get; private set; }
 
         private void Start()
         {
             foreach (KitSupply item in supplies) item.item.gameObject.SetActive(!IsSupplyOnly(item.element));
             form.gameObject.SetActive(false);
-            screen.Show(ProbePhase.Out, Settings.temperature);
+            screen.Show(ProbeGuide.Waiting, Settings.temperature);
             enabled = false;
         }
 
@@ -130,6 +140,7 @@ namespace Sena.Modulo.Ambiental
             if (glovesAssist != null) glovesAssist.Completed += OnGlovesAssisted;
             stand.IsOpen = false;
             cooler.IsOpen = false;
+            if (coolerLid != null) coolerLid.SetOpen(false);
             RefreshAssist();
         }
 
@@ -149,6 +160,7 @@ namespace Sena.Modulo.Ambiental
             if (probeAssist != null) probeAssist.Completed -= OnProbeAssisted;
             if (glovesAssist != null) glovesAssist.Completed -= OnGlovesAssisted;
             EndSupplyWait();
+            LightGuide(null);
             enabled = false;
             Stage = WaterStage.Done;
         }
@@ -164,7 +176,10 @@ namespace Sena.Modulo.Ambiental
             else if (Stage == WaterStage.Measure)
             {
                 _probe.Tick(delta, ProbeContactNow());
-                screen.Show(_probe.Phase, Settings.temperature);
+                Guide = ProbeGuidance.Next(stand.Contains(bottle.Item), probe.IsHeld, _probe.Phase);
+                screen.Show(Guide, Settings.temperature);
+                // El rayo de la asistencia o una pista apagan el mismo contorno: la luz del paso se mantiene mientras se mide.
+                LightGuide(GuideLight(Guide));
             }
         }
 
@@ -289,6 +304,22 @@ namespace Sena.Modulo.Ambiental
             return ProbePlacement.Classify(tip, Settings.innerRadius, Settings.innerHeight, Settings.wallMargin);
         }
 
+        private Highlighter GuideLight(ProbeGuide guide) => guide switch
+        {
+            ProbeGuide.PlaceBottle => standGlow,
+            ProbeGuide.TakeProbe => probeGlow,
+            ProbeGuide.InsertProbe => bottleGlow,
+            _ => null
+        };
+
+        /// <summary>Enciende la luz del paso y apaga la del paso anterior.</summary>
+        private void LightGuide(Highlighter light)
+        {
+            if (_guideLight != light && _guideLight != null) _guideLight.Show(false);
+            _guideLight = light;
+            if (light != null) light.Show(true);
+        }
+
         private void OnProbeTouched()
         {
             Context.ReportProgress();
@@ -300,7 +331,9 @@ namespace Sena.Modulo.Ambiental
         {
             Context.ReportProgress();
             Context.Complete(probeEventId);
-            screen.Show(ProbePhase.Fixed, Settings.temperature);
+            Guide = ProbeGuide.Done;
+            screen.Show(Guide, Settings.temperature);
+            LightGuide(null);
             SetStage(WaterStage.Record);
             Supply(ShowForm, KitElement.Forms, KitElement.Pen);
         }
@@ -328,6 +361,7 @@ namespace Sena.Modulo.Ambiental
         private void OpenCooler()
         {
             cooler.IsOpen = true;
+            if (coolerLid != null) coolerLid.SetOpen(true);
             RefreshAssist();
         }
 
@@ -345,6 +379,7 @@ namespace Sena.Modulo.Ambiental
             if (coolerGlow != null) coolerGlow.Show(false);
             Context.ReportProgress();
             Context.Complete(storeEventId);
+            if (coolerLid != null) coolerLid.SetOpen(false);
             SetStage(WaterStage.Done);
             Finish();
         }

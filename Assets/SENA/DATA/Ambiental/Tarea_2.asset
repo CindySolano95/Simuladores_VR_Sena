@@ -19,15 +19,16 @@ MonoBehaviour:
   instruction: "Toma una muestra de agua del r\xEDo y mide su temperatura.\n\n1.
     Elige un sitio plano y firme en la orilla.\n2. Ponte los guantes, toma el frasco
     y qu\xEDtale la tapa.\n3. Sum\xE9rgelo boca abajo, g\xEDralo contra la corriente
-    y t\xE1palo bajo el agua.\n4. Mete la sonda sin tocar el fondo ni las paredes,
-    hasta que la pantalla diga \xABFijo\xBB.\n5. Anota el tipo de muestra y la temperatura.\n6.
-    Guarda el frasco en la nevera.\n\n<b>Meta: 120 segundos</b>"
+    y t\xE1palo bajo el agua.\n4. Pon el frasco en el soporte, toma la sonda y m\xE9tela
+    sin tocar el fondo ni las paredes. Espera a que la pantalla diga \xABFijo\xBB.\n5.
+    Anota el tipo de muestra y la temperatura.\n6. Guarda el frasco en la nevera.\n\n<b>Meta:
+    120 segundos</b>"
   goalSeconds: 120
   steps:
   - Elige un sitio seguro
   - Ponte los guantes y destapa el frasco
   - Llena y tapa el frasco bajo el agua
-  - Mide la temperatura
+  - Mide la temperatura con la sonda
   - "Anota la medici\xF3n"
   - Guarda el frasco en la nevera
   events:
@@ -71,7 +72,8 @@ MonoBehaviour:
     errorType: 2
     blocking: 0
     actionKey: 
-    hint: Mete la sonda en el frasco sin tocar el fondo ni las paredes, y espera.
+    hint: "Con el frasco en el soporte, mete la sonda sin tocar el fondo ni las paredes
+      y espera a que diga \xABFijo\xBB."
   - id: MON.T2.E06
     label: Registra el tipo de muestra y la temperatura
     step: 4

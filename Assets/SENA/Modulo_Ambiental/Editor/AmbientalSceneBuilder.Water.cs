@@ -21,8 +21,7 @@ namespace Sena.Modulo.Ambiental.Editor
     {
         // Las tablas quedan 7 cm sobre el agua: lo que se apoya en ellas no se moja y el frasco baja al agua con poco gesto.
         private const float Board = 0.97f, BoardThickness = 0.03f;
-        // El tapón y la sonda, del tamaño de los reales para un frasco de 7,5 cm.
-        private const float CapRadius = 0.0225f, CapHeight = 0.016f;
+        // La sonda, del tamaño de la real para un frasco de 7,5 cm.
         private const float ProbeHandle = 0.06f, ProbeRod = 0.2f;
         private const float RingSize = 1f;
         private const float FormScale = 0.0005f;
@@ -67,11 +66,16 @@ namespace Sena.Modulo.Ambiental.Editor
             Pickable(task, probe);
             Set(task, "probeKit", new[] { probe.gameObject, cable });
             Set(task, "screen", screen);
+            // La guía de la medición enciende, de a uno, los contornos que ya tienen el soporte, la sonda y el frasco.
+            Set(task, "standGlow", standGlow);
+            Set(task, "probeGlow", probe.GetComponent<Highlighter>());
+            Set(task, "bottleGlow", bottle.GetComponent<Highlighter>());
 
             RecordForm form = WaterForm(content, Spot(water, "Planilla"));
             Set(task, "form", form);
-            ToolItem cooler = Cooler(task, content, water, bottleItem, out DropZone coolerZone);
+            ToolItem cooler = Cooler(task, content, water, bottleItem, out DropZone coolerZone, out HingedLid coolerLid);
             Set(task, "cooler", coolerZone);
+            Set(task, "coolerLid", coolerLid);
             Set(task, "coolerGlow", cooler.GetComponent<Highlighter>());
             Set(task, "coolerChime", Sound(cooler.transform, "Aviso de la nevera", "MON_aviso.wav", 0.6f, 1f, 8f));
 
@@ -182,14 +186,17 @@ namespace Sena.Modulo.Ambiental.Editor
             return wearable;
         }
 
-        /// <summary>Frasco ámbar con su tapa, su boca, su fondo interior y las burbujas que salen si se tapa fuera del agua.</summary>
+        /// <summary>
+        /// Frasco ámbar con su tapa, que es la del modelo partida aparte; su boca, donde empieza la tapa; su fondo interior y
+        /// las burbujas que salen si se tapa fuera del agua.
+        /// </summary>
         private static SampleBottle Bottle(WaterSampleTask task, Transform content, Vector3 onSurface)
         {
             Transform node = Copy(content, "Frasco ámbar", Vector3.zero, false, 0f, Designer("Kit_03_Frasco_Ambar"));
             float half = BoundsOf(node).extents.y;
-            GameObject cap = Shape(node, "Tapa", PrimitiveType.Cylinder, Vector3.up * (half + CapHeight / 2f),
-                new Vector3(CapRadius * 2f, CapHeight / 2f, CapRadius * 2f), Color("Tapa del frasco", "#2F3A40"));
-            Transform mouth = Node(node, "Boca", Vector3.up * half);
+            GameObject cap = SplitTop(node, "Frasco ámbar", BottleCut);
+            Bounds capBounds = MeshBounds(cap.GetComponent<MeshFilter>(), node);
+            Transform mouth = Node(node, "Boca", Vector3.up * capBounds.min.y);
             Transform innerBottom = Node(node, "Fondo interior", Vector3.up * (0.01f - half));
             ToolItem item = Item(node, "Frasco ámbar");
             node.localPosition = onSurface + Vector3.up * (half + 0.002f);
@@ -200,9 +207,13 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(bottle, "innerBottom", innerBottom);
             Set(bottle, "cap", cap);
             Set(bottle, "bubbles", Bubbles(mouth));
+            // Destapado, por la boca se ve hondo y oscuro, no a través del vidrio: un fondo sin luz un poco dentro del cuello.
+            // Va después del contorno: no brilla.
+            Shape(mouth, "Interior por la boca", PrimitiveType.Cylinder, Vector3.down * 0.008f, new Vector3(0.032f, 0.0005f, 0.032f),
+                Mat("Boca del frasco", "Universal Render Pipeline/Unlit", new Color32(0x12, 0x0E, 0x0A, 0xFF)));
 
-            // La otra mano destapa y tapa con solo tocar la boca.
-            Transform touch = Node(node, "Toque de la tapa", Vector3.up * (half + CapHeight / 2f));
+            // La otra mano destapa y tapa con solo tocar la tapa.
+            Transform touch = Node(node, "Toque de la tapa", capBounds.center);
             touch.gameObject.layer = node.gameObject.layer;
             SphereCollider area = touch.gameObject.AddComponent<SphereCollider>();
             area.isTrigger = true;
@@ -269,6 +280,9 @@ namespace Sena.Modulo.Ambiental.Editor
             return zone;
         }
 
+        // La pantalla del multiparámetro del kit de interfaz es clara: el texto va oscuro, como el del resto del kit.
+        private static readonly Color MeterText = new Color32(0x13, 0x21, 0x2B, 0xFF);
+
         /// <summary>El multiparámetro cargado, con su pantalla de temperatura encima y el conector del cable.</summary>
         private static ToolItem Meter(WaterSampleTask task, Transform content, StationStop water, out ProbeScreen screen, out Transform connector)
         {
@@ -278,15 +292,16 @@ namespace Sena.Modulo.Ambiental.Editor
             float half = SupplyTable.RestHeight(meter.transform);
             connector = Node(meter.transform, "Conector", new Vector3(0.04f, half, -0.08f));
 
-            // Como la del sonómetro: más grande que la del modelo, para leerse sin acercarse. Mide 12 × 7 cm.
-            var size = new Vector2(200, 120);
+            // Más grande que la del modelo, para leerse sin acercarse: el paso que falta ocupa dos renglones. Mide 16 × 9 cm.
+            var size = new Vector2(260, 150);
             RectTransform canvas = Canvas(meter.transform, "Pantalla del multiparámetro", new Vector3(0f, half + 0.06f, 0.02f), size,
                 new Vector3(-20f, yaw, 0f), 0.0006f, false);
             Panel(canvas, "M1_pantalla_multiparametro", Vector2.zero, size);
-            Image spinner = Icon(canvas, "CM_spinner_estabilizando", new Vector2(-72f, 30f), 32f);
-            Icon(canvas, "IC_temperatura", new Vector2(-72f, -18f), 34f, ScreenText);
-            TextMeshProUGUI value = Label(canvas, "-- °C", new Vector2(14f, -18f), new Vector2(140f, 56f), 44f, TextAlignmentOptions.Center, true, ScreenText);
-            TextMeshProUGUI status = Label(canvas, "Mete la sonda", new Vector2(14f, 30f), new Vector2(150f, 34f), 24f, TextAlignmentOptions.Center, false, ScreenText);
+            TextMeshProUGUI status = Label(canvas, "Listo para medir", new Vector2(0f, 36f), new Vector2(236f, 62f), 26f, TextAlignmentOptions.Center, false, MeterText);
+            Icon(canvas, "IC_temperatura", new Vector2(-96f, -36f), 34f, MeterText);
+            // La cifra va entre el termómetro y el giro de «estabilizando»: en ese hueco cabe «18,4 °C» en un renglón.
+            TextMeshProUGUI value = Label(canvas, "-- °C", new Vector2(0f, -36f), new Vector2(156f, 56f), 38f, TextAlignmentOptions.Center, true, MeterText);
+            Image spinner = Icon(canvas, "CM_spinner_estabilizando", new Vector2(96f, -36f), 32f);
             screen = canvas.gameObject.AddComponent<ProbeScreen>();
             Set(screen, "status", status);
             Set(screen, "value", value);
@@ -338,13 +353,18 @@ namespace Sena.Modulo.Ambiental.Editor
             return form;
         }
 
-        /// <summary>Nevera de icopor: también se repone si no se llevó, y el frasco se guarda adentro.</summary>
-        private static ToolItem Cooler(WaterSampleTask task, Transform content, StationStop water, ToolItem bottle, out DropZone zone)
+        /// <summary>Nevera de icopor con su tapa sobre bisagra: también se repone si no se llevó, y el frasco se guarda adentro.</summary>
+        private static ToolItem Cooler(WaterSampleTask task, Transform content, StationStop water, ToolItem bottle, out DropZone zone, out HingedLid lid)
         {
             ToolItem cooler = Element(task, content, "Nevera de icopor", Spot(water, "Nevera", Board), null, 0f, "Kit_08_Nevera_Icopor");
+            lid = CoolerLid(cooler, out Bounds inside);
             BoxCollider box = cooler.GetComponent<BoxCollider>();
-            float half = SupplyTable.RestHeight(cooler.transform), bottleHalf = SupplyTable.RestHeight(bottle.transform);
-            Transform slot = Node(cooler.transform, "Frasco en la nevera", Vector3.up * (0.02f - half + bottleHalf));
+            // De pie no cabe bajo la tapa: va acostado a lo largo, sobre el fondo del forro.
+            BoxCollider bottleBox = bottle.GetComponent<BoxCollider>();
+            float radius = Mathf.Max(bottleBox.size.x, bottleBox.size.z) / 2f;
+            bool alongX = inside.size.x >= inside.size.z;
+            Transform slot = Node(cooler.transform, "Frasco en la nevera", new Vector3(inside.center.x, inside.min.y + radius + 0.002f, inside.center.z),
+                alongX ? new Vector3(0f, 0f, 90f) : new Vector3(90f, 0f, 0f));
             zone = Zone(cooler.transform, "Zona nevera", Vector3.up * 0.05f, box.size + new Vector3(0.04f, 0.14f, 0.04f), new[] { bottle }, new[] { slot });
             Droppable(task, zone, cooler);
             return cooler;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Sena.EditorTools;
 using Sena.Runtime;
 
 namespace Sena.Tests.Editor
@@ -48,6 +49,19 @@ namespace Sena.Tests.Editor
                 .SelectMany(runner => SceneAudit.AuditEventIds(runner).Problems)
                 .ToList();
             Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
+        private static IEnumerable<string> ScenesWithOcclusion() => ProjectScenes().Where(SceneAudit.HasBakedOcclusion);
+
+        // Falla si un oclusor horneado puede esconder lo que la persona ve: contenido de una tarea (se apaga
+        // pero sigue tapando) o algo que encierra un puesto. Así desaparecía la mesa de alistamiento de Sistemas.
+        // Se corrige con SENA > Oclusión > Corregir oclusores y hornear la escena activa.
+        [TestCaseSource(nameof(ScenesWithOcclusion))]
+        public void SinOclusoresQueEscondanLoVisible(string path)
+        {
+            using var opened = new OpenedScene(path);
+            List<string> found = OcclusionBake.UnsafeOccluders(opened.Scene).Select(r => SceneAudit.PathOf(r.gameObject)).ToList();
+            Assert.IsEmpty(found, $"{found.Count} oclusores inseguros:\n" + string.Join("\n", found.Take(30)));
         }
     }
 }

@@ -75,25 +75,57 @@ namespace Sena.Modulo.Ambiental.Tests
             Assert.IsTrue(auger.Turn(90f, MaxTilt - 4f), "Bien derecho, sigue.");
         }
 
-        [TestCase(0f, 0f)]
-        [TestCase(90f, 0f)]
-        [TestCase(180f, 0f)]
-        [TestCase(-90f, 0f)]
-        public void GirarElMangoDesdeUnaPunta_NoEsCorrerLaMano(float turned, float expected)
+        [TestCase(0f)]
+        [TestCase(90f)]
+        [TestCase(180f)]
+        [TestCase(-90f)]
+        public void RodearLaVarillaConLaMano_NoLaLadea(float turned)
         {
             Vector3 shaft = new Vector3(1f, 1.5f, 2f), start = shaft + new Vector3(0.2f, 0f, 0f);
             Vector3 palm = shaft + Quaternion.AngleAxis(turned, Vector3.up) * (start - shaft);
-            Assert.AreEqual(expected, AugerHandle.LeanOf(start, shaft, turned, palm).magnitude, 1e-4f);
+            Assert.AreEqual(0f, AugerHandle.LeanOf(start, shaft, palm).magnitude, 1e-4f);
         }
 
         [Test]
-        public void SinGirar_CorrerLaManoEsLean()
+        public void TirarDelMangoHaciaAfuera_LoLadea()
         {
             Vector3 shaft = Vector3.zero, start = new Vector3(0.2f, 1.5f, 0f);
-            Vector3 lean = AugerHandle.LeanOf(start, shaft, 90f, start + new Vector3(0f, 0.3f, 0.1f));
-            // Girado un cuarto de vuelta, la mano debería estar en (0; ·; −0,2): quedó 0,2 a un lado y 0,3 atrás. Lo vertical no cuenta.
-            Assert.AreEqual(new Vector3(0.2f, 0f, 0.3f).magnitude, lean.magnitude, 1e-4f);
-            Assert.AreEqual(0f, lean.y, 1e-6f);
+            Vector3 lean = AugerHandle.LeanOf(start, shaft, new Vector3(0.5f, 1.8f, 0f));
+            Assert.AreEqual(0.3f, lean.magnitude, 1e-4f, "Lo que se alejó de la varilla; lo vertical no cuenta.");
+            Assert.Greater(lean.x, 0f, "Se ladea hacia donde se tira.");
+        }
+
+        [Test]
+        public void TomadoDelCentro_CorrerLaManoLoLadea()
+        {
+            Vector3 shaft = Vector3.zero, start = new Vector3(0.01f, 1.5f, 0f);
+            Assert.AreEqual(0.3f, AugerHandle.LeanOf(start, shaft, new Vector3(0.01f, 1.5f, 0.3f)).magnitude, 0.01f);
+        }
+
+        [TestCase(30f)]
+        [TestCase(-45f)]
+        public void RodearLaVarilla_CuentaComoGiro(float degrees)
+        {
+            Vector3 shaft = new Vector3(0f, 1f, 0f), before = new Vector3(0.2f, 1.4f, 0f);
+            Vector3 after = shaft + Quaternion.AngleAxis(degrees, Vector3.up) * (before - shaft) + Vector3.up * 0.05f;
+            Assert.AreEqual(degrees, AugerHandle.OrbitOf(shaft, before, after), 0.01f);
+        }
+
+        [Test]
+        public void JuntoALaVarilla_RodearlaNoCuenta()
+        {
+            Vector3 shaft = Vector3.zero;
+            Assert.AreEqual(0f, AugerHandle.OrbitOf(shaft, new Vector3(0.01f, 1f, 0f), new Vector3(0f, 1f, 0.01f)));
+        }
+
+        [TestCase(0f, 30f, 30f)]
+        [TestCase(30f, 0f, 30f)]
+        [TestCase(25f, 30f, 30f)]
+        [TestCase(-20f, -5f, -20f)]
+        public void GirarLaMunecaYRodear_NoSeSuman(float twist, float orbit, float expected)
+        {
+            // Al rodear la varilla la muñeca también gira: contarlos juntos sería el doble de giro.
+            Assert.AreEqual(expected, AugerHandle.TurnOf(twist, orbit), 1e-4f);
         }
 
         [Test]

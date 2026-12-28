@@ -68,7 +68,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(task, "allValidEventId", AmbientalData.Id(4, "E03"));
             // Una sola pista, la de completar las mediciones: decir cuándo pausar o si una captura valió delataría la anomalía.
             SetHints(task, Hint(AmbientalData.Id(4, "E03"), glow));
-            Set(task, "notMeasuredWarning", "Aún no hay 10 segundos medidos: pulsa ▶ y espera.");
+            Set(task, "notMeasuredWarning", "Aún no hay 10 segundos medidos: pulsa el botón verde y espera.");
             Finish(task, content);
             return task;
         }

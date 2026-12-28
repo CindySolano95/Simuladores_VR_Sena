@@ -1,6 +1,11 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using TMPro;
+using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Sena.Modulo.Ambiental.Tests
 {
@@ -238,6 +243,62 @@ namespace Sena.Modulo.Ambiental.Tests
         public void DondeEstaLaPuntaDeLaSonda(float radial, float height, ProbeContact expected)
         {
             Assert.AreEqual(expected, ProbePlacement.Classify(new Vector3(radial, height, 0f), 0.03f, 0.12f, 0.008f));
+        }
+
+        // ---------- Guía de la medición ----------
+
+        [TestCase(false, false, ProbePhase.Out, ProbeGuide.PlaceBottle)]
+        [TestCase(false, true, ProbePhase.Out, ProbeGuide.PlaceBottle)]
+        [TestCase(true, false, ProbePhase.Out, ProbeGuide.TakeProbe)]
+        [TestCase(true, true, ProbePhase.Out, ProbeGuide.InsertProbe)]
+        [TestCase(true, true, ProbePhase.Stabilizing, ProbeGuide.HoldStill)]
+        // Con la asistencia la sonda lee sin estar en la mano.
+        [TestCase(true, false, ProbePhase.Stabilizing, ProbeGuide.HoldStill)]
+        [TestCase(true, true, ProbePhase.Fixed, ProbeGuide.Done)]
+        [TestCase(false, false, ProbePhase.Fixed, ProbeGuide.Done)]
+        public void LaGuia_PideElPasoQueFalta(bool bottleOnStand, bool probeInHand, ProbePhase phase, ProbeGuide expected)
+        {
+            Assert.AreEqual(expected, ProbeGuidance.Next(bottleOnStand, probeInHand, phase));
+        }
+
+        [Test]
+        public void LaPantalla_DiceQueHacerEnCadaPaso()
+        {
+            var node = new GameObject("Pantalla", typeof(RectTransform));
+            try
+            {
+                TextMeshProUGUI status = new GameObject("Estado", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+                TextMeshProUGUI value = new GameObject("Valor", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+                var spinner = new GameObject("Giro");
+                foreach (Component part in new Component[] { status, value }) part.transform.SetParent(node.transform, false);
+                spinner.transform.SetParent(node.transform, false);
+                ProbeScreen screen = node.AddComponent<ProbeScreen>();
+                var serialized = new SerializedObject(screen);
+                serialized.FindProperty("status").objectReferenceValue = status;
+                serialized.FindProperty("value").objectReferenceValue = value;
+                serialized.FindProperty("spinner").objectReferenceValue = spinner;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                var said = new Dictionary<ProbeGuide, string>();
+                foreach (ProbeGuide guide in Enum.GetValues(typeof(ProbeGuide)))
+                {
+                    screen.Show(guide, 18.4f);
+                    Assert.IsNotEmpty(status.text, guide.ToString());
+                    CollectionAssert.DoesNotContain(said.Values, status.text, "Cada paso tiene su propio texto.");
+                    said[guide] = status.text;
+                    Assert.AreEqual(guide == ProbeGuide.Done ? ProbeScreen.Format(18.4f) : "-- °C", value.text, guide.ToString());
+                    Assert.AreEqual(guide == ProbeGuide.HoldStill, spinner.activeSelf, "El giro solo mientras se estabiliza.");
+                }
+                StringAssert.Contains("soporte", said[ProbeGuide.PlaceBottle]);
+                StringAssert.Contains("sonda", said[ProbeGuide.TakeProbe]);
+                StringAssert.Contains("frasco", said[ProbeGuide.InsertProbe]);
+                StringAssert.Contains("no la muevas", said[ProbeGuide.HoldStill]);
+                Assert.AreEqual("Fijo", said[ProbeGuide.Done], "La instrucción pide esperar a que diga «Fijo».");
+            }
+            finally
+            {
+                Object.DestroyImmediate(node);
+            }
         }
 
         // ---------- Mesa de reposición ----------
