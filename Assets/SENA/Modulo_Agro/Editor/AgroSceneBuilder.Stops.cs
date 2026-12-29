@@ -22,6 +22,8 @@ namespace Sena.Modulo.Agro.Editor
         private const float PanelAside = -95f;
         // En la mesa de la bomba, más a la derecha que de costumbre: la palanca de la bomba tapa el panel a 30°.
         private const float PanelPastPump = 55f;
+        // En el estante del lote el panel va a la izquierda: a la derecha está la tabla con las herramientas.
+        private const float StoreAside = -45f;
 
         private static StationStop[] BuildStops(Transform parent) => new[]
         {
@@ -32,15 +34,33 @@ namespace Sena.Modulo.Agro.Editor
                     .Append(new StationPoint("Botón cerrar maleta", WorkArea.Pointed, 0.7f, 1.6f, 0.55f)).ToArray()),
 
             Stop(parent, 2, "T2 Elegir zona", "Lote de café", "Aquí eliges dónde sembrar la plántula: en suelo pedregoso, encharcado o suelto.",
-                new Vector3(18f, 0f, 3.5f), 90f, 0f,
-                new StationPoint("Anillo zona pedregosa", WorkArea.Pointed, 2.5f, 0.05f, 2.2f),
-                new StationPoint("Anillo zona encharcada", WorkArea.Pointed, 0.5f, 0.05f, 2.5f),
-                new StationPoint("Anillo zona suelta", WorkArea.Pointed, -2.3f, 0.05f, 2.5f)),
+                // Frente a la zona encharcada, la del medio: los anillos caen en el centro de cada zona y los de los lados
+                // quedan a la misma distancia, así ninguno se ve más a mano que otro.
+                new Vector3(18f, 0f, 3f), 90f, 0f,
+                new StationPoint("Anillo zona pedregosa", WorkArea.Pointed, 2.8f, 0.05f, 2.5f),
+                new StationPoint("Anillo zona encharcada", WorkArea.Pointed, 0f, 0.05f, 2.5f),
+                new StationPoint("Anillo zona suelta", WorkArea.Pointed, -2.8f, 0.05f, 2.5f),
+                new StationPoint("Guantes", WorkArea.Support, 0.45f, 0.85f, 0.35f)),
 
             Stop(parent, 2, "T2 Siembra", "Suelo suelto", "Aquí abres el hoyo con el barreno y siembras la plántula. No tienes que agacharte.",
                 new Vector3(19.65f, PlantingFeet, 5.8f), 90f, BesideWork,
                 new StationPoint("Hoyo", WorkArea.Main, 0f, 0.82f, 0.5f),
-                new StationPoint("Mango al empezar", WorkArea.Main, 0f, 1.46f, 0.5f)),
+                new StationPoint("Mango al empezar", WorkArea.Main, 0f, 1.46f, 0.5f),
+                new StationPoint("Cinta", WorkArea.Support, -0.3f, 0.82f, 0.3f),
+                new StationPoint("Estaca", WorkArea.Support, 0.45f, 0.82f, 0.3f),
+                new StationPoint("Barreno", WorkArea.Support, -0.5f, 0.82f, 0.55f),
+                new StationPoint("Plántula", WorkArea.Support, 0.42f, 0.82f, 0.62f),
+                new StationPoint("Tierra para tapar", WorkArea.Support, 0.1f, 0.82f, 0.68f),
+                new StationPoint("Guantes en el suelo suelto", WorkArea.Support, -0.25f, 0.82f, 0.75f),
+                new StationPoint("Tabla de reposición", WorkArea.Support, 0.75f, 0.82f, 0.25f),
+                new StationPoint("Lectura de la cinta", WorkArea.Pointed, 0.25f, 1.05f, 0.55f),
+                new StationPoint("Planilla", WorkArea.Pointed, 0.5f, 1.3f, 0.75f)),
+
+            Stop(parent, 2, "T2 Guardar", "Estante del lote", "Aquí limpias las herramientas y las guardas en el estante.",
+                new Vector3(17.45f, 0f, 3.8f), 0f, StoreAside,
+                new StationPoint("Estante arriba", WorkArea.Support, 0f, 1.05f, 0.6f),
+                new StationPoint("Trapo", WorkArea.Support, 0.225f, 0.875f, 0.54f),
+                new StationPoint("Tabla de apoyo", WorkArea.Support, -0.7f, 0.85f, 0.2f)),
 
             Stop(parent, 3, "T3 Corral", "Corral de levante", "Aquí revisas a los terneros y señalas lo que pone en riesgo su bienestar.",
                 new Vector3(2.65f, 0f, 10.05f), 0f, 0f,

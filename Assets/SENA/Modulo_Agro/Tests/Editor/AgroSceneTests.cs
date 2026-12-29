@@ -54,7 +54,10 @@ namespace Sena.Modulo.Agro.Tests
         {
             Renderer[] art = SceneAudit.AllComponents<Renderer>(_opened.Scene).Where(r => !r.transform.IsChildOf(Generated.transform)).ToArray();
             Assert.AreEqual(DesignerRenderers, art.Length, "Cambió el número de mallas del diseñador.");
-            string[] foreign = art.SelectMany(r => r.sharedMaterials.Where(m => m != null).Select(m => (r, path: AssetDatabase.GetAssetPath(m))))
+            // Las tres zonas del lote de café, con sus charcos, rocas y terrones, se integran al suelo con materiales propios:
+            // autorizado por el cliente el 2026-12-29, solo ahí.
+            bool Zone(Renderer r) => r.name.StartsWith("Zona_") && r.transform.parent != null && r.transform.parent.name == "ENV-A02_Lote_Cafe";
+            string[] foreign = art.Where(r => !Zone(r)).SelectMany(r => r.sharedMaterials.Where(m => m != null).Select(m => (r, path: AssetDatabase.GetAssetPath(m))))
                 .Where(x => !x.path.StartsWith(DesignerFolder) || x.path.StartsWith(OwnFolder))
                 .Select(x => $"{x.r.name}: {x.path}").Distinct().ToArray();
             CollectionAssert.IsEmpty(foreign, "Mallas del diseñador con materiales que no son suyos.");

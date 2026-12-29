@@ -71,6 +71,7 @@ namespace Sena.Modulo.Agro.Editor
             Set(runner, "fader", fader);
             TaskKit.AssistPointers(tasks);
 
+            IntegrateLot();
             GroupGenerated(before);
             AgroData.EnsureTasks();
             AssetDatabase.SaveAssets();
@@ -79,12 +80,18 @@ namespace Sena.Modulo.Agro.Editor
 
         /// <summary>Las tareas que ya están armadas, en orden. Cada hito agrega la suya.</summary>
         /// <param name="packed">Lo que entró a la maleta: lo escribe el alistamiento y lo leen las tareas de campo.</param>
-        private static TaskController[] BuildTasks(StationStop[] stops, PackedKit packed) => new TaskController[]
+        private static TaskController[] BuildTasks(StationStop[] stops, PackedKit packed)
         {
-            BuildKit(stops.First(s => s.Station == 1), packed),
-            BuildPump(stops.Single(s => s.name == "T4 Verificar bomba"), stops.Single(s => s.name == "T4 Aplicación")),
-            BuildDispatch(stops.Single(s => s.name == "T5 Pesaje"), stops.Single(s => s.name == "T5 Cierre"))
-        };
+            StationStop Named(string name) => stops.Single(s => s.name == name);
+            AgroKitTask kit = BuildKit(stops.First(s => s.Station == 1), packed);
+            return new TaskController[]
+            {
+                kit,
+                BuildPlanting(Named("T2 Elegir zona"), Named("T2 Siembra"), Named("T2 Guardar"), packed, kit),
+                BuildPump(Named("T4 Verificar bomba"), Named("T4 Aplicación")),
+                BuildDispatch(Named("T5 Pesaje"), Named("T5 Cierre"))
+            };
+        }
 
         /// <summary>
         /// Raíces vacías que quedaron sin su paquete de origen: el XR Origin y el XR Interaction Manager del paquete que el

@@ -207,14 +207,18 @@ namespace Sena.Modulo.Ambiental.PlayTests
         {
             SafeButton[] banks = Field<SafeButton[]>(task, "banks");
             SafeButton safe = Field<SafeButton>(task, "safeBank");
+            var site = Field<GameObject>(task, "waterSite");
+            Assert.IsFalse(site.activeInHierarchy, "Desde la orilla no se ve lo que espera junto al agua.");
             if (Corrected)
             {
                 yield return Click(banks.First(b => b != safe));
                 Assert.AreEqual(1, Failures(Field<string>(task, "bankEventId")), "Elegir una orilla rocosa o lodosa es un error.");
                 Assert.AreEqual(WaterStage.Bank, task.Stage, "Desde una orilla insegura no se baja al agua.");
+                Assert.IsFalse(site.activeInHierarchy, "Una orilla insegura no enciende el sitio junto al agua.");
             }
             yield return Click(safe);
             yield return Until(() => task.Stage == WaterStage.Gear && !Field<bool>(_runner, "_moving"), "junto al agua");
+            Assert.IsTrue(site.activeInHierarchy, "Al llegar, el kit está junto al agua.");
             Transform person = Field<TaskSpots>(task, "waterSpots").player;
             yield return RestHands(person);
             bool forgot = _plan == Plan.ForgotGloves;
@@ -428,19 +432,30 @@ namespace Sena.Modulo.Ambiental.PlayTests
         private IEnumerator Soil(SoilSampleTask task)
         {
             var auger = Field<ToolItem>(task, "auger");
+            GameObject soft = Field<GameObject>(task, "softSite"), rocky = Field<GameObject>(task, "rockySite"), tool = Field<GameObject>(task, "augerSite");
+            void Sites(bool softOn, bool rockyOn, string when)
+            {
+                Assert.AreEqual(softOn, soft.activeInHierarchy, $"Suelo blando {when}.");
+                Assert.AreEqual(rockyOn, rocky.activeInHierarchy, $"Suelo rocoso {when}.");
+                Assert.AreEqual(softOn || rockyOn, tool.activeInHierarchy, $"Barreno {when}.");
+            }
+            Sites(false, false, "mientras se elige");
             if (Corrected)
             {
                 // Elige el suelo rocoso: el barreno golpea la piedra y se vuelve a elegir.
                 yield return Click(Field<SafeButton>(task, "rockyRing"));
                 yield return Until(() => task.Stage == SoilStage.Rock && !Field<bool>(_runner, "_moving"), "en el suelo rocoso");
+                Sites(false, true, "al llegar a la roca");
                 yield return RestHands(Field<TaskSpots>(task, "rockySpots").player);
                 yield return _d.Place(_d.Right, auger, Field<DropZone>(task, "rockPoint"));
                 Assert.AreEqual(1, Failures(Field<string>(task, "siteEventId")), "Perforar en la roca es un error.");
                 yield return Until(() => task.Stage == SoilStage.Terrain && !Field<bool>(_runner, "_moving"), "de vuelta al terreno");
+                Sites(false, false, "al volver a elegir");
                 yield return RestHands(task.PlayerSpot);
             }
             yield return Click(Field<SafeButton>(task, "softRing"));
             yield return Until(() => task.Stage == SoilStage.Clear && !Field<bool>(_runner, "_moving"), "en el suelo blando");
+            Sites(true, false, "al llegar al suelo blando");
             Transform person = Field<TaskSpots>(task, "softSpots").player;
             yield return RestHands(person);
             Assert.IsTrue(Field<LeafPile[]>(task, "leaves").All(p => p.IsMarked), "Al llegar, las hojas que hay que quitar brillan.");

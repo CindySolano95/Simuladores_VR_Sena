@@ -29,6 +29,14 @@ namespace Sena.Modulo.Ambiental
         [SerializeField] private string siteEventId;
         [SerializeField, TextArea] private string rockWarning;
 
+        [Header("Sitios")]
+        [Tooltip("Lo del suelo blando: hojarasca sobre el punto, base del barreno y bolsa. Aparece al elegirlo.")]
+        [SerializeField] private GameObject softSite;
+        [Tooltip("Lo del suelo rocoso: base y punto frente a la piedra. Aparece al elegirlo.")]
+        [SerializeField] private GameObject rockySite;
+        [Tooltip("El barreno, que va al sitio elegido: no cuelga de ninguno de los dos.")]
+        [SerializeField] private GameObject augerSite;
+
         [Header("Barreno")]
         [SerializeField] private ToolItem auger;
         [Tooltip("Donde espera el barreno en cada sitio.")]
@@ -150,6 +158,8 @@ namespace Sena.Modulo.Ambiental
             // Elegirlo después de golpear la roca corrige la elección.
             Context.Complete(siteEventId);
             Stage = SoilStage.Clear;
+            Reveal(softSite);
+            Reveal(augerSite);
             hole.IsOpen = true;
             Context.MoveTo(softSpots, RefreshAssist);
         }
@@ -160,6 +170,8 @@ namespace Sena.Modulo.Ambiental
             hints.Hide();
             Context.ReportProgress();
             Stage = SoilStage.Rock;
+            Reveal(rockySite);
+            Reveal(augerSite);
             auger.SetHome(rockyHome);
             auger.GoHome();
             rockPoint.IsOpen = true;
@@ -179,6 +191,8 @@ namespace Sena.Modulo.Ambiental
             {
                 auger.SetHome(softHome);
                 auger.GoHome();
+                // Se elige otra vez sin pistas: el barreno y la roca se apagan antes de que se vean.
+                HideSites();
                 Stage = SoilStage.Terrain;
                 RefreshAssist();
             });

@@ -3,8 +3,10 @@ using System.Linq;
 using Sena.Core;
 using Sena.Interaction;
 using Sena.Runtime;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 using static Sena.EditorTools.SceneKit;
 using static Sena.EditorTools.SerializedFields;
 using static Sena.EditorTools.UiKit;
@@ -219,6 +221,78 @@ namespace Sena.EditorTools
                 slots[r * columns + c] = Node(parent, $"Espacio {r * columns + c + 1}",
                     new Vector3((c - (columns - 1) / 2f) * spacing.x, height, (r - (rows - 1) / 2f) * spacing.y));
             return slots;
+        }
+
+        // ---------- Elegir, gestos y planillas ----------
+
+        /// <summary>
+        /// Anillo acostado sobre el suelo que se elige con el puntero. No dice cuál es la zona correcta: eso se juzga mirando.
+        /// Sale de Monitoreo, probado en el visor.
+        /// </summary>
+        public static SafeButton Ring(Transform parent, string name, Vector3 position, float size = 1f)
+        {
+            const float pixels = 400f;
+            RectTransform canvas = Canvas(parent, name, position, new Vector2(pixels, pixels), new Vector3(90f, 0f, 0f), size / pixels);
+            Image ring = Panel(canvas, "PA_circulo_estacion_M1", Vector2.zero, canvas.sizeDelta);
+            ring.raycastTarget = true;
+            // Translúcido: el suelo de cada zona se sigue viendo, y es lo que hay que juzgar.
+            ring.color = new UnityEngine.Color(1f, 1f, 1f, 0.45f);
+            Button button = ring.gameObject.AddComponent<Button>();
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.colors = new ColorBlock
+            {
+                normalColor = UnityEngine.Color.white, highlightedColor = new UnityEngine.Color(0.8f, 0.95f, 1f), pressedColor = new UnityEngine.Color(0.7f, 0.7f, 0.7f),
+                selectedColor = UnityEngine.Color.white, disabledColor = new UnityEngine.Color(1f, 1f, 1f, 0.5f), colorMultiplier = 1f, fadeDuration = 0.08f
+            };
+            return ring.gameObject.AddComponent<SafeButton>();
+        }
+
+        /// <summary>
+        /// Destino de un gesto asistido sobre un objeto que también se escoge con el rayo: va en una esfera propia, un poco
+        /// más grande que el objeto, para que el rayo la encuentre primero mientras el gesto esté disponible.
+        /// </summary>
+        public static AssistTarget Gesture(TaskController task, GameObject host, string name, float radius)
+        {
+            Transform node = Node(host.transform, name, Vector3.zero);
+            SphereCollider area = node.gameObject.AddComponent<SphereCollider>();
+            area.isTrigger = true;
+            area.radius = radius;
+            AssistTarget target = Target(task, node.gameObject, host.GetComponent<Highlighter>());
+            target.enabled = false;
+            return target;
+        }
+
+        /// <summary>Planilla de selección con un campo por renglón, sellada con la fecha y la hora, y su botón de registrar.</summary>
+        public static RecordForm Form(Transform content, string title, Vector3 position, float yaw, float scale,
+            params (string title, string[] options, int expected)[] fields)
+        {
+            const float rowHeight = 122f;
+            float height = 150f + 60f + fields.Length * rowHeight + 110f;
+            RectTransform root = Canvas(content, title, position, new Vector2(840, height), new Vector3(0f, yaw, 0f), scale);
+            Panel(root, "CM_pnl_claro_9s", Vector2.zero, root.sizeDelta);
+            TextMeshProUGUI Text(string text, float y, float size, bool bold) =>
+                Label(root, text, new Vector2(0, y), new Vector2(680, 44), size, TextAlignmentOptions.Left, bold, bold ? UiAtlas.Theme.darkText : UiAtlas.Theme.ink);
+
+            float top = height / 2f - 78f;
+            Text(title, top, 38, true);
+            RecordForm form = root.gameObject.AddComponent<RecordForm>();
+            top -= 56f;
+            Set(form, "stampLabel", Text("", top, 30, false));
+            var groups = new ChoiceGroup[fields.Length];
+            for (int i = 0; i < fields.Length; i++)
+            {
+                float y = top - 56f - i * rowHeight;
+                Text(fields[i].title, y, 28, true);
+                groups[i] = Choices(root, fields[i].options, fields[i].expected, new Vector2(0, y - 54f), new Vector2(680, 68));
+            }
+            Set(form, "fields", groups);
+
+            var place = new Vector2(205, -height / 2f + 78f);
+            // El botón inactivo es translúcido: sobre el panel claro necesita un fondo propio.
+            Image back = Panel(root, "CM_pnl_etiqueta_objeto_9s", place, new Vector2(270, 76));
+            back.color = new UnityEngine.Color(0.45f, 0.53f, 0.58f);
+            Set(form, "recordButton", Button(root, "Registrar", place, new Vector2(270, 76), ButtonStyle.Primary, 32));
+            return form;
         }
 
         // ---------- Cierre ----------

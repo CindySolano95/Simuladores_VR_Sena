@@ -40,7 +40,15 @@ namespace Sena.Modulo.Ambiental.Editor
             SoilSampleTask task = Setup<SoilSampleTask>(choose, 3, out Transform terrain, ChooseHudSide);
             Transform softSite = Beside(choose, soft, "Contenido suelo blando");
             Transform rockySite = Beside(choose, rocky, "Contenido suelo rocoso");
-            Set(task, "content", new[] { terrain.gameObject, softSite.gameObject, rockySite.gameObject });
+            // El barreno va al sitio que se elija, y la hojarasca de alrededor es del terreno: se ve desde el principio.
+            Transform augerSite = Beside(choose, soft, "Barreno del suelo");
+            Transform scenery = Beside(choose, soft, "Hojarasca del suelo blando");
+            Set(task, "content", new[] { terrain.gameObject, scenery.gameObject, softSite.gameObject, rockySite.gameObject, augerSite.gameObject });
+            // Mientras se elige no se ve el barreno, la bolsa ni la base de ningún sitio: se juzga mirando el suelo.
+            Set(task, "hiddenUntilReached", new[] { softSite.gameObject, rockySite.gameObject, augerSite.gameObject });
+            Set(task, "softSite", softSite.gameObject);
+            Set(task, "rockySite", rockySite.gameObject);
+            Set(task, "augerSite", augerSite.gameObject);
             Set(task, "parameters", AmbientalData.Parameters);
             // Los ajustes del suelo son nuevos en el recurso: sin marcarlo no se guardan.
             EditorUtility.SetDirty(AmbientalData.Parameters);
@@ -55,7 +63,7 @@ namespace Sena.Modulo.Ambiental.Editor
 
             Vector3 hole = OnSoil(Spot(soft, "Mango al empezar"));
             Transform ground = Ground(softSite, hole, out Highlighter groundGlow);
-            ToolItem auger = Auger(softSite, OnSoil(Spot(soft, "Barreno guardado")) + Vector3.up * PlateHeight, out Vector3 tipLocal, out GameObject augerSoil);
+            ToolItem auger = Auger(augerSite, softSite, OnSoil(Spot(soft, "Barreno guardado")) + Vector3.up * PlateHeight, out Vector3 tipLocal, out GameObject augerSoil);
             Pickable(task, auger);
             Set(task, "auger", auger);
             Set(task, "augerSoil", augerSoil);
@@ -72,7 +80,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(task, "hole", holeZone);
 
             LeafPile[] piles = Leaves(softSite, hole, out Highlighter leafGlow);
-            Around(softSite);
+            Around(scenery);
             Set(task, "leaves", piles);
             Set(task, "sweepAssist", Gesture(task, leafGlow.gameObject, "Gesto de la hojarasca", 0.3f));
 
@@ -105,7 +113,8 @@ namespace Sena.Modulo.Ambiental.Editor
             SetHints(task, Hint(AmbientalData.Id(3, "E01"), leafGlow), Hint(AmbientalData.Id(3, "E02"), leafGlow), Hint(AmbientalData.Id(3, "E03"), auger),
                 Hint(AmbientalData.Id(3, "E04"), auger), Hint(AmbientalData.Id(3, "E05"), bagGlow));
 
-            Finish(task, softSite);
+            // Con el barreno, que se enciende en los dos sitios: la asistencia lo lleva a cualquiera de ellos.
+            Finish(task, augerSite);
             return task;
         }
 
@@ -147,9 +156,9 @@ namespace Sena.Modulo.Ambiental.Editor
         /// El barreno del laboratorio, de pie: punta abajo, mango en T arriba y la marca roja a 20 cm de la punta. Lleva el mango
         /// que se toma con las manos libres y la tierra que sale pegada a la hélice.
         /// </summary>
-        private static ToolItem Auger(Transform site, Vector3 tipAt, out Vector3 tipLocal, out GameObject soil)
+        private static ToolItem Auger(Transform site, Transform plateSite, Vector3 tipAt, out Vector3 tipLocal, out GameObject soil)
         {
-            Plate(site, tipAt + Vector3.down * PlateHeight);
+            Plate(plateSite, tipAt + Vector3.down * PlateHeight);
             Transform node = Copy(site, "Barreno", Vector3.zero, false, 0f, Designer("Barreno_Kit"));
             Transform model = node.Find("Modelo");
             Transform shaft = Part(node, "Barreno_Vastago");

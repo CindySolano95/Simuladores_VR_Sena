@@ -31,6 +31,8 @@ namespace Sena.Modulo.Ambiental
         [SerializeField, TextArea] private string wrongBankWarning;
         [Tooltip("Junto al agua: adonde se va al elegir la orilla segura.")]
         [SerializeField] private TaskSpots waterSpots = new TaskSpots();
+        [Tooltip("Las tablas y el kit junto al agua: aparecen al elegir la orilla segura.")]
+        [SerializeField] private GameObject waterSite;
 
         [Header("Guantes y frasco")]
         [SerializeField] private WearableItem gloves;
@@ -198,6 +200,7 @@ namespace Sena.Modulo.Ambiental
             }
             Context.Complete(bankEventId);
             Stage = WaterStage.Gear;
+            Reveal(waterSite);
             Context.MoveTo(waterSpots, () => Supply(BeginGear, KitElement.Gloves, KitElement.Bottle));
         }
 

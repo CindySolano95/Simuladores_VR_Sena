@@ -22,7 +22,12 @@ namespace Sena.Runtime
         [Tooltip("Botones y carteles que se ocultan mientras se lee la instrucción o hay una pausa.")]
         [SerializeField] private GameObject[] runningOnly = Array.Empty<GameObject>();
 
+        [Tooltip("Sitios de trabajo de una opción que se elige: no se ven ni se pueden tomar hasta que la persona llega a ellos.")]
+        [SerializeField] private GameObject[] hiddenUntilReached = Array.Empty<GameObject>();
+
         private bool _paused;
+        private HiddenSites _sites;
+        private HiddenSites Sites => _sites ??= new HiddenSites(hiddenUntilReached);
 
         public event Action Finished;
         /// <summary>Avisa a los objetos de la estación cuándo se pueden usar.</summary>
@@ -42,6 +47,8 @@ namespace Sena.Runtime
         public void SetContentActive(bool active)
         {
             foreach (GameObject item in content) item.SetActive(active);
+            // Al entrar, o al volver a entrar para reiniciar, el sitio de cada opción espera a que la persona llegue.
+            if (active) Sites.Hide();
             ShowRunningOnly();
         }
 
@@ -67,6 +74,7 @@ namespace Sena.Runtime
         public void Begin(ITaskContext context)
         {
             Context = context;
+            Sites.Hide();
             OnBegin();
             NotifyRunning();
         }
@@ -93,6 +101,12 @@ namespace Sena.Runtime
 
         /// <summary>Señal visual que acompaña la pista escrita.</summary>
         public virtual void ShowHint(string eventId) { }
+
+        /// <summary>La persona llegó al sitio: se enciende, con sus piezas.</summary>
+        protected void Reveal(GameObject site) => Sites.Reveal(site);
+
+        /// <summary>Se vuelve a elegir: los sitios se apagan otra vez, como al empezar.</summary>
+        protected void HideSites() => Sites.Hide();
 
         protected abstract void OnBegin();
         protected virtual void OnEnd(bool timeUp) { }

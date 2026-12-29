@@ -312,7 +312,8 @@ namespace Sena.Modulo.Ambiental.Tests
             var report = new StringBuilder();
             foreach (TaskController task in _tasks)
             {
-                _look.At(task);
+                // Cada objeto en su sitio, ya a la vista: mientras se elige, los sitios están apagados.
+                _look.Reached(task);
                 foreach (ToolItem item in Content(task).SelectMany(c => c.GetComponentsInChildren<ToolItem>(true)))
                 {
                     Bounds bounds = item.GetComponent<Collider>().bounds;

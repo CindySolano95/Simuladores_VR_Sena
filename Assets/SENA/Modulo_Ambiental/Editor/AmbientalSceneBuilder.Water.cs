@@ -39,6 +39,9 @@ namespace Sena.Modulo.Ambiental.Editor
             Transform content = Node(bank.transform, "Contenido junto al agua", Vector3.zero);
             content.SetPositionAndRotation(water.PlayerSpot.position, water.PlayerSpot.rotation);
             Set(task, "content", new[] { shore.gameObject, content.gameObject });
+            // Las tablas y el kit no se ven desde la orilla: la zona segura se reconoce por el terreno, no por lo que espera en ella.
+            Set(task, "hiddenUntilReached", new[] { content.gameObject });
+            Set(task, "waterSite", content.gameObject);
             Set(task, "waterSpots", SpotsOf(water));
             Set(task, "parameters", AmbientalData.Parameters);
             Set(task, "record", record);

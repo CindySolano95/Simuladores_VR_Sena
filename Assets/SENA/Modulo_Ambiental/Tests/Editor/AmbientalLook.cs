@@ -57,6 +57,16 @@ namespace Sena.Modulo.Ambiental.Tests
 
         public void At(TaskController task) => At(task.GetComponent<StationStop>());
 
+        /// <summary>Como después de llegar a cada sitio de la tarea: lo que espera a la persona ya está a la vista.</summary>
+        public void Reached(TaskController task)
+        {
+            At(task);
+            SerializedProperty sites = new SerializedObject(task).FindProperty("hiddenUntilReached");
+            for (int i = 0; i < sites.arraySize; i++)
+                if (sites.GetArrayElementAtIndex(i).objectReferenceValue is GameObject site) site.SetActive(true);
+            Physics.SyncTransforms();
+        }
+
         /// <summary>
         /// Los sitios donde trabaja la persona en una tarea: el de su parada y uno por cada traslado (TaskSpots) que tenga.
         /// Cada parte del contenido pertenece al sitio más cercano.

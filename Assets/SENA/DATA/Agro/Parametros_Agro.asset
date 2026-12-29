@@ -14,6 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Sena.Modulo.Agro::Sena.Modulo.Agro.AgroParameters
   storeroom:
     engineSeconds: 50
+  planting:
+    spacing: 6
+    tapeSpeed: 3
+    tapeAim: 45
+    depth: 0.15
+    turnDegrees: 300
+    maxTilt: 12
+    leanDeadZone: 0.06
+    lever: 0.66
+    unbagDistance: 0.12
+  spray:
+    strokes: 6
+    testSeconds: 1
+    applicationSeconds: 10
+    applications: 2
+    events:
+      variants:
+      - viento
+      - paso
+      - boquilla
+      - calma
+      perRun: 2
+      required: 1
+    onsetRange: {x: 2, y: 5}
+    visibleSeconds: 5
+    faceDistance: 0.3
+    furrowGraceSeconds: 0.6
   dispatch:
     canKilograms:
     - 25
