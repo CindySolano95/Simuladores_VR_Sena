@@ -17,22 +17,20 @@ MonoBehaviour:
   place: Corral de levante
   placeDetail: terneros
   instruction: "Revisa a los terneros del corral y atiende al que lo necesita.\n\n1.
-    Elige al ternero que necesita atenci\xF3n.\n2. Ac\xE9rcate por el costado, nunca
-    por detr\xE1s.\n3. Revisa el corral y retira lo que pueda lastimar al animal.\n4.
-    Ponte los guantes y toma la temperatura en la base de la cola.\n5. Registra lo
-    que observas en la planilla.\n6. Vac\xEDa el comedero y sirve 2 kg de concentrado
+    Elige al ternero que necesita atenci\xF3n.\n2. Ac\xE9rcate al ternero de forma
+    segura.\n3. Revisa el corral y atiende lo que pueda lastimar a los animales.\n4.
+    Ponte los guantes y toma la temperatura en la base de la cola.\n5. Registra en
+    la planilla lo que observas.\n6. Vac\xEDa el comedero y sirve 2 kg de concentrado
     con la b\xE1scula.\n7. Limpia el term\xF3metro y gu\xE1rdalo en el kit.\n\n<b>Meta:
     100 segundos</b>"
   goalSeconds: 100
   steps:
   - Elige al ternero
-  - "Ac\xE9rcate por el costado"
+  - "Ac\xE9rcate al ternero"
   - Revisa el corral
-  - Ponte los guantes
-  - Toma la temperatura
-  - Registra la inapetencia
-  - "Vac\xEDa el comedero"
-  - Sirve 2 kg
+  - Toma la temperatura con guantes
+  - Registra lo que observas
+  - "Vac\xEDa el comedero y sirve 2 kg"
   - "Guarda el term\xF3metro limpio"
   events:
   - id: PRO.T3.E01
@@ -58,7 +56,7 @@ MonoBehaviour:
     errorType: 1
     blocking: 0
     actionKey: 
-    hint: Busca en el piso del corral algo que pueda lastimar al animal.
+    hint: "Busca en el piso del corral algo que pueda lastimar a los animales y se\xF1\xE1lalo."
   - id: PRO.T3.E04
     label: Se pone los guantes antes de tocar al animal
     step: 3
@@ -66,10 +64,10 @@ MonoBehaviour:
     errorType: 1
     blocking: 1
     actionKey: 
-    hint: Ponte los guantes del kit.
+    hint: "Ponte los guantes del kit acerc\xE1ndolos a tu otra mano."
   - id: PRO.T3.E05
     label: "Toma la temperatura sin mover el term\xF3metro"
-    step: 4
+    step: 3
     variable: 1
     errorType: 2
     blocking: 0
@@ -77,33 +75,34 @@ MonoBehaviour:
     hint: "Pon el term\xF3metro en la silueta de la base de la cola y espera quieto."
   - id: PRO.T3.E06
     label: Registra la inapetencia
-    step: 5
+    step: 4
     variable: 2
     errorType: 5
     blocking: 0
     actionKey: 
-    hint: Anota en la planilla lo que observaste.
+    hint: "Anota en la planilla la temperatura y lo que te avis\xF3 el tablero."
   - id: PRO.T3.E07
     label: "Vac\xEDa el comedero antes de servir"
-    step: 6
+    step: 5
     variable: 1
     errorType: 3
     blocking: 1
     actionKey: 
-    hint: Retira primero los restos viejos del comedero.
+    hint: "Raspa con el pal\xEDn los restos viejos del comedero."
   - id: PRO.T3.E08
     label: Sirve 2 kg con la tara
-    step: 7
+    step: 5
     variable: 1
     errorType: 2
     blocking: 0
     actionKey: 
-    hint: "Pon el balde en la b\xE1scula, pulsa \xABTARA\xBB y sirve hasta 2 kg."
+    hint: "Pon el balde en la b\xE1scula, pulsa \xABTARA\xBB, vierte el bulto hasta
+      2 kg y vac\xEDa el balde en el comedero."
   - id: PRO.T3.E09
     label: "Guarda el term\xF3metro limpio"
-    step: 8
+    step: 6
     variable: 8
     errorType: 6
     blocking: 0
     actionKey: 
-    hint: "Limpia el term\xF3metro y gu\xE1rdalo en el kit."
+    hint: "Frota el term\xF3metro con el pa\xF1o y ll\xE9valo a su silueta del kit."

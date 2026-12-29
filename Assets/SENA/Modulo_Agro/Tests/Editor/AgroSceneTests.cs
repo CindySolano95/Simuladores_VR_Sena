@@ -57,6 +57,19 @@ namespace Sena.Modulo.Agro.Tests
         [Test]
         public void NoSeAgreganLuces() => CollectionAssert.IsEmpty(Generated.GetComponentsInChildren<Light>(true));
 
+        /// <summary>
+        /// Con la asistencia, cada superficie que se frota responde al rayo con el paño escogido. Las tareas con varias
+        /// paradas tienen superficies fuera de su contenido principal: también esas quedan unidas a la asistencia.
+        /// </summary>
+        [Test]
+        public void CadaFrotadoAsistido_TieneSuAsistencia()
+        {
+            string[] loose = Generated.GetComponentsInChildren<Sena.Interaction.AssistedRub>(true)
+                .Where(rub => new[] { "carry", "surface", "target" }.Any(f => new SerializedObject(rub).FindProperty(f).objectReferenceValue == null))
+                .Select(rub => $"{rub.transform.parent.name}/{rub.name}").ToArray();
+            CollectionAssert.IsEmpty(loose);
+        }
+
         /// <summary>Las mallas del diseñador siguen todas y con sus propios materiales: lo nuestro no tiñe ni reemplaza nada.</summary>
         [Test]
         public void ElArteDelDisenador_QuedaIgual()

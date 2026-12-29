@@ -24,6 +24,27 @@ MonoBehaviour:
     leanDeadZone: 0.06
     lever: 0.66
     unbagDistance: 0.12
+  calves:
+    sideFrom: 40
+    sideTo: 125
+    hazards:
+      variants:
+      - cortante
+      - resbalosa
+      perRun: 1
+      required: 1
+    measureSeconds: 5
+    temperature: 38.5
+    tipRadius: 0.06
+    steadySpeed: 0.15
+    ration: 2
+    tolerance: 0.1
+    bucketKilograms: 0.6
+    pourRate: 0.5
+    pourTilt: 75
+    scrapeDistance: 1.2
+    buzzSeconds: 0.35
+    buzzStrength: 0.7
   spray:
     strokes: 6
     testSeconds: 1

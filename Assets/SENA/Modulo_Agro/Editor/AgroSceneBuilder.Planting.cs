@@ -118,7 +118,7 @@ namespace Sena.Modulo.Agro.Editor
         }
 
         /// <summary>Guantes de nitrilo del kit: se ponen acercándolos a la otra mano, y las dos manos toman su color mientras dura la tarea.</summary>
-        private static WearableItem Gloves(PlantingTask task, Transform zone, Vector3 onSurface, AutoHandRig rig, AutoHandPlayer player)
+        private static WearableItem Gloves(TaskController task, Transform zone, Vector3 onSurface, AutoHandRig rig, AutoHandPlayer player)
         {
             // Los únicos guantes de nitrilo del diseñador son los del despacho, que siguen a la vista allá.
             ToolItem item = Element(task, zone, "Guantes de nitrilo", onSurface, null, 0f, "Guantes_Nitrilo_Usados");

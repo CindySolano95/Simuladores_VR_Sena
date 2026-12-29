@@ -39,6 +39,19 @@ namespace Sena.Modulo.Agro.Editor
 
         public static TaskDefinition Task(int number) => Load<TaskDefinition>($"Tarea_{number}", task => Fill(task, number));
 
+        /// <summary>
+        /// Vuelve a llenar los datos de una tarea que ya existe, en el mismo recurso: así no cambia su identificador y las
+        /// escenas que la usan la siguen encontrando. Se usa cuando el plan cambia los pasos de una tarea ya creada.
+        /// </summary>
+        public static void Refill(int number)
+        {
+            TaskDefinition task = Task(number);
+            task.events.Clear();
+            Fill(task, number);
+            EditorUtility.SetDirty(task);
+            AssetDatabase.SaveAssetIfDirty(task);
+        }
+
         /// <summary>Crea los datos de las tareas que aún no los tienen, aunque su escena se arme en un hito posterior.</summary>
         public static void EnsureTasks()
         {
@@ -88,26 +101,28 @@ namespace Sena.Modulo.Agro.Editor
                     Add(task, 2, "E07", "Limpia las herramientas antes de guardarlas", 6, EvaluationVariable.Closure, ErrorType.OrderAndCleaning, "Frota con el trapo la herramienta que brilla en naranja.");
                     break;
                 case 3:
+                    // Siete pasos, uno por punto de la instrucción: el tablero común tiene siete filas. Ni la instrucción ni el
+                    // tablero dicen por dónde acercarse ni qué se observa: eso es lo que se juzga.
                     Describe(task, "Atiende a los terneros", "Detección de anomalía", "Corral de levante", "terneros", 100,
                         "Revisa a los terneros del corral y atiende al que lo necesita.\n\n" +
                         "1. Elige al ternero que necesita atención.\n" +
-                        "2. Acércate por el costado, nunca por detrás.\n" +
-                        "3. Revisa el corral y retira lo que pueda lastimar al animal.\n" +
+                        "2. Acércate al ternero de forma segura.\n" +
+                        "3. Revisa el corral y atiende lo que pueda lastimar a los animales.\n" +
                         "4. Ponte los guantes y toma la temperatura en la base de la cola.\n" +
-                        "5. Registra lo que observas en la planilla.\n" +
+                        "5. Registra en la planilla lo que observas.\n" +
                         "6. Vacía el comedero y sirve 2 kg de concentrado con la báscula.\n" +
                         "7. Limpia el termómetro y guárdalo en el kit.",
-                        "Elige al ternero", "Acércate por el costado", "Revisa el corral", "Ponte los guantes", "Toma la temperatura",
-                        "Registra la inapetencia", "Vacía el comedero", "Sirve 2 kg", "Guarda el termómetro limpio");
+                        "Elige al ternero", "Acércate al ternero", "Revisa el corral", "Toma la temperatura con guantes",
+                        "Registra lo que observas", "Vacía el comedero y sirve 2 kg", "Guarda el termómetro limpio");
                     Add(task, 3, "E01", "Atiende al ternero con la anomalía", 0, EvaluationVariable.Interpretation, ErrorType.AnomalyOrDecision, "Observa a los tres terneros: uno no está bien.");
                     Add(task, 3, "E02", "Se acerca por el costado", 1, EvaluationVariable.Interpretation, ErrorType.Safety, "Elige el anillo del costado del animal, a la altura del hombro.");
-                    Add(task, 3, "E03", "Atiende el peligro del corral", 2, EvaluationVariable.Interpretation, ErrorType.Safety, "Busca en el piso del corral algo que pueda lastimar al animal.");
-                    Add(task, 3, "E04", "Se pone los guantes antes de tocar al animal", 3, EvaluationVariable.Protocol, ErrorType.Safety, "Ponte los guantes del kit.", true);
-                    Add(task, 3, "E05", "Toma la temperatura sin mover el termómetro", 4, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Pon el termómetro en la silueta de la base de la cola y espera quieto.");
-                    Add(task, 3, "E06", "Registra la inapetencia", 5, EvaluationVariable.Recording, ErrorType.Recording, "Anota en la planilla lo que observaste.");
-                    Add(task, 3, "E07", "Vacía el comedero antes de servir", 6, EvaluationVariable.Protocol, ErrorType.Sequence, "Retira primero los restos viejos del comedero.", true);
-                    Add(task, 3, "E08", "Sirve 2 kg con la tara", 7, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Pon el balde en la báscula, pulsa «TARA» y sirve hasta 2 kg.");
-                    Add(task, 3, "E09", "Guarda el termómetro limpio", 8, EvaluationVariable.Closure, ErrorType.OrderAndCleaning, "Limpia el termómetro y guárdalo en el kit.");
+                    Add(task, 3, "E03", "Atiende el peligro del corral", 2, EvaluationVariable.Interpretation, ErrorType.Safety, "Busca en el piso del corral algo que pueda lastimar a los animales y señálalo.");
+                    Add(task, 3, "E04", "Se pone los guantes antes de tocar al animal", 3, EvaluationVariable.Protocol, ErrorType.Safety, "Ponte los guantes del kit acercándolos a tu otra mano.", true);
+                    Add(task, 3, "E05", "Toma la temperatura sin mover el termómetro", 3, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Pon el termómetro en la silueta de la base de la cola y espera quieto.");
+                    Add(task, 3, "E06", "Registra la inapetencia", 4, EvaluationVariable.Recording, ErrorType.Recording, "Anota en la planilla la temperatura y lo que te avisó el tablero.");
+                    Add(task, 3, "E07", "Vacía el comedero antes de servir", 5, EvaluationVariable.Protocol, ErrorType.Sequence, "Raspa con el palín los restos viejos del comedero.", true);
+                    Add(task, 3, "E08", "Sirve 2 kg con la tara", 5, EvaluationVariable.Protocol, ErrorType.EquipmentUse, "Pon el balde en la báscula, pulsa «TARA», vierte el bulto hasta 2 kg y vacía el balde en el comedero.");
+                    Add(task, 3, "E09", "Guarda el termómetro limpio", 6, EvaluationVariable.Closure, ErrorType.OrderAndCleaning, "Frota el termómetro con el paño y llévalo a su silueta del kit.");
                     break;
                 case 4:
                     Describe(task, "Aplica en el surco", "Gestión de presión", "Surco de cultivo", "aplicación", 60,

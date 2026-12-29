@@ -10,6 +10,7 @@ namespace Sena.Modulo.Agro
     {
         public StoreroomSettings storeroom = new StoreroomSettings();
         public PlantingSettings planting = new PlantingSettings();
+        public CalfSettings calves = new CalfSettings();
         public SpraySettings spray = new SpraySettings();
         public DispatchSettings dispatch = new DispatchSettings();
     }
@@ -44,6 +45,51 @@ namespace Sena.Modulo.Agro
         [Min(0.3f)] public float lever = 0.66f;
         [Tooltip("Metros entre la mano libre y la bolsa, con la plántula en la otra mano, para quitarle la bolsa.")]
         [Min(0.03f)] public float unbagDistance = 0.12f;
+    }
+
+    /// <summary>Revisión y alimentación de los terneros (tarea 3).</summary>
+    [Serializable]
+    public sealed class CalfSettings
+    {
+        /// <summary>Memoria del último peligro del corral en este visor.</summary>
+        public const string LastHazardKey = "PRO.T3";
+        /// <summary>Vidrio roto en el piso: se retira.</summary>
+        public const string Sharp = "cortante";
+        /// <summary>Piso mojado y liso: se señala y se evita.</summary>
+        public const string Slippery = "resbalosa";
+
+        [Tooltip("Grados entre hacia dónde mira la cabeza del animal y la persona desde los que ya cuenta como costado (x) y hasta los que deja de contar (y). Más cerca de la cabeza es de frente; más lejos, por detrás.")]
+        [Range(10f, 90f)] public float sideFrom = 40f;
+        [Range(90f, 170f)] public float sideTo = 125f;
+
+        [Tooltip("Un objeto cortante o una zona resbalosa: uno por ejecución, sin repetir el de la anterior.")]
+        public AnomalyCatalog hazards = new AnomalyCatalog { variants = new[] { Sharp, Slippery }, perRun = 1, required = true };
+
+        [Tooltip("Segundos de contacto quieto en la base de la cola hasta que el termómetro marca.")]
+        [Min(1f)] public float measureSeconds = 5f;
+        [Tooltip("Lo que marca el termómetro, en grados Celsius.")]
+        public float temperature = 38.5f;
+        [Tooltip("Metros desde la silueta hasta donde la punta todavía cuenta como bien puesta.")]
+        [Min(0.01f)] public float tipRadius = 0.06f;
+        [Tooltip("Metros por segundo de la punta desde los que el termómetro se da por movido y la lectura empieza de nuevo.")]
+        [Min(0.02f)] public float steadySpeed = 0.15f;
+
+        [Tooltip("Kilos de concentrado que hay que servir.")]
+        [Min(0.1f)] public double ration = 2.0;
+        [Tooltip("Kilos de más o de menos que todavía cuentan como la ración.")]
+        [Min(0f)] public double tolerance = 0.1;
+        [Tooltip("Lo que pesa el balde vacío, en kilos: sin la tara, la báscula lo suma.")]
+        [Min(0f)] public double bucketKilograms = 0.6;
+        [Tooltip("Kilos por segundo que salen del bulto inclinado sobre el balde.")]
+        [Min(0.05f)] public float pourRate = 0.5f;
+        [Tooltip("Grados desde la vertical hacia abajo con los que la boca todavía vierte.")]
+        [Range(10f, 90f)] public float pourTilt = 75f;
+        [Tooltip("Metros que hay que mover el palín sobre los restos del comedero para vaciarlo.")]
+        [Min(0.1f)] public float scrapeDistance = 1.2f;
+
+        [Tooltip("Segundos y fuerza de la vibración al elegir mal o al servir sobre los restos.")]
+        [Min(0f)] public float buzzSeconds = 0.35f;
+        [Range(0f, 1f)] public float buzzStrength = 0.7f;
     }
 
     /// <summary>Aplicación con bomba de espalda en el surco (tarea 4).</summary>

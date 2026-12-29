@@ -88,6 +88,7 @@ namespace Sena.Modulo.Agro.Editor
             {
                 kit,
                 BuildPlanting(Named("T2 Elegir zona"), Named("T2 Siembra"), Named("T2 Guardar"), packed, kit),
+                BuildCalves(Named("T3 Corral"), Named("T3 Ternero"), Named("T3 Comedero"), packed, kit),
                 BuildPump(Named("T4 Verificar bomba"), Named("T4 Aplicación")),
                 BuildDispatch(Named("T5 Pesaje"), Named("T5 Cierre"))
             };

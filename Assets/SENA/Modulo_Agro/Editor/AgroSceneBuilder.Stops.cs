@@ -24,6 +24,13 @@ namespace Sena.Modulo.Agro.Editor
         private const float PanelPastPump = 55f;
         // En el estante del lote el panel va a la izquierda: a la derecha está la tabla con las herramientas.
         private const float StoreAside = -45f;
+        // Junto al ternero se trabaja agachado: con los pies 50 cm más abajo, la base de la cola queda a la altura de las manos.
+        private const float CalfFeet = -0.5f;
+        // Frente al comedero, 45 cm más abajo: los restos quedan a 0,87 m y las cajas de los lados a 0,85 m.
+        private const float FeederFeet = -0.45f;
+        // El panel del ternero bien a la derecha, sobre las cajas del comedero, lejos de la planilla y del bulto. El del
+        // comedero, casi de lado a la izquierda: de frente, a 1,05 m, está la cerca norte.
+        private const float CalfPanel = 60f, FeederPanel = -75f;
 
         private static StationStop[] BuildStops(Transform parent) => new[]
         {
@@ -69,7 +76,27 @@ namespace Sena.Modulo.Agro.Editor
                 new StationPoint("Tercer ternero", WorkArea.Pointed, 1.91f, 0.42f, 3.04f),
                 new StationPoint("Peligro objeto cortante", WorkArea.Pointed, 0.65f, 0.05f, 0.85f),
                 new StationPoint("Peligro zona resbalosa", WorkArea.Pointed, -0.55f, 0.05f, 1.25f),
-                new StationPoint("Comedero", WorkArea.Pointed, -0.25f, 0.55f, 3.55f)),
+                new StationPoint("Comedero", WorkArea.Pointed, -0.25f, 0.55f, 3.55f),
+                // Los dos lados del acercamiento al ternero echado: al costado, a la altura del hombro, y detrás.
+                new StationPoint("Costado del ternero", WorkArea.Pointed, -1.3f, 0.02f, 1.63f),
+                new StationPoint("Detrás del ternero", WorkArea.Pointed, -0.32f, 0.02f, 2.89f)),
+
+            Stop(parent, 3, "T3 Ternero", "Ternero echado", "Aquí le tomas la temperatura al ternero y registras lo que observas. No tienes que agacharte.",
+                // Al costado del ternero, mirando hacia la base de la cola.
+                new Vector3(1.787f, CalfFeet, 11.948f), -20f, CalfPanel,
+                new StationPoint("Base de la cola", WorkArea.Main, 0.22f, 0.84f, 0.55f),
+                new StationPoint("Guantes", WorkArea.Support, 0.42f, 0.85f, 0.22f),
+                new StationPoint("Termómetro", WorkArea.Support, 0.5f, 0.85f, 0.42f),
+                new StationPoint("Planilla", WorkArea.Pointed, -0.55f, 1.2f, 0.8f)),
+
+            Stop(parent, 3, "T3 Comedero", "Comedero", "Aquí vacías el comedero, pesas la ración y guardas el termómetro.",
+                new Vector3(2.45f, FeederFeet, 12.95f), 0f, FeederPanel,
+                new StationPoint("Alimento viejo", WorkArea.Main, -0.05f, 0.87f, 0.65f),
+                new StationPoint("Bulto", WorkArea.Support, -0.66f, 0.85f, 0.28f),
+                new StationPoint("Palín", WorkArea.Support, -0.38f, 0.85f, 0.26f),
+                new StationPoint("Báscula", WorkArea.Support, 0.36f, 0.85f, 0.28f),
+                new StationPoint("Termómetro sucio", WorkArea.Support, 0.57f, 0.85f, 0.3f),
+                new StationPoint("Balde", WorkArea.Support, 0.8f, 0.85f, 0.28f)),
 
             Stop(parent, 4, "T4 Verificar bomba", "Surco de fríjol", "Aquí revisas la bomba de espalda antes de aplicar y limpias la boquilla si se tapa.",
                 new Vector3(17.6f, PumpFeet, 20.15f), 0f, PanelPastPump,

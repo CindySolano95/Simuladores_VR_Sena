@@ -73,7 +73,9 @@ namespace Sena.EditorTools
             AssistedCarry carry = content.gameObject.AddComponent<AssistedCarry>();
             Set(carry, "items", Picks.ToArray());
             Set(carry, "zones", Drops.ToArray());
-            foreach (AssistedRub rub in content.GetComponentsInChildren<AssistedRub>(true)) Set(rub, "carry", carry);
+            // Las tareas de varias paradas tienen superficies en otros contenidos, que cuelgan de la parada de la tarea.
+            foreach (AssistedRub rub in content.GetComponentsInChildren<AssistedRub>(true).Union(task.GetComponentsInChildren<AssistedRub>(true)))
+                Set(rub, "carry", carry);
         }
 
         /// <summary>Un punto de trabajo de la parada, desde los pies de la persona. Así el objeto queda donde las pruebas de alcance lo revisan.</summary>
