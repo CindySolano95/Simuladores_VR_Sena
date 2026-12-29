@@ -328,8 +328,10 @@ namespace Sena.Modulo.Ambiental.PlayTests
                 yield return TouchCap(bottle);
                 Assert.AreEqual(1, Failures(Field<string>(task, "bubblesEventId")), "Taparlo fuera del agua deja burbujas.");
                 Assert.AreEqual(BottlePhase.Open, task.Bottle, "Con burbujas, el frasco se vacía y hay que llenarlo otra vez.");
+                Assert.IsFalse(Field<GameObject>(bottle, "water").activeSelf, "Vacío, el frasco ya no muestra agua.");
                 yield return Submerge(task, mouth, above, under, upstream);
             }
+            Assert.IsTrue(Field<GameObject>(bottle, "water").activeSelf, "Lleno, el frasco muestra el agua.");
             yield return TouchCap(bottle);
             // Tapado, lo saca derecho del agua: así no pasa por debajo de la tabla camino al soporte.
             yield return _d.MoveHeld(_d.Right, mouth, above, Facing(mouth, Vector3.up));

@@ -46,6 +46,7 @@ namespace Sena.Modulo.Ambiental.Editor
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Object.DestroyImmediate(Roots.FirstOrDefault(r => r.name == GeneratedRoot));
             RemoveBrokenObjects();
+            ClearProps();
             GameObject[] before = Roots;
 
             Transform flow = Node(null, "Flujo", Vector3.zero);
@@ -66,6 +67,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(runner, "fader", fader);
             AssistPointers(tasks);
 
+            ClearProps();
             GroupGenerated(before);
             AmbientalData.EnsureTasks();
             AssetDatabase.SaveAssets();

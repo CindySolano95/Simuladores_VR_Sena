@@ -21,6 +21,10 @@ namespace Sena.Modulo.Ambiental.Editor
     {
         // Las tablas quedan 7 cm sobre el agua: lo que se apoya en ellas no se moja y el frasco baja al agua con poco gesto.
         private const float Board = 0.97f, BoardThickness = 0.03f;
+        // La caja de reposición va al fondo de su tabla, que es más honda que la mesa: adelante queda la nevera. Escalada para
+        // caber detrás de ella; lo repuesto queda sobre su piso.
+        private static readonly Vector3 CrateOffset = new Vector3(0.06f, 0f, 0.05f);
+        private const float CrateSize = 0.45f, CrateFloor = 0.012f;
         // La sonda, del tamaño de la real para un frasco de 7,5 cm.
         private const float ProbeHandle = 0.06f, ProbeRod = 0.2f;
         private const float RingSize = 1f;
@@ -187,14 +191,15 @@ namespace Sena.Modulo.Ambiental.Editor
         }
 
         /// <summary>
-        /// Frasco ámbar con su tapa, que es la del modelo partida aparte; su boca, donde empieza la tapa; su fondo interior y
-        /// las burbujas que salen si se tapa fuera del agua.
+        /// Frasco ámbar con su tapa y el agua que se ve al llenarlo, piezas que trae el modelo; su boca, donde empieza la tapa;
+        /// su fondo interior y las burbujas que salen si se tapa fuera del agua.
         /// </summary>
         private static SampleBottle Bottle(WaterSampleTask task, Transform content, Vector3 onSurface)
         {
             Transform node = Copy(content, "Frasco ámbar", Vector3.zero, false, 0f, Designer("Kit_03_Frasco_Ambar"));
             float half = BoundsOf(node).extents.y;
-            GameObject cap = SplitTop(node, "Frasco ámbar", BottleCut);
+            GameObject modeled = ModelPart(node, "_Tapa");
+            GameObject cap = modeled != null ? modeled : SplitTop(node, "Frasco ámbar", BottleCut);
             Bounds capBounds = MeshBounds(cap.GetComponent<MeshFilter>(), node);
             Transform mouth = Node(node, "Boca", Vector3.up * capBounds.min.y);
             Transform innerBottom = Node(node, "Fondo interior", Vector3.up * (0.01f - half));
@@ -207,10 +212,19 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(bottle, "innerBottom", innerBottom);
             Set(bottle, "cap", cap);
             Set(bottle, "bubbles", Bubbles(mouth));
-            // Destapado, por la boca se ve hondo y oscuro, no a través del vidrio: un fondo sin luz un poco dentro del cuello.
-            // Va después del contorno: no brilla.
-            Shape(mouth, "Interior por la boca", PrimitiveType.Cylinder, Vector3.down * 0.008f, new Vector3(0.032f, 0.0005f, 0.032f),
-                Mat("Boca del frasco", "Universal Render Pipeline/Unlit", new Color32(0x12, 0x0E, 0x0A, 0xFF)));
+            GameObject water = ModelPart(node, "_Agua");
+            if (water != null)
+            {
+                Set(bottle, "water", water);
+                // El agua y el vidrio son transparentes en la misma cola: sin prioridad, el vidrio se dibuja encima y la tapa.
+                // Es un ajuste del renderizador de la copia; los materiales del diseñador no cambian.
+                water.GetComponent<Renderer>().rendererPriority = 1;
+            }
+            // El frasco partido no tiene cuello por dentro: destapado, por la boca se vería a través del vidrio. Lleva un fondo
+            // sin luz un poco dentro del cuello, después del contorno para que no brille.
+            if (modeled == null)
+                Shape(mouth, "Interior por la boca", PrimitiveType.Cylinder, Vector3.down * 0.008f, new Vector3(0.032f, 0.0005f, 0.032f),
+                    Mat("Boca del frasco", "Universal Render Pipeline/Unlit", new Color32(0x12, 0x0E, 0x0A, 0xFF)));
 
             // La otra mano destapa y tapa con solo tocar la tapa.
             Transform touch = Node(node, "Toque de la tapa", capBounds.center);
@@ -370,16 +384,19 @@ namespace Sena.Modulo.Ambiental.Editor
             return cooler;
         }
 
-        /// <summary>La mesa de reposición: tres espacios sobre la tabla de la derecha, con su aviso sonoro.</summary>
+        /// <summary>
+        /// La mesa de reposición: la caja verde del diseñador al fondo de la tabla de la derecha, con el rótulo hacia la
+        /// persona y tres espacios en su piso, y su aviso sonoro.
+        /// </summary>
         private static SupplyTable Supply(Transform content, StationStop water, out Vector3[] places)
         {
             Transform table = Node(content, "Mesa de reposición", Spot(water, "Mesa de reposición", Board));
-            Transform[] slots = Slots(table, 3, 1, new Vector2(0.13f, 0f), 0f);
+            Copy(table, "Caja de reposición", CrateOffset, true, CrateSize, Prop(Props + "PF_Caja_Reposicion.prefab", "Repo_Caja"));
+            Transform[] slots = Slots(Node(table, "Piso de la caja", CrateOffset + Vector3.up * CrateFloor), 3, 1, new Vector2(0.13f, 0f), 0f);
             SupplyTable supply = table.gameObject.AddComponent<SupplyTable>();
             Set(supply, "slots", slots);
             Set(supply, "chime", Sound(table, "Aviso de reposición", "MON_aviso.wav", 0.6f, 1f, 8f));
-            Sign(content, "Reposición", table.localPosition + new Vector3(0f, 0.22f, 0.12f));
-            places = slots.Select(s => table.localPosition + s.localPosition).ToArray();
+            places = slots.Select(s => content.InverseTransformPoint(s.position)).ToArray();
             return supply;
         }
 

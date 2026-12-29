@@ -15,8 +15,12 @@ namespace Sena.Modulo.Ambiental.Tests
     public sealed partial class AmbientalTaskTests
     {
         private const string Generated = "Assets/SENA/Modulo_Ambiental/Generado/";
-        // Lo que mide el frasco del diseñador, con su tapa puesta.
+        // Los modelos abribles que el diseñador hizo aparte de la escena.
+        internal const string Props = "Assets/SENA_Ambiental/Props_Interactivos/";
+        // Lo que mide el frasco abrible del diseñador, con su tapa puesta.
         private const float BottleHeight = 0.17f;
+        // Lo mínimo que miden las paredes y el fondo de la nevera abrible: lo guardado queda por dentro.
+        private const float CoolerShell = 0.015f;
 
         [Test]
         public void LaTapaDelFrasco_EsLaDelModeloYNoHayOtraEncima()
@@ -25,12 +29,12 @@ namespace Sena.Modulo.Ambiental.Tests
             GameObject cap = Field<GameObject>(bottle, "cap");
             MeshFilter capMesh = cap.GetComponent<MeshFilter>();
             Assert.IsNotNull(capMesh, "La tapa es una malla, no un objeto vacío.");
-            StringAssert.StartsWith(Generated, AssetDatabase.GetAssetPath(capMesh.sharedMesh), "La tapa sale del modelo partido, no de una figura.");
-            MeshFilter body = bottle.GetComponentsInChildren<MeshFilter>(true).SingleOrDefault(f => f != capMesh &&
-                AssetDatabase.GetAssetPath(f.sharedMesh).StartsWith(Generated));
-            Assert.IsNotNull(body, "El cuerpo es el modelo sin su tapa.");
-            CollectionAssert.AreEqual(body.GetComponent<Renderer>().sharedMaterials, cap.GetComponent<Renderer>().sharedMaterials,
-                "La tapa conserva el material del diseñador.");
+            StringAssert.StartsWith(Props, AssetDatabase.GetAssetPath(capMesh.sharedMesh), "La tapa es la pieza del modelo abrible, no una figura.");
+            MeshFilter body = bottle.GetComponentsInChildren<MeshFilter>(true).SingleOrDefault(f => f.name == "Kit_03_Frasco_Ambar");
+            Assert.IsNotNull(body, "El cuerpo es el del modelo abrible.");
+            Assert.IsTrue(cap.transform.IsChildOf(body.transform), "La tapa va sobre su frasco.");
+            foreach (Material material in cap.GetComponent<Renderer>().sharedMaterials)
+                StringAssert.DoesNotStartWith(Generated, AssetDatabase.GetAssetPath(material), "La tapa conserva el material del diseñador.");
 
             Assert.AreEqual(BottleHeight, BoundsOf(bottle.transform).size.y, 0.006f, "Con la tapa puesta mide lo que el modelo: no hay una tapa de más.");
             Bounds capBounds = BoundsOf(cap.transform);
@@ -40,7 +44,7 @@ namespace Sena.Modulo.Ambiental.Tests
         }
 
         [Test]
-        public void LaNevera_SeAbreSobreSuBisagraConForroAdentro()
+        public void LaNevera_SeAbreSobreSuBisagraYYaEsHueca()
         {
             WaterSampleTask water = Water();
             HingedLid lid = Field<HingedLid>(water, "coolerLid");
@@ -48,17 +52,12 @@ namespace Sena.Modulo.Ambiental.Tests
             Transform cooler = Field<DropZone>(water, "cooler").GetComponentInParent<ToolItem>(true).transform;
             Assert.IsTrue(lid.transform.IsChildOf(cooler), "La tapa viaja con la nevera.");
             Assert.IsFalse(lid.IsOpen, "Empieza cerrada.");
+            Assert.AreEqual(Quaternion.identity, lid.transform.localRotation, "Cerrada, la bisagra no tiene giro propio: así la deja al cerrarse.");
             MeshFilter lidMesh = lid.GetComponentInChildren<MeshFilter>(true);
-            StringAssert.StartsWith(Generated, AssetDatabase.GetAssetPath(lidMesh.sharedMesh), "La tapa sale del modelo partido.");
-            MeshRenderer under = lid.GetComponentsInChildren<MeshRenderer>(true).SingleOrDefault(r => r.name == "Cara interior de la tapa");
-            Assert.IsNotNull(under, "El modelo no trae la cara de abajo de la tapa: abierta se vería hueca.");
-            Bounds top = LocalBounds(lidMesh.transform, cooler), inner = LocalBounds(under.transform, cooler);
-            Assert.Greater(inner.size.x * inner.size.z, 0.8f * top.size.x * top.size.z, "La cara interior cubre la tapa.");
-            Assert.AreEqual(top.min.y, inner.min.y, 0.006f, "La cara interior va por debajo de la tapa.");
-
-            MeshRenderer liner = cooler.GetComponentsInChildren<MeshRenderer>(true).SingleOrDefault(r => r.name == "Forro");
-            Assert.IsNotNull(liner, "Las paredes del modelo son de una cara: sin forro, por dentro no se ven.");
-            StringAssert.StartsWith(Generated, AssetDatabase.GetAssetPath(liner.sharedMaterial), "El forro usa un material propio, no uno del diseñador.");
+            StringAssert.StartsWith(Props, AssetDatabase.GetAssetPath(lidMesh.sharedMesh), "La tapa es la pieza del modelo abrible.");
+            // El modelo abrible ya trae la cara de abajo de la tapa y sus paredes con grosor: no lleva piezas generadas.
+            foreach (MeshFilter part in cooler.GetComponentsInChildren<MeshFilter>(true))
+                StringAssert.DoesNotStartWith(Generated, AssetDatabase.GetAssetPath(part.sharedMesh), part.name + " es una pieza generada.");
         }
 
         [Test]
@@ -72,7 +71,10 @@ namespace Sena.Modulo.Ambiental.Tests
             Transform slot = Array<Transform>(zone, "slots").Single();
 
             Bounds stored = LocalBounds(bottle, cooler, slot);
-            Bounds inside = LocalBounds(cooler.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Forro").transform, cooler);
+            Bounds shell = LocalBounds(cooler.GetComponentsInChildren<MeshFilter>(true).Single(f => f.name == "Kit_08_Nevera_Icopor").transform, cooler);
+            Bounds lidBounds = LocalBounds(lid.transform, cooler);
+            var inside = new Bounds();
+            inside.SetMinMax(shell.min + new Vector3(CoolerShell, CoolerShell, CoolerShell), new Vector3(shell.max.x - CoolerShell, lidBounds.min.y, shell.max.z - CoolerShell));
             Assert.Less(stored.max.y, LocalBounds(lid.transform, cooler).min.y, "La tapa cerrada chocaría con el frasco.");
             foreach (int axis in new[] { 0, 2 })
             {

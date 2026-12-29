@@ -206,6 +206,43 @@ namespace Sena.Modulo.Ambiental.Tests
             CollectionAssert.Contains(Array<GameObject>(water, "probeKit"), probe.gameObject);
         }
 
+        /// <summary>
+        /// La nevera y el frasco son los modelos abribles del diseñador: las tapas son sus piezas, no un corte de la malla, y el
+        /// frasco trae su agua, apagada hasta llenarlo. La reposición es su caja rotulada. Los originales de la escena siguen
+        /// ocultos al jugar, y los prefabs de apoyo del armado no quedan en la escena.
+        /// </summary>
+        [Test]
+        public void LaNeveraYElFrasco_SonLosModelosAbriblesDelDisenador()
+        {
+            WaterSampleTask water = _tasks.OfType<WaterSampleTask>().Single();
+            SampleBottle bottle = Field<SampleBottle>(water, "bottle");
+            GameObject cap = Field<GameObject>(bottle, "cap");
+            Assert.AreEqual("Kit_03_Frasco_Tapa", cap.GetComponent<MeshFilter>().sharedMesh.name, "La tapa del frasco es la pieza del modelo.");
+            GameObject inside = Field<GameObject>(bottle, "water");
+            Assert.IsNotNull(inside, "El frasco trae su agua.");
+            Assert.AreEqual("Kit_03_Frasco_Agua", inside.GetComponent<MeshFilter>().sharedMesh.name);
+            Assert.IsFalse(inside.activeSelf, "El agua se ve solo cuando el frasco se llena.");
+            Renderer glass = bottle.GetComponentsInChildren<Renderer>(true).Single(r => r.name == "Kit_03_Frasco_Ambar");
+            Assert.Greater(inside.GetComponent<Renderer>().rendererPriority, glass.rendererPriority,
+                "Los dos son transparentes: el agua se dibuja después del vidrio, o el vidrio la tapa.");
+
+            HingedLid lid = Field<HingedLid>(water, "coolerLid");
+            CollectionAssert.Contains(lid.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh.name).ToArray(), "Kit_08_Nevera_Tapa",
+                "La tapa de la nevera es la pieza del modelo, sobre su bisagra.");
+            Assert.IsFalse(lid.GetComponentInParent<ToolItem>(true).GetComponentsInChildren<Transform>(true).Any(t => t.name == "Forro"),
+                "La nevera nueva ya es hueca: no lleva forro generado.");
+
+            SupplyTable supply = Field<SupplyTable>(water, "supply");
+            CollectionAssert.Contains(supply.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh.name).ToArray(), "Repo_Caja",
+                "La reposición es la caja rotulada del diseñador.");
+
+            GameObject[] hidden = All<ArtStandIn>().SelectMany(a => a.Originals).ToArray();
+            foreach (string original in new[] { "Kit_08_Nevera_Icopor", "Kit_03_Frasco_Ambar" })
+                Assert.IsTrue(hidden.Any(o => o != null && o.name == original && o.transform.root.name == "Zona_SENA_Modulo1"), original + " de la escena debe ocultarse al jugar.");
+            CollectionAssert.IsEmpty(_opened.Scene.GetRootGameObjects().Where(r => r.name.StartsWith("PF_")).Select(r => r.name),
+                "Los prefabs de apoyo del armado no se guardan en la escena.");
+        }
+
         /// <summary>El agua y la corriente son las del ambiente: la superficie está a la altura del río y río arriba es hacia donde no corre.</summary>
         [Test]
         public void ElRio_CorreComoLoMueveElAmbiente()
@@ -354,6 +391,8 @@ namespace Sena.Modulo.Ambiental.Tests
                     hidden.UnionWith(originals.Where(o => o != null).Select(o => o.name));
                     foreach (Transform copy in copied.Where(c => !hidden.Contains(c.name)))
                     {
+                        // Una pieza nueva del diseñador, como la caja de reposición, no tiene original en la escena.
+                        if (IsNewProp(copy)) continue;
                         Bounds original = BoundsOf(Designer(copy.name));
                         Assert.IsFalse(original.Intersects(BoundsOf(copy)), $"{task.name}: {copy.name} se copia encima de su original, que sigue a la vista.");
                     }
@@ -593,6 +632,10 @@ namespace Sena.Modulo.Ambiental.Tests
         }
 
         /// <summary>El objeto del diseñador con ese nombre: el que no cuelga de lo generado.</summary>
+        private bool IsNewProp(Transform copy) =>
+            copy.GetComponentsInChildren<MeshFilter>(true).All(f => AssetDatabase.GetAssetPath(f.sharedMesh).StartsWith(Props))
+            && !All<Transform>().Any(t => t.name == copy.name && !t.root.name.EndsWith("(generado)") && t.GetComponentInParent<TaskController>(true) == null);
+
         private Transform Designer(string name) =>
             All<Transform>().Single(t => t.name == name && !t.root.name.EndsWith("(generado)") && t.GetComponentInParent<TaskController>(true) == null);
 

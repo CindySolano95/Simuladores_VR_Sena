@@ -24,6 +24,19 @@ namespace Sena.Modulo.Ambiental.Editor
         private const float HudDistance = 1.15f, HudSide = -0.55f, HudHeight = 1.3f;
         private static readonly Vector3 NoticePlace = new Vector3(0f, 1.75f, 1.1f);
         private const float GestureSeconds = 1f;
+        // Lo que el centro del rótulo de un elemento queda, como mínimo, por encima de su modelo.
+        private const float TagClearance = 0.04f;
+        // Piezas del laboratorio que el diseñador rehízo abribles, fuera de la escena: se copia esa versión y en la escena se
+        // oculta la de siempre, como cualquier original copiado.
+        private const string Props = "Assets/SENA_Ambiental/Props_Interactivos/Prefabs/";
+        private static readonly Dictionary<string, string> Remakes = new Dictionary<string, string>
+        {
+            { "Kit_08_Nevera_Icopor", Props + "PF_Nevera_Abrible.prefab" },
+            { "Kit_03_Frasco_Ambar", Props + "PF_Frasco_Muestra.prefab" }
+        };
+        // Lo que se puso un momento en la escena para copiarlo, con la pieza de la escena que reemplaza (ninguna si es nueva).
+        private static readonly Dictionary<Transform, Transform> Placed = new Dictionary<Transform, Transform>();
+        private static readonly List<GameObject> Loose = new List<GameObject>();
 
         private static readonly List<GameObject> Originals = new List<GameObject>();
         private static readonly List<AssistedPick> Picks = new List<AssistedPick>();
@@ -81,12 +94,46 @@ namespace Sena.Modulo.Ambiental.Editor
 
         // ---------- Arte del diseñador ----------
 
-        private static Transform Designer(string name)
+        private static Transform InLaboratory(string name)
         {
             Transform lab = Roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true)).FirstOrDefault(t => t.name == Laboratory)
                             ?? throw new MissingReferenceException($"No está «{Laboratory}» en la escena del diseñador.");
             return lab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name)
                    ?? throw new MissingReferenceException($"No está «{name}» en el laboratorio del diseñador.");
+        }
+
+        /// <summary>La pieza del laboratorio, o su versión abrible si el diseñador la hizo.</summary>
+        private static Transform Designer(string name)
+        {
+            Transform original = InLaboratory(name);
+            if (!Remakes.TryGetValue(name, out string path)) return original;
+            Transform made = Placed.FirstOrDefault(s => s.Value == original).Key;
+            return made != null ? made : Prop(path, name, original);
+        }
+
+        /// <summary>
+        /// Una pieza de un prefab del diseñador, puesta un momento en la escena para copiarla. Al copiarla se oculta la que
+        /// reemplaza; el prefab no se toca y lo puesto se borra antes de guardar.
+        /// </summary>
+        private static Transform Prop(string path, string name, Transform replaces = null)
+        {
+            GameObject asset = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path)
+                               ?? throw new MissingReferenceException($"No está el prefab «{path}».");
+            GameObject placed = Object.Instantiate(asset);
+            placed.name = asset.name;
+            Loose.Add(placed);
+            Transform part = placed.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name)
+                             ?? throw new MissingReferenceException($"No está «{name}» en «{path}».");
+            Placed[part] = replaces;
+            return part;
+        }
+
+        /// <summary>Borra lo que se puso para copiar: no se guarda en la escena.</summary>
+        private static void ClearProps()
+        {
+            foreach (GameObject placed in Loose) if (placed != null) Object.DestroyImmediate(placed);
+            Loose.Clear();
+            Placed.Clear();
         }
 
         private static Transform[] Designer(params string[] names) => names.Select(Designer).ToArray();
@@ -111,7 +158,8 @@ namespace Sena.Modulo.Ambiental.Editor
                 foreach (Collider collider in copy.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
                 foreach (MonoBehaviour behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(behaviour);
                 foreach (Renderer renderer in copy.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = ShadowCastingMode.Off;
-                Originals.Add(source.gameObject);
+                if (!Placed.TryGetValue(source, out Transform original)) original = source;
+                if (original != null) Originals.Add(original.gameObject);
             }
             if (size > 0f) model.localScale = Vector3.one * size / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
             node.localPosition = position;
@@ -132,9 +180,30 @@ namespace Sena.Modulo.Ambiental.Editor
             Transform node = Copy(content, display, Vector3.zero, false, size, Designer(sources));
             float half = BoundsOf(node).extents.y;
             ToolItem item = Item(node, display, null, detail);
+            // El rótulo va a una altura fija sobre el centro: en lo que es más alto, sube hasta quedar por encima del modelo.
+            Transform tag = node.Find("Etiqueta " + display);
+            if (tag != null && tag.localPosition.y < half + TagClearance)
+            {
+                tag.localPosition = new Vector3(tag.localPosition.x, half + TagClearance, tag.localPosition.z);
+                Set(tag.GetComponent<CaptionBillboard>(), "height", half + TagClearance);
+            }
             node.localPosition = onSurface + Vector3.up * (half + 0.002f);
             Pickable(task, item);
             return item;
+        }
+
+        /// <summary>Gira el modelo de un elemento sobre su centro, en vertical; la caja para agarrarlo gira con él.</summary>
+        private static void TurnModel(ToolItem item, float yaw)
+        {
+            Transform node = item.transform;
+            Transform model = node.Find("Modelo");
+            model.localRotation = Quaternion.AngleAxis(yaw, Vector3.up) * model.localRotation;
+            MeshFilter[] parts = node.GetComponentsInChildren<MeshFilter>();
+            Bounds all = MeshBounds(parts[0], node);
+            foreach (MeshFilter part in parts) all.Encapsulate(MeshBounds(part, node));
+            BoxCollider box = item.GetComponent<BoxCollider>();
+            box.center = all.center;
+            box.size = all.size;
         }
 
         // ---------- Asistencia ----------

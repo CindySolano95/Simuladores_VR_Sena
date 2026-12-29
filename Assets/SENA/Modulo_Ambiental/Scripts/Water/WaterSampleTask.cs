@@ -117,6 +117,7 @@ namespace Sena.Modulo.Ambiental
             _probe = new ProbeReading(Settings.stabilizeSeconds);
             _bottle.WrongEntry += OnWrongEntry;
             _bottle.Filled += OnFilled;
+            bottle.ShowWater(false);
             _probe.Touched += OnProbeTouched;
             _probe.Fixed += OnProbeFixed;
 
@@ -252,6 +253,7 @@ namespace Sena.Modulo.Ambiental
                     break;
                 case CapResult.Bubbles:
                     bottle.ShowBubbles();
+                    bottle.ShowWater(false);
                     Vibrate();
                     Context.Fail(bubblesEventId, bubblesWarning);
                     break;
@@ -267,6 +269,7 @@ namespace Sena.Modulo.Ambiental
         /// <summary>Lleno: lo dice la mano, no un aviso, para no dictar el paso siguiente.</summary>
         private void OnFilled()
         {
+            bottle.ShowWater(true);
             Context.ReportProgress();
             Vibrate();
         }

@@ -23,6 +23,7 @@ namespace Sena.Modulo.Ambiental.Editor
         // La maleta del diseñador está en otra mesa, a 1,8 m: la copia va al borde derecho de la mesa de trabajo.
         private static readonly Vector3 SuitcasePlace = new Vector3(0.7f, KitTable, 0.55f);
         private const float SuitcaseSize = 0.5f;
+        private static readonly Vector3 CoolerNudge = new Vector3(-0.04f, 0f, 0f);
         // La cara interior de la tapa abierta se inclina 8,5° hacia atrás: lo que va en ella se acerca en esa dirección.
         private static readonly Vector3 IntoLid = new Vector3(0f, -0.15f, 1f).normalized;
         private static readonly Quaternion OnLid = Quaternion.Euler(-81.47f, 0f, 0f);
@@ -60,7 +61,8 @@ namespace Sena.Modulo.Ambiental.Editor
             ToolItem buffer = Element(task, content, "Solución buffer", KitSpot(2), "Vencida", 0f, "Kit_07_Buffer_Vencida");
             ToolItem mask = Element(task, content, "Tapabocas", KitSpot(3), null, 0f, "Kit_10_Tapabocas");
             ToolItem charged = Element(task, content, "Multiparámetro", KitSpot(4), "Batería: 100 %", 0f, "Kit_09_Multiparametro_Cargado");
-            ToolItem cooler = Element(task, content, "Nevera de icopor", KitSpot(6), null, 0f, "Kit_08_Nevera_Icopor");
+            // La nevera abrible es más ancha que la de la escena: va un poco más a la orilla, para no tapar el rótulo del esfero.
+            ToolItem cooler = Element(task, content, "Nevera de icopor", KitSpot(6) + CoolerNudge, null, 0f, "Kit_08_Nevera_Icopor");
             ToolItem drained = Element(task, content, "Multiparámetro", KitSpot(10), "Batería: 8 %", 0f, "Kit_01_Multiparametro_Descargado");
             ToolItem pen = Element(task, content, "Esfero", KitSpot(7), null, 0f, "Esfero_Cuerpo");
             ToolItem bottle = Element(task, content, "Frasco ámbar", KitSpot(8), null, 0f, "Kit_03_Frasco_Ambar");

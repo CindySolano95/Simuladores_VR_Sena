@@ -19,6 +19,8 @@ namespace Sena.Modulo.Ambiental
         [SerializeField] private GameObject cap;
         [Tooltip("Burbujas que salen de la boca al taparlo fuera del agua.")]
         [SerializeField] private ParticleSystem bubbles;
+        [Tooltip("Opcional: el agua dentro del frasco, que se ve solo mientras está lleno.")]
+        [SerializeField] private GameObject water;
 
         public ToolItem Item { get; private set; }
         public Transform Mouth => mouth;
@@ -30,6 +32,11 @@ namespace Sena.Modulo.Ambiental
         private void Awake() => Item = GetComponent<ToolItem>();
 
         public void ShowCap(bool visible) => cap.SetActive(visible);
+
+        public void ShowWater(bool visible)
+        {
+            if (water != null) water.SetActive(visible);
+        }
 
         public void ShowBubbles()
         {
