@@ -125,7 +125,9 @@ namespace Sena.Modulo.Ambiental.Editor
         {
             Transform dog = Scenery("Perro_Ambiental");
             BarkingDog barking = Node(noises, "Perro", Vector3.zero).gameObject.AddComponent<BarkingDog>();
-            AudioSource sound = Sound(noises, "Ladrido", "MON_ladrido.wav", 0.9f, 1.5f, 30f);
+            // El perro queda a 3,6 m, a un lado: hasta 4 m suena entero, como la ráfaga y el avión. Con 1,5 m llegaba al 38 %
+            // y no se oía sobre la maquinaria en el visor.
+            AudioSource sound = Sound(noises, "Ladrido", "MON_ladrido.wav", 1f, 4f, 30f);
             sound.transform.position = dog.position + Vector3.up * 0.5f;
             Set(barking, "id", "perro");
             Set(barking, "sound", sound);
@@ -133,29 +135,11 @@ namespace Sena.Modulo.Ambiental.Editor
             return barking;
         }
 
-        /// <summary>Polvo y hojas que cruzan por delante, de izquierda a derecha, con su soplido.</summary>
+        /// <summary>Polvo fino, una nube baja de polvo y hojas secas que cruzan por delante, de izquierda a derecha, con su soplido.</summary>
         private static WindGust Gust(Transform noises)
         {
             WindGust gust = Node(noises, "Ráfaga", Vector3.zero).gameObject.AddComponent<WindGust>();
-            ParticleSystem dust = Node(noises, "Polvo", new Vector3(-3f, 1f, 2.2f), new Vector3(0f, 90f, 0f)).gameObject.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = dust.main;
-            main.playOnAwake = false;
-            main.loop = true;
-            main.startLifetime = 1.1f;
-            main.startSpeed = 6f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
-            main.maxParticles = 120;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            ParticleSystem.EmissionModule emission = dust.emission;
-            emission.rateOverTime = 70f;
-            ParticleSystem.ShapeModule shape = dust.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.5f, 1.6f, 0.2f);
-            ParticleSystemRenderer view = dust.GetComponent<ParticleSystemRenderer>();
-            view.renderMode = ParticleSystemRenderMode.Stretch;
-            view.lengthScale = 4f;
-            view.sharedMaterial = Mat("Particulas polvo", "Universal Render Pipeline/Unlit", new Color32(0xD9, 0xC8, 0xA0, 0x70), true);
-            view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ParticleSystem dust = WindKit.Gust(noises, new Vector3(-3f, 1f, 2.2f), new Vector3(0f, 90f, 0f), "Rafaga");
             AudioSource sound = Sound(noises, "Soplido", "MON_rafaga.wav", 0.8f, 2f, 15f);
             sound.transform.localPosition = new Vector3(-1f, 1.5f, 1.5f);
             Set(gust, "id", "rafaga");

@@ -45,6 +45,15 @@ namespace Sena.Modulo.Agro.Tests
             CollectionAssert.AreEquivalent(DesignerRoots.Append(GeneratedRoot), roots);
         }
 
+        /// <summary>El viento del surco usa la misma pieza que la ráfaga de Monitoreo: polvo fino, nube baja y hojas.</summary>
+        [Test]
+        public void ElVientoDelSurco_TienePolvoNubeYHojas()
+        {
+            SprayWind wind = Generated.GetComponentsInChildren<SprayWind>(true).Single();
+            var dust = (ParticleSystem)new SerializedObject(wind).FindProperty("dust").objectReferenceValue;
+            CollectionAssert.IsEmpty(WindAudit.Problems(dust).ToArray());
+        }
+
         [Test]
         public void NoSeAgreganLuces() => CollectionAssert.IsEmpty(Generated.GetComponentsInChildren<Light>(true));
 

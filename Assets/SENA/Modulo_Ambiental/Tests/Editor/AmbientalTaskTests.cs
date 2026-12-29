@@ -571,6 +571,34 @@ namespace Sena.Modulo.Ambiental.Tests
             Assert.IsNotNull(Field<SenaAmbiental.AmbAmbiente>(noise, "scenery"), "Sin el ambiente, el camión cruza durante la medición.");
         }
 
+        /// <summary>
+        /// El perro y la ráfaga se oyen desde donde se mide con casi todo su volumen, como el avión: una interferencia que
+        /// no se oye no se puede atender. El volumen que llega es el de la fuente por la caída con la distancia.
+        /// </summary>
+        [Test]
+        public void LasInterferenciasCercanas_SeOyenDesdeDondeSeMide()
+        {
+            NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
+            Vector3 ears = noise.PlayerSpot.position + Vector3.up * 1.6f;
+            foreach (TimedInterference interference in Array<TimedInterference>(noise, "interferences").Where(i => !(i is PlaneFlyover)))
+            {
+                AudioSource sound = Field<AudioSource>(interference, "sound");
+                Assert.AreEqual(AudioRolloffMode.Logarithmic, sound.rolloffMode, interference.Id);
+                float distance = Vector3.Distance(sound.transform.position, ears);
+                float heard = sound.volume * Mathf.Min(1f, sound.minDistance / distance);
+                Assert.GreaterOrEqual(heard, 0.75f, $"{interference.Id} llega con {heard:P0} a {distance:F1} m.");
+            }
+        }
+
+        /// <summary>La ráfaga se arma con la pieza común del viento: polvo fino, nube baja y hojas, sin cuadros ni rayas.</summary>
+        [Test]
+        public void LaRafaga_TienePolvoNubeYHojas()
+        {
+            NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
+            WindGust gust = Array<TimedInterference>(noise, "interferences").OfType<WindGust>().Single();
+            CollectionAssert.IsEmpty(WindAudit.Problems(Field<ParticleSystem>(gust, "dust")).ToArray());
+        }
+
         // ---------- Ayudas ----------
 
         private static T Field<T>(Object owner, string name) where T : Object =>

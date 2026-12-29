@@ -217,25 +217,7 @@ namespace Sena.Modulo.Agro.Editor
         private static SprayWind Wind(Transform furrow, ParticleSystem spray)
         {
             SprayWind wind = Node(furrow, "Viento", Vector3.zero).gameObject.AddComponent<SprayWind>();
-            ParticleSystem dust = Node(furrow, "Polvo", new Vector3(-2.2f, 1f, 1.4f), new Vector3(0f, 90f, 0f)).gameObject.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = dust.main;
-            main.playOnAwake = false;
-            main.loop = true;
-            main.startLifetime = 1.1f;
-            main.startSpeed = 6f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
-            main.maxParticles = 120;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            ParticleSystem.EmissionModule emission = dust.emission;
-            emission.rateOverTime = 70f;
-            ParticleSystem.ShapeModule shape = dust.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.5f, 1.6f, 0.2f);
-            ParticleSystemRenderer view = dust.GetComponent<ParticleSystemRenderer>();
-            view.renderMode = ParticleSystemRenderMode.Stretch;
-            view.lengthScale = 4f;
-            view.sharedMaterial = Mat("Particulas polvo surco", "Universal Render Pipeline/Unlit", new Color32(0xD9, 0xC8, 0xA0, 0x70), true);
-            view.shadowCastingMode = ShadowCastingMode.Off;
+            ParticleSystem dust = WindKit.Gust(furrow, new Vector3(-2.2f, 1f, 1.4f), new Vector3(0f, 90f, 0f), "Viento del surco");
             Set(wind, "id", "viento");
             Set(wind, "dust", dust);
             Set(wind, "spray", spray);
