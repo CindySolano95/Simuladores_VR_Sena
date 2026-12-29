@@ -48,7 +48,7 @@ namespace Sena.Modulo.Ambiental.Editor
             Set(task, "meter", display);
 
             Transform noises = Node(stop.transform, "Interferencias", Vector3.zero);
-            NoiseInterference[] interferences =
+            TimedInterference[] interferences =
             {
                 Flyover(noises, stop.transform),
                 Dog(noises),

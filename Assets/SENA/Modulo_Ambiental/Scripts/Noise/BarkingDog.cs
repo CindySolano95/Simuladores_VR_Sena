@@ -1,3 +1,4 @@
+using Sena.Interaction;
 using UnityEngine;
 
 namespace Sena.Modulo.Ambiental
@@ -6,7 +7,7 @@ namespace Sena.Modulo.Ambiental
     /// El perro del diseñador ladra mientras dura la interferencia; el resto del tiempo olfatea. Usa los estados de su
     /// propio controlador de animación, sin cambiarlo.
     /// </summary>
-    public sealed class BarkingDog : NoiseInterference
+    public sealed class BarkingDog : TimedInterference
     {
         [SerializeField] private Animator dog;
         [SerializeField] private string idleState = "Perro_Olfatea";

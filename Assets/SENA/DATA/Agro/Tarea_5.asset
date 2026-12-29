@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_5
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: "Pesa la leche y deja el \xE1rea biosegura"
+  moment: Refinamiento y cierre
+  place: Despacho
+  placeDetail: pesaje y cierre
+  instruction: "Pesa cada cantina y registra el dato. Luego deja el \xE1rea biosegura.\n\n1.
+    Lleva cada cantina a la b\xE1scula y pulsa el bot\xF3n azul \xABREGISTRAR\xBB.\n2.
+    Deja la cantina pesada en la salida.\n3. Bota los guantes usados en el contenedor
+    rojo.\n4. Lava y seca lo dem\xE1s con el pa\xF1o y d\xE9jalo en su silueta del
+    estante.\n5. Pulsa \xABFinalizar jornada\xBB.\n\n<b>Meta: 60 segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Pesa y registra las cantinas
+  - Bota los guantes
+  - Lava los elementos
+  - Guarda cada uno en su silueta
+  - Finaliza la jornada
+  events:
+  - id: PRO.T5.P01
+    label: Registra el peso de la primera cantina
+    step: 0
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: "Pon la cantina en la b\xE1scula y pulsa el bot\xF3n azul \xABREGISTRAR\xBB."
+  - id: PRO.T5.P02
+    label: Registra el peso de la segunda cantina
+    step: 0
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T5.P03
+    label: Registra el peso de la tercera cantina
+    step: 0
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T5.E02
+    label: "Bota los guantes en el contenedor de riesgo biol\xF3gico"
+    step: 1
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: 'Los guantes tocaron a los animales: van al contenedor rojo.'
+  - id: PRO.T5.E03
+    label: Lava y seca antes de guardar
+    step: 2
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Toma el pa\xF1o y fr\xF3talo sobre el elemento con borde naranja."
+  - id: PRO.T5.E04
+    label: Guarda cada elemento en su silueta
+    step: 3
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Lleva cada elemento a la silueta del estante que tiene su forma.
+  - id: PRO.T5.E05
+    label: Finaliza sin elementos sucios
+    step: 4
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: "Revisa que todo est\xE9 limpio y pulsa \xABFinalizar jornada\xBB."

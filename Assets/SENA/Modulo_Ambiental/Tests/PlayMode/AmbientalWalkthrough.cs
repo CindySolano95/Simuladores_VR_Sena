@@ -581,7 +581,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
             var save = Field<SafeButton>(task, "saveButton");
             var meter = Field<SoundMeter>(task, "meter");
             string[] interferences = Field<string[]>(task, "interferenceEventIds");
-            NoiseInterference[] sources = Field<NoiseInterference[]>(task, "interferences");
+            TimedInterference[] sources = Field<TimedInterference[]>(task, "interferences");
             Assert.IsTrue(sources.All(s => !s.IsPlaying), "Antes de medir no suena ninguna interferencia.");
 
             if (Corrected)
@@ -610,7 +610,7 @@ namespace Sena.Modulo.Ambiental.PlayTests
         }
 
         /// <summary>▶, II al aparecer la interferencia, ▶ de nuevo (espera a que se despeje), 10 s y ✓.</summary>
-        private static IEnumerator Capture(NoiseMeasurementTask task, SafeButton start, SafeButton pause, SafeButton save, NoiseInterference[] sources)
+        private static IEnumerator Capture(NoiseMeasurementTask task, SafeButton start, SafeButton pause, SafeButton save, TimedInterference[] sources)
         {
             yield return Click(start);
             string seen = null;

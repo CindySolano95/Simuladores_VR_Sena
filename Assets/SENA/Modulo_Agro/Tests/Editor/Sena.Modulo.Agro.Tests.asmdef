@@ -1,0 +1,10 @@
+{
+    "name": "Sena.Modulo.Agro.Tests",
+    "rootNamespace": "Sena.Modulo.Agro.Tests",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Sena.Modulo.Agro", "Sena.Tests.Editor", "Unity.TextMeshPro", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

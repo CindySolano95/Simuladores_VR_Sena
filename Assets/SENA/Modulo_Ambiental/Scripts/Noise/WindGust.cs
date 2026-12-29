@@ -1,9 +1,10 @@
+using Sena.Interaction;
 using UnityEngine;
 
 namespace Sena.Modulo.Ambiental
 {
     /// <summary>Ráfaga de viento: polvo y hojas cruzan frente a la persona mientras suena el viento.</summary>
-    public sealed class WindGust : NoiseInterference
+    public sealed class WindGust : TimedInterference
     {
         [SerializeField] private ParticleSystem dust;
 

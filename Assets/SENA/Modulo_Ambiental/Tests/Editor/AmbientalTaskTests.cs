@@ -502,9 +502,9 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             NoiseMeasurementTask noise = _tasks.OfType<NoiseMeasurementTask>().Single();
             NoiseSettings settings = Field<AmbientalParameters>(noise, "parameters").noise;
-            NoiseInterference[] interferences = Array<NoiseInterference>(noise, "interferences");
+            TimedInterference[] interferences = Array<TimedInterference>(noise, "interferences");
             CollectionAssert.AreEquivalent(settings.interferences.variants, interferences.Select(i => i.Id));
-            foreach (NoiseInterference interference in interferences)
+            foreach (TimedInterference interference in interferences)
                 Assert.IsNotNull(Field<AudioSource>(interference, "sound")?.clip, interference.Id + " no suena.");
 
             var plane = interferences.OfType<PlaneFlyover>().Single();

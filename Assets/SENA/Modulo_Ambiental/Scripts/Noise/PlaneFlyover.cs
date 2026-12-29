@@ -1,3 +1,4 @@
+using Sena.Interaction;
 using UnityEngine;
 
 namespace Sena.Modulo.Ambiental
@@ -6,7 +7,7 @@ namespace Sena.Modulo.Ambiental
     /// El avión del diseñador cruza el cielo frente a la persona, de izquierda a derecha, y su sonido lo acompaña.
     /// Solo aparece cuando es la interferencia (D9 del plan): el resto del tiempo está oculto.
     /// </summary>
-    public sealed class PlaneFlyover : NoiseInterference
+    public sealed class PlaneFlyover : TimedInterference
     {
         [Tooltip("El avión del diseñador. Se mueve, no se modifica.")]
         [SerializeField] private Transform plane;

@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_2
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Siembra el cafeto
+  moment: "Operaci\xF3n rutinaria"
+  place: "Lote de caf\xE9"
+  placeDetail: siembra
+  instruction: "Siembra una pl\xE1ntula de caf\xE9 en el lote.\n\n1. Ponte los guantes
+    de nitrilo del kit.\n2. Elige una zona de suelo apta para sembrar.\n3. Ancla
+    la cinta al cafeto, exti\xE9ndela hasta 6 m y clava la estaca.\n4. Gira el barreno
+    con las dos manos hasta la marca roja de 15 cm.\n5. Saca la pl\xE1ntula de la
+    bolsa, ponla en el hoyo y t\xE1palo.\n6. Llena la planilla y guarda las herramientas
+    limpias.\n\n<b>Meta: 120 segundos</b>"
+  goalSeconds: 120
+  steps:
+  - Ponte los guantes
+  - Elige la zona
+  - Marca 6 m con la cinta
+  - Abre el hoyo de 15 cm
+  - "Siembra la pl\xE1ntula"
+  - Llena la planilla
+  - Guarda las herramientas limpias
+  events:
+  - id: PRO.T2.E02
+    label: Se pone los guantes
+    step: 0
+    variable: 1
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: "Acerca los guantes a tu otra mano para pon\xE9rtelos."
+  - id: PRO.T2.E01
+    label: Elige un terreno apto
+    step: 1
+    variable: 3
+    errorType: 4
+    blocking: 1
+    actionKey: 
+    hint: 'Busca el suelo suelto y que drene: ni con piedras ni encharcado.'
+  - id: PRO.T2.E03
+    label: Marca la distancia de 6 m
+    step: 2
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Extiende la cinta hasta que marque 6 m y clava ah\xED la estaca."
+  - id: PRO.T2.E04
+    label: Abre el hoyo a 15 cm
+    step: 3
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Lleva el mango en c\xEDrculo hasta que la marca roja llegue al suelo."
+  - id: PRO.T2.E05
+    label: "Quita la bolsa y siembra la pl\xE1ntula"
+    step: 4
+    variable: 1
+    errorType: 3
+    blocking: 0
+    actionKey: 
+    hint: "Quita la bolsa antes de poner la pl\xE1ntula en el hoyo."
+  - id: PRO.T2.E06
+    label: Registra especie, distancia y profundidad
+    step: 5
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: Elige en la planilla la especie, la distancia y la profundidad.
+  - id: PRO.T2.E07
+    label: Limpia las herramientas antes de guardarlas
+    step: 6
+    variable: 8
+    errorType: 6
+    blocking: 0
+    actionKey: 
+    hint: Frota con el trapo la herramienta que brilla en naranja.

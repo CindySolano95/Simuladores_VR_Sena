@@ -30,7 +30,7 @@ namespace Sena.Modulo.Ambiental
         [SerializeField] private SafeButton saveButton;
 
         [Header("Interferencias")]
-        [SerializeField] private NoiseInterference[] interferences = Array.Empty<NoiseInterference>();
+        [SerializeField] private TimedInterference[] interferences = Array.Empty<TimedInterference>();
         [Tooltip("Opcional: mientras se mide, el camión de la vía no pasa, para que nada ajeno a la prueba cruce la vista.")]
         [SerializeField] private AmbAmbiente scenery;
 
@@ -89,7 +89,7 @@ namespace Sena.Modulo.Ambiental
             pauseButton.Clicked -= OnPause;
             saveButton.Clicked -= OnSave;
             RunningChanged -= OnRunningChanged;
-            foreach (NoiseInterference interference in interferences) interference.Stop();
+            foreach (TimedInterference interference in interferences) interference.Stop();
             if (scenery != null) scenery.HoldTraffic = false;
             enabled = false;
         }
@@ -111,7 +111,7 @@ namespace Sena.Modulo.Ambiental
             if (_survey == null) return;
             if (IsRunning) _survey.Resume();
             else _survey.Pause();
-            foreach (NoiseInterference interference in interferences) interference.SetPaused(!IsRunning);
+            foreach (TimedInterference interference in interferences) interference.SetPaused(!IsRunning);
         }
 
         private void OnStart()

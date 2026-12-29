@@ -1,0 +1,6 @@
+{
+    "name": "Sena.Modulo.Agro",
+    "rootNamespace": "Sena.Modulo.Agro",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "AutoHandAssembly", "Unity.TextMeshPro"],
+    "autoReferenced": false
+}

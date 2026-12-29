@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bcd28eaf1eec264c906ee7df87631c5, type: 3}
+  m_Name: Tarea_4
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.TaskDefinition
+  title: Aplica en el surco
+  moment: "Gesti\xF3n de presi\xF3n"
+  place: Surco de cultivo
+  placeDetail: "aplicaci\xF3n"
+  instruction: "Aplica el producto en el surco de fr\xEDjol con la bomba de espalda.
+    Necesitas dos aplicaciones de 10 segundos.\n\n1. Verifica la bomba: la tapa,
+    que no haya fugas, la presi\xF3n y una prueba fuera del surco.\n2. Aplica con
+    el gatillo apretado, moviendo la boquilla de lado a lado sobre el surco.\n3.
+    Si pasa algo que lo hace inseguro, suelta el gatillo y espera.\n\n<b>Meta: 60
+    segundos</b>"
+  goalSeconds: 60
+  steps:
+  - Verifica la bomba
+  - "Primera aplicaci\xF3n"
+  - "Segunda aplicaci\xF3n"
+  events:
+  - id: PRO.T4.E01
+    label: Verifica la bomba antes de aplicar
+    step: 0
+    variable: 1
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: "Revisa la tapa y las fugas, sube la presi\xF3n y haz una prueba fuera
+      del surco."
+  - id: PRO.T4.I01
+    label: "Suelta ante la primera condici\xF3n adversa"
+    step: -1
+    variable: 5
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T4.I02
+    label: "Suelta ante la segunda condici\xF3n adversa"
+    step: -1
+    variable: 5
+    errorType: 4
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T4.E03
+    label: Despresuriza y limpia la boquilla obstruida
+    step: -1
+    variable: 4
+    errorType: 2
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T4.E04
+    label: Mantiene la boquilla lejos de la cara
+    step: -1
+    variable: 3
+    errorType: 1
+    blocking: 0
+    actionKey: 
+    hint: 
+  - id: PRO.T4.E05
+    label: "Completa dos aplicaciones v\xE1lidas"
+    step: -1
+    variable: 2
+    errorType: 5
+    blocking: 0
+    actionKey: 
+    hint: Aprieta el gatillo 10 segundos moviendo la boquilla sobre el surco. Necesitas
+      dos aplicaciones.

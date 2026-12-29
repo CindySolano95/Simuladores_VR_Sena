@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Sena.Interaction;
 using UnityEngine;
 
 namespace Sena.Modulo.Ambiental.Tests

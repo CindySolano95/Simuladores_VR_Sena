@@ -58,6 +58,19 @@ namespace Sena.Tests.PlayMode
             Assert.IsFalse(Item("Otro").TryPlace(zone), "Sin espacios libres para él, no entra.");
         }
 
+        [Test]
+        public void ConFiltro_SoloEntraLoQueAdmiteYAlQuitarloVuelveATodos()
+        {
+            DropZone zone = Zone(2, out _);
+            ToolItem registered = Item("Registrada"), pending = Item("Sin registrar");
+            zone.Admits = item => item == registered;
+
+            Assert.IsFalse(pending.TryPlace(zone), "Lo que el filtro no admite no entra, aunque haya espacio.");
+            Assert.IsTrue(registered.TryPlace(zone));
+            zone.Admits = null;
+            Assert.IsTrue(pending.TryPlace(zone), "Sin filtro, la zona recibe como siempre.");
+        }
+
         private DropZone Zone(int count, out Transform[] slots)
         {
             var node = new GameObject("Zona");

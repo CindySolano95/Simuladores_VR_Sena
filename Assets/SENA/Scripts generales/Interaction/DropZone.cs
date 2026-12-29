@@ -35,6 +35,12 @@ namespace Sena.Interaction
         }
 
         public int Count { get; private set; }
+
+        /// <summary>
+        /// Opcional: una condición que se decide mientras se juega, como «solo la cantina ya registrada». Vacía, la zona
+        /// recibe según <see cref="accepts"/>, como siempre.
+        /// </summary>
+        public Func<ToolItem, bool> Admits { get; set; }
         private ToolItem[] Occupied => _placed ??= new ToolItem[slots.Length];
 
         private void Awake() => RefreshSilhouette();
@@ -48,7 +54,8 @@ namespace Sena.Interaction
         }
 
         public bool CanTake(ToolItem item) =>
-            isActiveAndEnabled && open && FreeSlot(item) >= 0 && (accepts.Length == 0 || Array.IndexOf(accepts, item) >= 0);
+            isActiveAndEnabled && open && FreeSlot(item) >= 0 && (accepts.Length == 0 || Array.IndexOf(accepts, item) >= 0)
+            && (Admits == null || Admits(item));
 
         internal bool TryTake(ToolItem item, out Transform slot)
         {

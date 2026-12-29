@@ -1,0 +1,7 @@
+{
+    "name": "Sena.Modulo.Agro.Editor",
+    "rootNamespace": "Sena.Modulo.Agro.Editor",
+    "references": ["Sena.Core", "Sena.Runtime", "Sena.Interaction", "Sena.EditorTools", "Sena.Modulo.Agro", "AutoHandAssembly", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

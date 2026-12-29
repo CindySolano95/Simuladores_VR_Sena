@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5bb8ba7c00590b4ebad85928671fdc2, type: 3}
+  m_Name: Modulo_Agro
+  m_EditorClassIdentifier: Sena.Runtime::Sena.Runtime.ModuleDefinition
+  code: PRO
+  title: "T\xE9cnico en Producci\xF3n Agropecuaria"
+  role: "Auxiliar t\xE9cnico en producci\xF3n agropecuaria"
+  mission: "Jornada mixta en una finca familiar: cultivo y \xE1rea pecuaria.\nPrepara,
+    siembra, atiende los terneros, aplica y despacha."
+  controls: "<b>Bot\xF3n lateral:</b> toma y suelta objetos.\n<b>Gatillo:</b> pulsa
+    botones.\n<b>Men\xFA (control izquierdo):</b> pausa.\n<b>A + X por 3 segundos:</b>
+    ajusta tu altura."
+  startLabel: Comenzar jornada
+  closing: "Este resultado es orientador.\nNo define tu ingreso a ning\xFAn programa."
+  restTitle: "\xA1Buen trabajo! Hora de descansar"
+  restMessage: "Qu\xEDtate el visor y descansa un momento.\nTu facilitador te avisar\xE1
+    cu\xE1ndo seguir."
+  assistance: 1
