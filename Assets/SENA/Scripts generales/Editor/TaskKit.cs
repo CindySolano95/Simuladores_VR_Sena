@@ -26,7 +26,8 @@ namespace Sena.EditorTools
         // superior, para que ninguno tape al otro sentado ni de pie.
         public const float HudDistance = 1.15f, HudSide = -0.55f, HudHeight = 1.3f;
         private static readonly Vector3 NoticePlace = new Vector3(0f, 1.75f, 1.1f);
-        private const float GestureSeconds = 1f;
+        public const float GestureSeconds = 1f;
+        private const float PourSeconds = 60f;
         private const float PointerReach = 4f;
         // Lo que hay que recorrer frotando, y lo que dura el mismo gesto con la asistencia.
         public const float RubDistance = 0.5f, RubSeconds = 3f, RubAbove = 0.08f;
@@ -76,6 +77,9 @@ namespace Sena.EditorTools
             // Las tareas de varias paradas tienen superficies en otros contenidos, que cuelgan de la parada de la tarea.
             foreach (AssistedRub rub in content.GetComponentsInChildren<AssistedRub>(true).Union(task.GetComponentsInChildren<AssistedRub>(true)))
                 Set(rub, "carry", carry);
+            // Los vertidos asistidos también vierten lo escogido.
+            foreach (AssistedPour pour in content.GetComponentsInChildren<AssistedPour>(true).Union(task.GetComponentsInChildren<AssistedPour>(true)))
+                Set(pour, "carry", carry);
         }
 
         /// <summary>Un punto de trabajo de la parada, desde los pies de la persona. Así el objeto queda donde las pruebas de alcance lo revisan.</summary>
@@ -262,6 +266,31 @@ namespace Sena.EditorTools
             AssistTarget target = Target(task, node.gameObject, host.GetComponent<Highlighter>());
             target.enabled = false;
             return target;
+        }
+
+        /// <summary>
+        /// Vertido asistido: una caja fija sobre la abertura que recibe, en el sitio y no en lo que se agarra. Con lo que
+        /// vierte escogido, sostener el rayo sobre ella vierte y soltarlo deja de verter. Con <paramref name="onlyIn"/>, solo
+        /// responde con el recipiente puesto en esa zona. Lo escogido lo fija <see cref="Finish"/>.
+        /// </summary>
+        public static AssistedPour Pour(TaskController task, Transform site, string name, Vector3 center, Vector3 size,
+            PourSpout spout, PourTarget into, DropZone onlyIn = null)
+        {
+            Transform node = Node(site, name, center);
+            BoxCollider area = node.gameObject.AddComponent<BoxCollider>();
+            area.isTrigger = true;
+            area.size = size;
+            // El gesto dura lo que el vertido: no se completa mientras se sostiene.
+            AssistTarget target = Target(task, node.gameObject, null, PourSeconds);
+            target.enabled = false;
+            AssistedHold hold = node.gameObject.AddComponent<AssistedHold>();
+            Set(hold, "target", target);
+            AssistedPour pour = node.gameObject.AddComponent<AssistedPour>();
+            Set(pour, "spout", spout);
+            Set(pour, "into", into);
+            Set(pour, "hold", hold);
+            if (onlyIn != null) Set(pour, "onlyIn", onlyIn);
+            return pour;
         }
 
         /// <summary>Planilla de selección con un campo por renglón, sellada con la fecha y la hora, y su botón de registrar.</summary>

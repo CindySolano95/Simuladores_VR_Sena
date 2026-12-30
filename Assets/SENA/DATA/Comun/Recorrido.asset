@@ -24,11 +24,11 @@ MonoBehaviour:
   - code: PRO
     number: 2
     title: "Producci\xF3n Agropecuaria"
-    role: 
-    minutes: 9
+    role: "Auxiliar t\xE9cnico"
+    minutes: 8
     color: {r: 0.22352941, g: 0.6627451, b: 0, a: 1}
-    scene: 
-    preview: {fileID: 0}
+    scene: Modulo2_Agro
+    preview: {fileID: 2800000, guid: df4c6e861c62dc242aebd506de46cbd7, type: 3}
   - code: MOT
     number: 4
     title: Motores Diesel

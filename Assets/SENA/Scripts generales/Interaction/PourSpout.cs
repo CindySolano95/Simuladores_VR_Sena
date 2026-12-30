@@ -74,6 +74,28 @@ namespace Sena.Interaction
             Pouring?.Invoke(this, _current, Time.deltaTime);
         }
 
+        /// <summary>
+        /// Vierte sin inclinarlo, con la asistencia: los mismos avisos que inclinarlo sobre ese destino, con los segundos
+        /// sostenidos. Un destino cerrado no recibe nada. Sin chorro: el objeto sigue en su lugar, lejos de la abertura.
+        /// </summary>
+        public void Assist(PourTarget target, float seconds)
+        {
+            if (target == null || !target.IsOpen)
+            {
+                Stop();
+                return;
+            }
+            if (target != _current)
+            {
+                Stop();
+                _current = target;
+                Began?.Invoke(this, target);
+                // La tarea pudo cerrar el destino al empezar.
+                if (_current == null) return;
+            }
+            Pouring?.Invoke(this, _current, seconds);
+        }
+
         /// <summary>Deja de verter, si estaba vertiendo.</summary>
         public void Stop()
         {

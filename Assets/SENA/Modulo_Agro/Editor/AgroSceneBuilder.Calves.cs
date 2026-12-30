@@ -31,6 +31,8 @@ namespace Sena.Modulo.Agro.Editor
         private static readonly Vector3 ThermometerHand = new Vector3(0.2f, 1.15f, 0f);
         private const string ConcentrateHex = "#C9A56A";
         private const float FeederCrateDepth = 0.4f;
+        // Alto de la caja del vertido asistido sobre lo que recibe.
+        private const float PourAbove = 0.35f;
 
         private static CalfTask BuildCalves(StationStop corralStop, StationStop calfStop, StationStop feederStop, PackedKit packed, TaskController kit)
         {
@@ -290,11 +292,20 @@ namespace Sena.Modulo.Agro.Editor
 
             bucket = BuildScale(task, feeder, stop, concentrate, out PourTarget bucketMouth);
             sack = Sack(task, feeder, Spot(stop, "Bulto"), bucketMouth, concentrate);
+            // Con la asistencia, el bulto escogido vierte sosteniendo el rayo sobre el balde puesto en la báscula. La caja
+            // empieza sobre la zona del plato, para que el rayo que baja hacia la boca la encuentre antes que ella.
+            DropZone plate = feeder.GetComponentsInChildren<DropZone>(true).Single(z => z.name == "Plato de la báscula");
+            Bounds onPlate = new Bounds(plate.transform.localPosition, plate.GetComponent<BoxCollider>().size);
+            Pour(task, feeder, "Verter en el balde", new Vector3(onPlate.center.x, onPlate.max.y + 0.005f + PourAbove / 2f, onPlate.center.z),
+                new Vector3(onPlate.size.x, PourAbove, onPlate.size.z), sack.GetComponent<PourSpout>(), bucketMouth, plate);
             PourSpout bucketSpout = bucket.gameObject.AddComponent<PourSpout>();
             Set(bucketSpout, "mouth", bucketMouth.transform);
             Set(bucketSpout, "targets", new[] { trough });
             Set(bucketSpout, "stream", Stream(feeder, "Chorro del balde", concentrate, 0.06f));
             Set(task, "bucketSpout", bucketSpout);
+            // Con la asistencia, el balde escogido se vacía sosteniendo el rayo sobre el comedero.
+            Pour(task, feeder, "Verter en el comedero", mouth.localPosition + Vector3.up * (PourAbove / 2f),
+                new Vector3(oldBounds.size.x, PourAbove, oldBounds.size.z), bucketSpout, trough);
             Set(task, "feedTools", new[] { shovel.gameObject, sack.gameObject, bucket.gameObject });
 
             // Al servir, el kit y el paño toman el lugar del bulto y del palín.

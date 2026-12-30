@@ -31,13 +31,16 @@ namespace Sena.Modulo.Agro.Editor
         private static readonly Vector3 LeverTouch = new Vector3(0.05f, 0.09f, 0.22f);
         private static readonly Vector3 ReliefTouch = new Vector3(0f, 0.09f, -0.08f);
         private static readonly Vector3 LeakTouch = new Vector3(0.02f, -0.24f, -0.17f);
+        // Con la asistencia, cada bombeo de la palanca es un gesto corto; la tarea pide varios.
+        private const float StrokeAssistSeconds = 0.5f;
+        // El gatillo asistido se sostiene lo que dure la aplicación: el gesto no se completa antes.
+        private const float HoldAssistSeconds = 60f;
 
         private static PumpSprayTask BuildPump(StationStop tableStop, StationStop furrowStop)
         {
             PumpSprayTask task = Setup<PumpSprayTask>(tableStop, AgroData.Task(4), out Transform content);
             ToolItem brush = Element(task, content, "Cepillo", Spot(tableStop, "Cepillo", PumpTable),
                 "Cepillo de cerdas suaves para destapar la boquilla.", 0f, "Surco_Cepillo_Mango");
-            Pickable(task, brush);
             Copy(content, "Boquilla de repuesto", Spot(tableStop, "Boquilla de repuesto", PumpTable), true, 0f, Designer("Surco_Boquilla_Repuesto"));
 
             Highlighter pumpGlow = BuildPumpTable(task, content, brush);
@@ -75,10 +78,10 @@ namespace Sena.Modulo.Agro.Editor
             // De espaldas a la persona, como para ponérsela: así la palanca queda a la derecha y la lanza a la izquierda.
             pump.localRotation = Quaternion.Euler(0f, 90f, 0f);
 
-            Set(task, "lid", Touch(pump, "Tapa", LidTouch));
-            Set(task, "leaks", Touch(pump, "Fugas", LeakTouch));
-            Set(task, "lever", Touch(pump, "Palanca", LeverTouch));
-            Set(task, "reliefValve", Touch(pump, "Alivio", ReliefTouch));
+            Set(task, "lid", Touch(task, pump, "Tapa", LidTouch, GestureSeconds));
+            Set(task, "leaks", Touch(task, pump, "Fugas", LeakTouch, GestureSeconds));
+            Set(task, "lever", Touch(task, pump, "Palanca", LeverTouch, StrokeAssistSeconds));
+            Set(task, "reliefValve", Touch(task, pump, "Alivio", ReliefTouch, GestureSeconds));
             foreach ((string text, Vector3 at) in new[] { ("Tapa", LidTouch), ("Fugas", LeakTouch), ("Palanca", LeverTouch), ("Alivio", ReliefTouch) })
             {
                 // El rótulo queda delante del toque, hacia la persona, sin taparlo.
@@ -91,6 +94,11 @@ namespace Sena.Modulo.Agro.Editor
             GameObject soil = Shape(dirt.transform, "Tierra en la boquilla", PrimitiveType.Sphere, Vector3.zero, Vector3.one * 0.03f, Color("Tierra en la boquilla", "#3B2F25"));
             Set(dirt, "dirt", new[] { soil });
             Set(task, "nozzleDirt", dirt);
+            // Con la asistencia, el cepillo escogido limpia la boquilla señalándola, como en los demás frotados.
+            AssistTarget unclog = Target(task, dirt.gameObject, null, RubSeconds);
+            AssistedRub assistedRub = dirt.gameObject.AddComponent<AssistedRub>();
+            Set(assistedRub, "surface", dirt);
+            Set(assistedRub, "target", unclog);
 
             TMPro.TMP_Text gauge = ScaleScreen(table, new Vector3(-0.34f, 1.12f, 0.82f));
             gauge.text = "Tapa: pendiente\nFugas: pendientes\nPresión: 0 %";
@@ -99,15 +107,22 @@ namespace Sena.Modulo.Agro.Editor
             return Glow(pump.gameObject);
         }
 
-        /// <summary>Zona que se activa al tocarla con la mano. No se ve: la señala su rótulo.</summary>
-        private static TouchTarget Touch(Transform pump, string name, Vector3 at)
+        /// <summary>
+        /// Zona que se activa al tocarla con la mano. No se ve: la señala su rótulo. Con la asistencia, completar el gesto
+        /// sobre ella vale como tocarla.
+        /// </summary>
+        private static TouchTarget Touch(PumpSprayTask task, Transform pump, string name, Vector3 at, float seconds)
         {
             Transform node = Node(pump, "Toque " + name, at);
             node.gameObject.layer = IgnoreRaycast;
             BoxCollider box = node.gameObject.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.size = Vector3.one * 0.1f;
-            return node.gameObject.AddComponent<TouchTarget>();
+            TouchTarget touch = node.gameObject.AddComponent<TouchTarget>();
+            AssistedTouch assisted = node.gameObject.AddComponent<AssistedTouch>();
+            Set(assisted, "target", Target(task, node.gameObject, null, seconds));
+            Set(assisted, "touch", touch);
+            return touch;
         }
 
         /// <summary>El punto más alto de la malla: en la bomba del diseñador es la punta de la lanza.</summary>
@@ -137,9 +152,13 @@ namespace Sena.Modulo.Agro.Editor
             Set(task, "spray", spray);
 
             // Delante, sobre el surco, de lado a lado; a la izquierda, la marca de la prueba, fuera del surco.
-            Set(task, "furrow", Area(furrow, "Zona del surco", new Vector3(0f, 0.625f, 1.2f), new Vector3(0.9f, 1.05f, 1.2f)));
+            Collider furrowArea = Area(furrow, "Zona del surco", new Vector3(0f, 0.625f, 1.2f), new Vector3(0.9f, 1.05f, 1.2f));
+            Set(task, "furrow", furrowArea);
+            Set(task, "furrowHold", AssistHold(task, furrowArea));
             Vector3 test = Spot(stop, "Prueba fuera del surco");
-            Set(task, "testArea", Area(furrow, "Zona de prueba", new Vector3(test.x, 0.6f, 0.35f), new Vector3(0.45f, 0.9f, 0.4f)));
+            Collider testArea = Area(furrow, "Zona de prueba", new Vector3(test.x, 0.6f, 0.35f), new Vector3(0.45f, 0.9f, 0.4f));
+            Set(task, "testArea", testArea);
+            Set(task, "testHold", AssistHold(task, testArea));
             Glow(Shape(furrow, "Marca de prueba", PrimitiveType.Cube, new Vector3(test.x, 0.11f, 0.35f), new Vector3(0.4f, 0.01f, 0.35f), Color("Marca de prueba", "#3CD26E")));
             Sign(furrow, "Prueba aquí, fuera del surco", new Vector3(test.x, 0.5f, 0.45f), 0.0006f);
 
@@ -211,6 +230,19 @@ namespace Sena.Modulo.Agro.Editor
             box.isTrigger = true;
             box.size = size;
             return box;
+        }
+
+        /// <summary>
+        /// Con la asistencia, sostener el rayo sobre la zona es apretar el gatillo con la boquilla en ella; soltarlo, soltar el
+        /// gatillo. La tarea la enciende solo en el surco.
+        /// </summary>
+        private static AssistedHold AssistHold(PumpSprayTask task, Collider area)
+        {
+            AssistTarget target = Target(task, area.gameObject, null, HoldAssistSeconds);
+            target.enabled = false;
+            AssistedHold hold = area.gameObject.AddComponent<AssistedHold>();
+            Set(hold, "target", target);
+            return hold;
         }
 
         /// <summary>Viento fuerte: el polvo cruza de izquierda a derecha frente al surco y la aspersión se desvía.</summary>

@@ -49,7 +49,7 @@ namespace Sena.Modulo.Ambiental.Tests
         {
             RouteDefinition route = AssetDatabase.LoadAssetAtPath<RouteDefinition>(RoutePath);
             Assert.AreEqual("MON", route.portals.First(p => p.IsAvailable).code);
-            CollectionAssert.AreEqual(new[] { "MON", "MOT", "SIS" }, route.portals.Where(p => p.IsAvailable).Select(p => p.code));
+            CollectionAssert.AreEqual(new[] { "MON", "PRO", "MOT", "SIS" }, route.portals.Where(p => p.IsAvailable).Select(p => p.code));
         }
 
         [Test]

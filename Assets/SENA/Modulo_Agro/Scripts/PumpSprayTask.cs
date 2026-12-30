@@ -47,6 +47,9 @@ namespace Sena.Modulo.Agro
         [SerializeField] private Collider furrow;
         [SerializeField] private Collider testArea;
         [SerializeField] private TimedInterference[] interferences = Array.Empty<TimedInterference>();
+        [Tooltip("Con la asistencia: sostener el gatillo sobre la marca de prueba o sobre el surco vale como apretar la lanza ahí.")]
+        [SerializeField] private AssistedHold testHold;
+        [SerializeField] private AssistedHold furrowHold;
 
         [Header("Eventos")]
         [SerializeField] private string verifyEventId;
@@ -70,8 +73,11 @@ namespace Sena.Modulo.Agro
         private Transform _head;
         private bool _spraying;
         private bool _serviceDue;
+        private NozzleZone _assistZone;
         private float _lastStroke = float.NegativeInfinity;
         private int _adverseShown;
+        // Si llegó a aplicar: solo entonces la cara que nunca se acercó cuenta como cuidada.
+        private bool _sprayed;
         private string _blockedEvent;
         private readonly Dictionary<string, string> _adverseEvents = new Dictionary<string, string>();
 
@@ -92,6 +98,7 @@ namespace Sena.Modulo.Agro
             _job = new SprayJob(Settings, plan);
             _job.Raised += OnSprayEvent;
             _adverseShown = 0;
+            _sprayed = false;
             _adverseEvents.Clear();
             _blockedEvent = null;
             _serviceDue = false;
@@ -107,6 +114,12 @@ namespace Sena.Modulo.Agro
             trigger.Released += _job.ReleaseTrigger;
             lance.Released += OnLanceReleased;
             RunningChanged += OnRunningChanged;
+            _assistZone = NozzleZone.None;
+            foreach (AssistedHold hold in AssistHolds)
+            {
+                hold.Pressed += OnAssistPressed;
+                hold.Released += OnAssistReleased;
+            }
 
             SetNozzleCleanable(false);
             ShowPlace(Place.Table);
@@ -130,6 +143,14 @@ namespace Sena.Modulo.Agro
             nozzleDirt.Cleaned -= OnNozzleCleaned;
             lance.Released -= OnLanceReleased;
             RunningChanged -= OnRunningChanged;
+            foreach (AssistedHold hold in AssistHolds)
+            {
+                hold.Pressed -= OnAssistPressed;
+                hold.Released -= OnAssistReleased;
+                hold.Release();
+                hold.Target.enabled = false;
+            }
+            _assistZone = NozzleZone.None;
             foreach (TimedInterference interference in interferences) interference.Stop();
             SetSpraying(false);
             _job = null;
@@ -147,7 +168,7 @@ namespace Sena.Modulo.Agro
                 _job.SetZone(ZoneOf(nozzle));
                 if (_head != null) _job.SetFaceDistance(Vector3.Distance(nozzle, _head.position));
             }
-            else _job.SetZone(NozzleZone.None);
+            else _job.SetZone(_place == Place.Furrow ? _assistZone : NozzleZone.None);
             _job.Tick(Time.deltaTime);
             // La última aplicación cierra la tarea.
             if (_job == null) return;
@@ -176,6 +197,25 @@ namespace Sena.Modulo.Agro
         }
 
         private void OnLanceReleased(ToolItem item) => _job?.SetZone(NozzleZone.None);
+
+        private AssistedHold[] AssistHolds => new[] { testHold, furrowHold }.Where(h => h != null).ToArray();
+
+        /// <summary>Con la asistencia, el gatillo se aprieta con la boquilla en la zona señalada, como con la lanza en la mano.</summary>
+        private void OnAssistPressed(AssistedHold hold)
+        {
+            if (_job == null || _place != Place.Furrow) return;
+            _assistZone = hold == testHold ? NozzleZone.Test : NozzleZone.Furrow;
+            _job.SetZone(_assistZone);
+            _job.PressTrigger();
+        }
+
+        private void OnAssistReleased(AssistedHold hold)
+        {
+            _assistZone = NozzleZone.None;
+            if (_job == null) return;
+            _job.ReleaseTrigger();
+            _job.SetZone(NozzleZone.None);
+        }
 
         private void OnLever()
         {
@@ -212,6 +252,7 @@ namespace Sena.Modulo.Agro
                     Context.Fail(verifyEventId, tooEarlyWarning);
                     break;
                 case SprayEventKind.Started:
+                    _sprayed = true;
                     hints.Hide();
                     Context.ReportProgress();
                     break;
@@ -280,6 +321,12 @@ namespace Sena.Modulo.Agro
             pumpOnTable.SetActive(atTable);
             furrowKit.SetActive(!atTable);
             if (!atTable) lance.GoHome();
+            // Las zonas del rayo solo responden en el surco: en la mesa se suelta lo que se sostenía.
+            foreach (AssistedHold hold in AssistHolds)
+            {
+                if (atTable) hold.Release();
+                hold.Target.enabled = !atTable;
+            }
         }
 
         private void OnAdverse(string id)
@@ -295,7 +342,8 @@ namespace Sena.Modulo.Agro
 
         /// <summary>
         /// Al cerrar: lo que no tuvo ocasión de fallar queda bien (una condición adversa que no salió, la boquilla que no se
-        /// tapó, la cara que nunca se acercó). Lo demás que quedó pendiente es definitivo.
+        /// tapó, la cara que nunca se acercó mientras aplicaba). Lo demás que quedó pendiente es definitivo: quien no llegó a
+        /// aplicar no demostró el cuidado de la cara.
         /// </summary>
         private void Conclude()
         {
@@ -305,7 +353,8 @@ namespace Sena.Modulo.Agro
             foreach (string eventId in adverseEventIds) if (!Context.IsResolved(eventId)) Miss(eventId);
             if (_blockedEvent == null && _job.IsDone) Context.Complete(cleanEventId);
             if (!Context.IsResolved(cleanEventId)) Miss(cleanEventId);
-            if (!Context.IsResolved(faceEventId)) Context.Complete(faceEventId);
+            if (_sprayed && !Context.IsResolved(faceEventId)) Context.Complete(faceEventId);
+            Miss(faceEventId);
             if (!Context.IsResolved(verifyEventId)) Miss(verifyEventId);
             if (!Context.IsResolved(appliedEventId)) Miss(appliedEventId);
         }

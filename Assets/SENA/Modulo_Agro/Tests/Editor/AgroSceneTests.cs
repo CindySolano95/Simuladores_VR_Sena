@@ -70,6 +70,58 @@ namespace Sena.Modulo.Agro.Tests
             CollectionAssert.IsEmpty(loose);
         }
 
+        private static bool Unwired(Object component, params string[] fields) =>
+            fields.Any(f => new SerializedObject(component).FindProperty(f).objectReferenceValue == null);
+
+        /// <summary>Con la asistencia, cada cosa se escoge con un solo destino del rayo: repetida, tendría dos.</summary>
+        [Test]
+        public void CadaCosaQueSeEscoge_TieneUnSoloDestino()
+        {
+            string[] repeated = Generated.GetComponentsInChildren<Sena.Interaction.AssistedCarry>(true)
+                .SelectMany(carry =>
+                {
+                    SerializedProperty items = new SerializedObject(carry).FindProperty("items");
+                    return Enumerable.Range(0, items.arraySize).Select(i => items.GetArrayElementAtIndex(i).FindPropertyRelative("item").objectReferenceValue);
+                })
+                .GroupBy(item => item).Where(g => g.Count() > 1).Select(g => g.Key != null ? g.Key.name : "(vacío)").ToArray();
+            CollectionAssert.IsEmpty(repeated);
+        }
+
+        /// <summary>Con la asistencia, cada toque de la bomba (tapa, fugas, palanca y alivio) se hace con el rayo.</summary>
+        [Test]
+        public void CadaToqueDeLaBomba_TieneSuAsistencia()
+        {
+            PumpSprayTask pump = Generated.GetComponentsInChildren<PumpSprayTask>(true).Single();
+            Sena.Interaction.TouchTarget[] touches = pump.GetComponentsInChildren<Sena.Interaction.TouchTarget>(true);
+            Assert.AreEqual(4, touches.Length);
+            string[] loose = touches.Where(t => !t.TryGetComponent(out Sena.Interaction.AssistedTouch assisted) || Unwired(assisted, "target", "touch"))
+                .Select(t => t.name).ToArray();
+            CollectionAssert.IsEmpty(loose);
+        }
+
+        /// <summary>Con la asistencia, la prueba y la aplicación se hacen sosteniendo el rayo sobre cada zona.</summary>
+        [Test]
+        public void LaAplicacion_TieneSuAsistencia()
+        {
+            PumpSprayTask pump = Generated.GetComponentsInChildren<PumpSprayTask>(true).Single();
+            Assert.IsFalse(Unwired(pump, "testHold", "furrowHold"), "La tarea no conoce las zonas asistidas.");
+            foreach (Sena.Interaction.AssistedHold hold in new[] { "testHold", "furrowHold" }
+                         .Select(f => (Sena.Interaction.AssistedHold)new SerializedObject(pump).FindProperty(f).objectReferenceValue))
+                Assert.IsFalse(Unwired(hold, "target"), hold.name);
+        }
+
+        /// <summary>Con la asistencia, cada vertido (bulto al balde y balde al comedero) se hace con el rayo y lo escogido.</summary>
+        [Test]
+        public void CadaVertido_TieneSuAsistencia()
+        {
+            Sena.Interaction.AssistedPour[] pours = Generated.GetComponentsInChildren<Sena.Interaction.AssistedPour>(true);
+            Sena.Interaction.PourSpout[] spouts = Generated.GetComponentsInChildren<Sena.Interaction.PourSpout>(true);
+            Assert.AreEqual(2, spouts.Length);
+            CollectionAssert.AreEquivalent(spouts, pours.Select(p => new SerializedObject(p).FindProperty("spout").objectReferenceValue));
+            string[] loose = pours.Where(p => Unwired(p, "carry", "spout", "into", "hold")).Select(p => p.name).ToArray();
+            CollectionAssert.IsEmpty(loose);
+        }
+
         /// <summary>Las mallas del diseñador siguen todas y con sus propios materiales: lo nuestro no tiñe ni reemplaza nada.</summary>
         [Test]
         public void ElArteDelDisenador_QuedaIgual()
